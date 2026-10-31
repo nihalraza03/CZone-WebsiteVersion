@@ -1,8 +1,10 @@
 # CZone web migration
 
+**Milestone 4 complete.** History, receipts and cash payments are under **Order history**. **Reports** provides role-filtered sales/cash or stock data and bounded CSV exports; Admin also has **Audit records** for each service. The complete SQL/browser suite, Debug/Release builds and publish checks passed. No new migration/package/key is required. See [resume-milestone4.md](docs/resume-milestone4.md). Operational proof remains milestone 5.
+
 ASP.NET Core MVC with separate Identity, Inventory and Orders APIs. P&DC is the primary brief; OOAD (120751) models the same system. The original Windows Forms project is preserved as reference and is never a runtime dependency.
 
-**Milestone 3 complete: durable checkout.** Atomic stock reservations, encrypted phones, persisted recovery intent and the MVC cart/status flow are implemented. SQL concurrency, restart recovery, disposable backup/restore, browser checkout and accounts/catalog regression checks passed; development databases are upgraded. See [progress.md](docs/progress.md) and [the handoff](docs/resume-milestone3.md). History, receipts, additional payments/reports and full operational proof remain later work.
+**Milestone 3 complete: durable checkout.** Atomic stock reservations, encrypted phones, persisted recovery intent and the MVC cart/status flow are implemented. SQL concurrency, restart recovery, disposable backup/restore, browser checkout and accounts/catalog regression checks passed; development databases are upgraded. See [progress.md](docs/progress.md) and [the handoff](docs/resume-milestone3.md). History, receipts and additional payments are implemented in milestone 4 part 1; reports are now implemented in milestone 4; full operational proof remains pending.
 
 Milestone 1's `Test-Milestone1.ps1` is historical. `Test-Milestone2.ps1` checks accounts/catalog; `Test-Milestone3.ps1` checks checkout, SQL races, recovery and browser flows. Both run the console harness against separate databases and ports and shut down their own app set. Run them sequentially.
 
@@ -22,7 +24,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Start-CZ
 
 SQL TLS setup has already succeeded on this machine; a fresh machine must first follow [sql-setup.md](docs/sql-setup.md). Database initialization uses your Windows SQL administrator identity for provisioning/migrations, then seeds through restricted app connections. It preserves existing seed accounts/passwords. The demo-access command prints local initial passwords; keep its output private.
 
-Open **https://localhost:7100** and sign in as `admin`, `inventory` or `cashier` using those local passwords. Admin manages staff/catalog and can sell; InventoryManager manages catalog; Cashier browses the active catalog and creates orders through **New order**. Search/add products, review the PKR total and enter a Pakistani mobile number. Pending checkout polls the same saved order; an uncertain response offers a retry with the original key/payload. History, receipts and additional payments are the next milestone. Each app is a separate process. Logs go to ignored `.local/CZone.*.log` and `.error.log`. Restore requires internet; frontend assets need no CDN.
+Open **https://localhost:7100** and sign in as `admin`, `inventory` or `cashier` using those local passwords. Admin manages staff/catalog and can sell; InventoryManager manages catalog; Cashier browses the active catalog and creates orders through **New order**. Search/add products, review the PKR total and enter a Pakistani mobile number. Pending checkout polls the same saved order; an uncertain response offers a retry with the original key/payload. Open Order history to view saved sales, print receipts and record additional cash payments. Each app is a separate process. Logs go to ignored `.local/CZone.*.log` and `.error.log`. Restore requires internet; frontend assets need no CDN.
 
 The command-level RemoteSigned setting is needed because this machine currently disables scripts; it does not change the saved user/machine policy. If the HTTPS certificate is missing on another machine, run `dotnet dev-certs https --trust` and accept the local Windows trust prompt. Never disable certificate validation. The startup script checks trust and fails if ports 7100–7103 are occupied; do not kill unrelated dotnet processes to free them.
 
@@ -52,6 +54,8 @@ Stop the development apps before rebuilding or publishing. The integration comma
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test-Milestone2.ps1
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test-Milestone3.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test-Milestone4Part1.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test-Milestone4.ps1
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test-PublishAssets.ps1
 dotnet test CZone.sln --no-restore
 ```
@@ -94,4 +98,4 @@ Pinned versions include SDK 10.0.403; .NET/ASP.NET/EF Core/local EF tool 10.0.14
 
 Bootstrap, Icons and bundled Popper 2.11.8 licences are vendored beside assets. [Frontend asset manifest](docs/frontend-assets.json) records exact download URLs and SHA-256 hashes. Restore them, if needed, with `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Restore-Assets.ps1`. Downloads are verified before replacing files. Framework CSS and bundle are referenced once in `_Layout.cshtml`; custom CSS follows Bootstrap. No jQuery is needed for this shell.
 
-Missing nonblocking details: deadline, division of work, P&DC cover roster and detailed OOAD marking rubric. Finish the current checkout verification before milestone 4's histories/payments/receipts/reports. No public deployment is authorized or performed.
+Missing nonblocking details: deadline, division of work, P&DC cover roster and detailed OOAD marking rubric. Milestone 4 is complete; next is milestone 5 operational proof when requested. No public deployment is authorized or performed.

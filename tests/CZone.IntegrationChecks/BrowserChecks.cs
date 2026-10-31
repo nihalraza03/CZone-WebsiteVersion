@@ -8,7 +8,7 @@ namespace CZone.IntegrationChecks;
 
 public static class BrowserChecks
 {
-    public static async Task RunAsync(IConfiguration credentials, string outputDirectory, Guid xssProductId, CZone.Contracts.ProductDto? checkoutProduct = null)
+    public static async Task RunAsync(IConfiguration credentials, string outputDirectory, Guid xssProductId, CZone.Contracts.ProductDto? checkoutProduct = null, Guid? historyOrderId = null, bool reports=false)
     {
         var executable = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft", "Edge", "Application", "msedge.exe");
         if (!File.Exists(executable)) throw new CheckFailure("Installed Edge is required for the documented browser verification.");
@@ -22,8 +22,14 @@ public static class BrowserChecks
         try
         {
             var portFile = Path.Combine(profile, "DevToolsActivePort");
-            while (!File.Exists(portFile)) await Task.Delay(100, deadline.Token);
-            var port = (await File.ReadAllLinesAsync(portFile, deadline.Token))[0];
+            string[] portInfo = [];
+            while (portInfo.Length == 0 || !int.TryParse(portInfo[0], out _))
+            {
+                try { portInfo = await File.ReadAllLinesAsync(portFile, deadline.Token); }
+                catch (IOException) { /* Edge may still hold/write this startup file. */ }
+                if (portInfo.Length == 0 || !int.TryParse(portInfo[0], out _)) await Task.Delay(100, deadline.Token);
+            }
+            var port = portInfo[0];
             using var http = new HttpClient();
             using var tabResponse = await http.PutAsync($"http://localhost:{port}/json/new?about:blank", null, deadline.Token);
             using var tab = JsonDocument.Parse(await tabResponse.Content.ReadAsStringAsync(deadline.Token));
@@ -73,8 +79,47 @@ public static class BrowserChecks
             await SignOut(client);
             Pass("browser: 18 page/viewport layouts; keyboard navigation/focus; empty state; encoded text; role denials; no token storage/HTML; cookie flags; logout ticket removal; antiforgery");
             if (checkoutProduct is not null) await CheckoutScenarioAsync(client, credentials, outputDirectory, checkoutProduct);
+            if (historyOrderId.HasValue) await HistoryScenarioAsync(client, credentials, outputDirectory, historyOrderId.Value);
+            if(reports) await ReportScenarioAsync(client,credentials,outputDirectory);
         }
         finally { if (!browser.HasExited) browser.Kill(entireProcessTree: true); }
+    }
+
+    private static async Task ReportScenarioAsync(BrowserProtocol browser,IConfiguration credentials,string output)
+    {
+        await SignIn(browser,"admin",credentials["Seed:AdminPassword"]!);
+        foreach(var page in new[]{("sales-report","/Reports/Sales?from=2027-01-10&to=2027-01-10"),("stock-report","/Reports/Stock"),("audit-records","/Audit")})
+        foreach(var width in new[]{390,768,1366}) { await browser.Viewport(width); await browser.Navigate(page.Item2); await CheckPage(browser,output,page.Item1,width); }
+        foreach(var service in new[]{"Orders","Identity","Inventory"}) { await browser.Navigate("/Audit?service="+service); Require((await browser.Evaluate("document.body.textContent.includes('Audit records') && !!document.querySelector('tbody tr') && document.querySelector('#EventAction').value === ''")).GetBoolean(),"Owned service audit UI did not show persisted events with an empty action filter."); }
+        await SignOut(browser);
+        await SignIn(browser,"cashier",credentials["Seed:CashierPassword"]!);
+        await browser.Navigate("/Reports/Sales?from=2027-01-10&to=2027-01-10");
+        Require((await browser.Evaluate("document.body.textContent.includes('120.00') && document.body.textContent.includes('80.00')")).GetBoolean(),"Cashier report did not show owned sales/cash figures.");
+        await browser.Navigate("/Audit","/Account/AccessDenied"); await SignOut(browser);
+        await SignIn(browser,"inventory",credentials["Seed:InventoryPassword"]!);
+        await browser.Navigate("/Reports/Stock"); await browser.Navigate("/Reports/Sales","/Account/AccessDenied"); await SignOut(browser);
+        Pass("browser: sales/stock/audit at 390/768/1366, all service audit views, real Cashier sales/cash figures and role denials");
+    }
+
+    private static async Task HistoryScenarioAsync(BrowserProtocol browser, IConfiguration credentials, string output, Guid id)
+    {
+        await SignIn(browser,"cashier",credentials["Seed:CashierPassword"]!);
+        foreach(var page in new[]{("order-history","/Orders"),("order-detail","/Orders/Details/"+id),("receipt","/Orders/Receipt/"+id)})
+        foreach(var width in new[]{390,768,1366}) { await browser.Viewport(width); await browser.Navigate(page.Item2); await CheckPage(browser,output,page.Item1,width); }
+        Require((await browser.Evaluate("!document.documentElement.outerHTML.includes('+923001234567') && document.body.textContent.includes('PKR')")).GetBoolean(),"Receipt HTML leaked phone or omitted currency.");
+        await browser.Call("Emulation.setEmulatedMedia",new { media="print" });
+        Require((await browser.Evaluate("getComputedStyle(document.querySelector('.topbar')).display === 'none' && getComputedStyle(document.querySelector('#print-receipt')).display === 'none'")).GetBoolean(),"Receipt print stylesheet did not hide controls/navigation.");
+        await browser.Call("Emulation.setEmulatedMedia",new { media="screen" });
+        await browser.Navigate("/Orders/Details/"+id);
+        await browser.Evaluate("document.querySelector('#Amount').value='12.50'; document.querySelector('#cash-payment-form').requestSubmit(); true");
+        var recorded=false;
+        for(var attempt=0;attempt<100;attempt++) { await Task.Delay(100); try { recorded=(await browser.Evaluate("document.readyState==='complete' && document.body.textContent.includes('Cash payment recorded') && document.body.textContent.includes('87.50')")).GetBoolean(); } catch(CheckFailure) { } if(recorded) break; }
+        Require(recorded,"MVC cash payment/redirect did not display the persisted balance.");
+        await SignOut(browser);
+        await SignIn(browser,"inventory",credentials["Seed:InventoryPassword"]!);
+        await browser.Navigate("/Orders","/Account/AccessDenied");
+        await SignOut(browser);
+        Pass("browser: history/detail/receipt at 390/768/1366, masked receipt HTML, print CSS, real antiforgery cash payment and InventoryManager denial");
     }
 
     private static async Task CheckoutScenarioAsync(BrowserProtocol browser, IConfiguration credentials, string output, CZone.Contracts.ProductDto product)

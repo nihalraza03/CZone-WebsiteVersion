@@ -142,12 +142,12 @@ public sealed partial class Milestone3Checks : IDisposable
         using var response = await check.Call(OrdersUrl, HttpMethod.Get, $"/api/v1/orders/{id}/status", token: token ?? cashier);
         await Expect(response, 200, "status lookup"); return (await response.Content.ReadFromJsonAsync<OrderStatusDto>())!;
     }
-    private async Task<OrderStatusDto> TerminalAsync(Guid id, int seconds = 90)
+    private async Task<OrderStatusDto> TerminalAsync(Guid id, int seconds = 90, string? token = null)
     {
         var deadline = DateTimeOffset.UtcNow.AddSeconds(seconds);
         while (DateTimeOffset.UtcNow < deadline)
         {
-            var status = await StatusAsync(id);
+            var status = await StatusAsync(id, token);
             if (status.State is not ("Pending" or "Confirming")) return status;
             await Task.Delay(300);
         }

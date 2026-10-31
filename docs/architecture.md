@@ -1,5 +1,9 @@
 # Architecture and viva notes
 
+Milestone 4 part 2 adds sales reports by confirmation time, cash totals by payment time, current due for selected sales and live stock reports. Karachi boundaries and SQL timezone grouping agree. Dashboard calls these APIs with the user's existing server-held token; no SQL access was added to MVC. CSV reuses ownership/filters, caps results at 5000 rows and never decrypts phone. Each API exposes Admin-only audit metadata from its own context through shared read infrastructure. Defaults/limits and spreadsheet protection tradeoffs are in decision 0004. Milestone 4 is complete; exported telemetry, alert delivery and final operational proof remain future work.
+
+Milestone 4 part 1 adds an owned history/receipt/payment service inside Orders. A per-order SQL transaction lock protects additional payments, and the ledger row, paid balance and audit commit together. Ownership is checked before replay; same keys compare amount/recorder/kind, including after settlement. History is paginated and phone-masked; detail is authorized and decrypts phone; receipts never decrypt it. Receipt item terms are snapshots while paid/due reflect the moment opened. History date boundaries use Karachi midnight. No new schema/dependency was needed. Reports/CSV/audit views remain in the paused second half.
+
 The implementation baseline is the root SRS v1.2. Milestone 3 extends the secured catalog with durable checkout. Progress.md records actual verification and remaining scope. Four separate Windows processes communicate over trusted HTTPS; local SQL transactions never span an HTTP call.
 
 | Process | HTTPS URL | Responsibility | Owned database |

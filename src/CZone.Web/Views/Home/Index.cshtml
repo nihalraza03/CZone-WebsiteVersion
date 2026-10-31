@@ -10,10 +10,10 @@
             ("Available units", "bi-box-seam", Model.Stock?.AvailableUnits.ToString("N0") ?? "—", "On hand minus reservations"),
             ("Categories", "bi-tags", Model.Stock?.Categories.ToString("N0") ?? "—", "Active categories") }
         : new[] {
-            ("Sales value", "bi-currency-rupee", "—", "Own confirmed sales · PKR"),
-            ("Cash collected", "bi-wallet2", "—", "Own recorded payments · PKR"),
-            ("Confirmed orders", "bi-bag-check", "—", "Own completed checkouts"),
-            ("Outstanding balance", "bi-receipt", "—", "Own orders · PKR") };
+            ("Sales value", "bi-currency-rupee", Model.Sales?.SalesTotal.ToString("N2") ?? "—", "Own confirmed sales · PKR"),
+            ("Cash collected", "bi-wallet2", Model.Sales?.CashCollected.ToString("N2") ?? "—", "Own recorded payments · PKR"),
+            ("Confirmed orders", "bi-bag-check", Model.Sales?.ConfirmedCount.ToString("N0") ?? "—", "Own completed checkouts"),
+            ("Current due", "bi-receipt", Model.Sales?.OutstandingBalance.ToString("N2") ?? "—", "Own selected sales · PKR") };
 }
 <div class="page-heading">
     <div>
@@ -28,7 +28,7 @@
     <i class="bi bi-info-circle" aria-hidden="true"></i>
     <div>
         <strong>Development catalog</strong>
-        <p class="mb-0">Inventory figures come from persisted synthetic development records. Checkout is available; sales reporting is the next milestone. No sales totals are fabricated.</p>
+        <p class="mb-0">Figures come from persisted records. Sales and cash use their own dates in the last 7 Karachi days; due is the current balance of those sales. DEMO products are synthetic fixtures.</p>
     </div>
 </div>
 <div class="row g-3 mb-4">
@@ -44,25 +44,27 @@
                 </div>
                 <div class="metric-value">@card.Item3</div>
                 <p>@card.Item4</p>
-                <span class="muted-label">@(editor && Model.Stock is not null ? "Live Inventory API data" : "Data not available yet")</span>
+                <span class="muted-label">@(editor ? (Model.Stock is not null ? "Live Inventory API data" : "Data not available") : (Model.Sales is not null ? "Live Orders API data" : "Data not available"))</span>
             </section>
         </div>
     }
 </div>
 @if (Model.StockError is not null) { <div class="alert alert-warning" role="alert">@Model.StockError <a asp-action="Index">Try again</a></div> }
+@if(Model.SalesError is not null){<div class="alert alert-warning" role="alert">@Model.SalesError <a asp-action="Index">Try again</a></div>}
+@if(User.IsInRole("Admin") && Model.Sales is not null){<section class="panel p-4 mb-4"><h2 class="mb-3">Store-wide sales · last 7 Karachi days</h2><dl class="order-totals"><div><dt>Confirmed sales · PKR</dt><dd>@Model.Sales.SalesTotal.ToString("N2")</dd></div><div><dt>Cash collected · PKR</dt><dd>@Model.Sales.CashCollected.ToString("N2")</dd></div><div><dt>Current due for selected sales · PKR</dt><dd>@Model.Sales.OutstandingBalance.ToString("N2")</dd></div></dl><a asp-controller="Reports" asp-action="Sales" class="btn btn-outline-primary">Sales report</a></section>}
 <div class="row g-4">
     <div class="col-xl-8">
         <section class="panel h-100">
             <div class="panel-heading">
                 <div>
                     <h2>Recent orders</h2>
-                    <p>Your latest confirmed sales will appear here.</p>
+                    <p>Confirmed sales in the last 7 Karachi dates, constrained to your access.</p>
                 </div>
-                <span class="badge text-bg-light border">History UI planned</span>
+                <span class="badge text-bg-light border">History available</span>
             </div>
             <div class="table-responsive">
                 <table class="table mb-0">
-                    <caption class="visually-hidden">Recent orders: business data is not connected.</caption>
+                    <caption class="visually-hidden">Recent permitted confirmed orders.</caption>
                     <thead>
                         <tr>
                             <th scope="col">Order</th>
@@ -71,16 +73,17 @@
                             <th scope="col" class="text-end">Total · PKR</th>
                         </tr>
                     </thead>
-                </table>
+                    <tbody>@if(Model.Sales is not null){foreach(var order in Model.Sales.RecentOrders){<tr><td class="p-3 text-break"><a asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">@order.OrderNumber</a></td><td class="p-3">@order.CustomerName</td><td class="p-3">@order.PaymentStatus</td><td class="p-3 money">@order.GrandTotal.ToString("N2")</td></tr>}}</tbody></table>
             </div>
-            <div class="empty-state">
+            @if(Model.Sales is null || Model.Sales.RecentOrders.Count==0){<div class="empty-state">
                 <span class="empty-icon">
                     <i class="bi bi-receipt-cutoff" aria-hidden="true"></i>
                 </span>
-                <h3>Order history is the next step</h3>
-                <p>Checkout now saves orders. History, receipts and sales reporting arrive in the next milestone.<br />No sample sales are included in these figures.</p>
+                <h3>@(User.IsInRole("InventoryManager")?"Sales access is restricted":"No recent sales available")</h3>
+                <p>Open order history for other dates and processing states. No sample sales are shown.</p>
+                @if (User.IsInRole(StaffRoles.Admin) || User.IsInRole(StaffRoles.Cashier)) { <a asp-controller="Orders" asp-action="Index" class="btn btn-outline-primary">Order history</a> }
                     @if (User.IsInRole(StaffRoles.Admin) || User.IsInRole(StaffRoles.Cashier)) { <a asp-action="NewOrder" class="btn btn-outline-primary">Create an order</a> }
-            </div>
+            </div>}
         </section>
     </div>
     <div class="col-xl-4">
@@ -108,19 +111,20 @@
                         <span class="badge text-bg-light border">Completed</span>
                     </div>
                 </li>
-                <li class="current">
+                <li>
                     <span>03</span>
                     <div>
                         <strong>Make checkout correct</strong>
                         <p>Reservations, safe retries and recovery.</p>
-                        <span class="badge bg-primary-subtle text-primary-emphasis">Current milestone</span>
+                        <span class="badge text-bg-light border">Completed</span>
                     </div>
                 </li>
-                <li>
+                <li class="current">
                     <span>04</span>
                     <div>
                         <strong>Complete &amp; prove</strong>
-                        <p>Reports, tracing, monitoring and alerts.</p>
+                        <p>Reports and business workflows. Operational proof follows in milestone 5.</p>
+                        <span class="badge bg-primary-subtle text-primary-emphasis">Current milestone</span>
                     </div>
                 </li>
             </ol>

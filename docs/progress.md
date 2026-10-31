@@ -4,6 +4,8 @@ Baseline: the two v1.2 documents in the repository root. P&DC is primary; OOAD (
 
 ## Resume checkpoint — 31 October 2026
 
+**Milestone 4 is complete after the owner resumed part 2.** History, payments, receipts, reports/CSV, Admin audit views and live dashboard data are implemented and verified. Current changes are uncommitted on milestone 3 commit `5d80e53`. See [resume-milestone4.md](resume-milestone4.md) for the current hand-off. Stop at this milestone boundary; milestone 5 has not started.
+
 Milestones 1/2 are committed in `018911f`. Milestone 3 is complete within the durable-checkout scope below; its changes are uncommitted. The final checkout suite, accounts/catalog regression, locked restore and development upgrade/startup checks passed. See [resume-milestone3.md](resume-milestone3.md) and [security.md](security.md) for hand-off and limits. All owned app sets are stopped; SQL is left running.
 
 SQL certificate validation is resolved. Development and isolated test databases were provisioned, migrated and seeded; encrypted connections and service database isolation were verified. The original database is confirmed missing, so the replacement uses fresh migrations and clearly synthetic data. The legacy project remains reference material.
@@ -118,11 +120,35 @@ Failures/corrections retained: NuGet access initially blocked by the sandbox, th
 
 ## Milestone 4 — business workflows
 
-- [ ] Orders/history/detail and ownership checks on every receipt/export/payment path.
-- [ ] Append-only idempotent cash payments and atomic overpayment prevention.
-- [ ] Print receipts, Karachi date filters, sales versus cash reports, safe bounded CSV exports.
-- [ ] Admin users/audits, account pages and all loading/empty/error/pending/permission states.
-- [ ] Replace every prototype with persisted API data; AT-18–19, keyboard and 390/768/1366 viewport review.
+Owner resumed part 2, now complete. Sales/stock report APIs/pages, protected bounded CSV, owned Admin audit reads/views and live dashboard aggregates/recent sales passed the complete milestone 4 SQL/browser suite. No new schema, package or key was needed. Earlier pause text records the historical first-half boundary and is superseded by this result.
+
+Owner requested only the first half, then an explicit pause until the token limit resets. Part 1 is complete: order history/detail, receipt printing and additional idempotent cash payments. Part 2 has not started. No new migration was needed: the existing payment schema supports additional append-only cash entries.
+
+- [x] History/detail, receipt/payment and export ownership.
+- [x] Part 1: append-only idempotent cash payments and atomic overpayment prevention.
+- [x] Print receipts, Karachi date filters, separately dated sales/cash reports and protected bounded CSV exports.
+- [x] Admin user/account workflows (earlier milestones), owned audit views and scoped empty/error/pending/permission states.
+- [x] Live business API data, scoped AT-18–19 checks and keyboard/390/768/1366 review. Final operational failure/accessibility review remains milestone 5; no formal WCAG certification claimed.
+
+### Milestone 4 part 2 result
+
+The complete console suite passed part 1's SQL payment/ownership/receipt checks plus reports/export/audit checks. Fixtures on either side of Karachi midnight proved ConfirmedAtUtc sales grouping and OccurredAtUtc cash collection are separate: a cashier's selected day had sales 100 PKR, cash 120 PKR and current due 80 PKR; Admin's same day had sales 200, cash 150 and current due 150. Creator filters, ownership, invalid ranges and InventoryManager/Cashier report restrictions passed. Stock math, low-stock filtering and checked timestamps use real data. All three Admin audit endpoints returned persisted events and rejected Cashier access.
+
+CSV byte checks passed formula-like ASCII/full-width/control prefixes, whitespace, commas, quotes, newlines, masked phones and ownership. Actual 5001-row sales and stock fixtures were rejected with 409 rather than truncated. Maximum export is 5000 rows; maximum report/audit date range 366 days, default last seven Karachi dates. Protection is for spreadsheet viewing, not a universal spreadsheet/re-save guarantee. Export-only invalid-AAD test envelopes were never decrypted and were removed with guarded test fixtures. See [decision 0004](decisions/0004-reports-and-exports.md).
+
+Browser checks passed 36 page/viewport combinations: 18 baseline, 9 history/detail/receipt and 9 sales/stock/audit, with keyboard/mobile navigation and role denials. Tests verified actual populated audit rows from Orders, Identity and Inventory, real Cashier sales/cash figures, receipt masking/print CSS and an MVC payment. Screenshots are ignored under `.local/milestone4-browser`; selected desktop/mobile captures were visually reviewed. Debug/Release builds and publish/static-asset verification passed without warnings/errors. Normal-profile startup/private report/audit page smoke also passed; no new normal-profile checkout/payment was submitted. Full milestone 2/3 suites were not rerun here.
+
+Corrections retained: generic minimal audit routing initially triggered SDK analyzer AD0001 warnings; native MVC controllers removed the warning. A report fixture initially polled another cashier's order using the wrong token and correctly received 404; the harness now uses its owner token. Stock export fixture expected a leading space removed by catalog normalization; corrected to assert stored content. Visual review found MVC's route `action=Index` binding into the audit action filter; renamed to EventAction and strengthened tests to require persisted rows and an empty default filter. The corrected complete run passed. Source changes are uncommitted. All 203 legacy hashes remain protected; SQL/server/keys were not reconfigured. Milestone 5 remains open.
+
+### Milestone 4 part 1 result — paused
+
+Debug/Release builds passed with zero warnings/errors. The first-half console suite passed real SQL checks: twelve same-key cash requests (equal decimal scales) produced one effect; four distinct 40-PKR requests against an 85-PKR remaining balance accepted exactly two and rejected two; final settlement/restart replay did not duplicate payment. Persisted ledger sum equals the paid cache. Zero/negative/rounded-to-zero payments failed. History/list/receipt ownership, phone masking, Admin access, InventoryManager denial, page-size bounds, processing/payment filters and Karachi midnight boundaries passed. Payment insert, paid amount and audit commit in one transaction under a per-order SQL lock. Existing successful payment keys retain their payload/recorder checks even after full settlement.
+
+Browser checks passed the 18 baseline layouts plus history/detail/receipt at 390/768/1366 (27 page/viewport combinations total), keyboard/mobile focus, masked receipt HTML and print CSS hiding controls/navigation. A real MVC antiforgery payment updated paid/due and InventoryManager was denied history. Screenshots are ignored under `.local/milestone4-part1-browser`; selected desktop/mobile captures were visually reviewed. Physical printer output is not claimed tested. First attempt passed SQL but hit an Edge DevToolsActivePort sharing race; a bounded startup-file retry fixed it and the scoped suite rerun passed.
+
+Publish verification includes `orders.js`. No new dependency/migration/key was introduced and development business data was not changed. Full milestone 2/3 suites were not rerun in this part; the scoped suite reuses their relevant browser/security coverage. Cashier is shown by stable staff ID on receipts; friendly-name resolution can be considered later without cross-database joins. Lists are paginated; detail shows latest 100 ledger entries with total count. Paid/balance on a receipt are values at the time opened; captured commercial terms remain immutable. All order API responses are no-store.
+
+Next on resume: sales-versus-cash reports, stock reports, masked/formula-safe bounded CSV exports, Admin audit views, dashboard aggregates and final loading/error/pending/accessibility review. AT-18 and remaining AT-19 portions are still open. Pause here; do not continue automatically.
 
 ## Milestone 5 — operational proof and handover
 

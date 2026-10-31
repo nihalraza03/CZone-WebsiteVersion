@@ -1,0 +1,10 @@
+@model CZone.Contracts.ReceiptDto
+@{ ViewData["Title"] = "Receipt"; }
+<div asp-validation-summary="All" class="alert-validation" role="alert"></div>
+@if (Model is null) { <section class="panel p-4"><h1>Receipt unavailable</h1><p>Only an authorized confirmed sale has a receipt.</p><a asp-action="Index" class="btn btn-outline-primary">Order history</a></section> }
+else {
+<section class="receipt"><div class="page-heading"><div><h1>CZone receipt</h1><p class="text-break mb-0">@Model.Order.OrderNumber</p></div><div class="d-flex gap-2"><a asp-action="Details" asp-route-id="@Model.Order.Id" class="btn btn-outline-secondary">Order details</a><button type="button" class="btn btn-primary" id="print-receipt">Print</button></div></div>
+<section class="panel p-4 mb-4"><dl class="product-facts"><div><dt>Sale confirmed · Karachi</dt><dd>@OrderDisplay.LocalTime(Model.Order.ConfirmedAtUtc!.Value)</dd></div><div><dt>Cashier ID</dt><dd class="text-break">@Model.CashierId</dd></div><div><dt>Customer</dt><dd class="text-break">@Model.Order.CustomerName</dd></div><div><dt>Mobile</dt><dd>@Model.Order.MaskedPhone</dd></div></dl></section>
+<partial name="_OrderLines" model="Model.Items" /><section class="panel p-4"><h2>PKR · cash sale</h2><dl class="order-totals"><div><dt>Subtotal</dt><dd>@Model.Order.Subtotal.ToString("N2")</dd></div><div><dt>Discount</dt><dd>@Model.Order.DiscountAmount.ToString("N2")</dd></div><div class="grand-total"><dt>Grand total</dt><dd>@Model.Order.GrandTotal.ToString("N2")</dd></div><div><dt>Paid</dt><dd>@Model.Order.PaidAmount.ToString("N2")</dd></div><div><dt>Balance due</dt><dd>@Model.Order.DueAmount.ToString("N2")</dd></div></dl><p class="form-text mb-0">Item terms are saved sale snapshots. Paid and balance reflect cash entries at the time this receipt was opened.</p></section></section>
+}
+@section Scripts { <script src="~/js/orders.js" asp-append-version="true"></script> }

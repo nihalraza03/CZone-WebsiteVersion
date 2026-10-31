@@ -1,0 +1,14 @@
+@model ReportsViewModel
+@{ ViewData["Title"]="Sales report"; var report=Model.Sales; }
+<div class="page-heading"><div><h1>Sales &amp; cash</h1><p class="text-secondary mb-0">Confirmed sales and cash entries use their own Karachi dates. Current due is for the selected sales.</p></div><div class="d-flex gap-2"><a href="@Model.Query("/Reports/SalesCsv")" class="btn btn-primary">Export sales CSV</a><button type="button" class="btn btn-outline-primary" id="print-receipt">Print</button></div></div>
+<div asp-validation-summary="All" class="alert-validation" role="alert"></div>
+<partial name="_ReportNavigation" />
+<section class="panel mb-4"><form method="get" class="filter-bar"><div><label asp-for="From" class="form-label">From · Karachi</label><input asp-for="From" type="date" class="form-control" /></div><div><label asp-for="To" class="form-label">To · Karachi</label><input asp-for="To" type="date" class="form-control" /></div>@if(User.IsInRole("Admin")){<div><label asp-for="Creator" class="form-label">Cashier ID</label><input asp-for="Creator" class="form-control" /></div>}<div class="d-flex align-items-end"><button class="btn btn-primary" type="submit">Apply</button></div></form></section>
+@if(report is null){<section class="panel empty-state"><h2>Sales report unavailable</h2><p>Check the service or filters and try again.</p></section>}
+else{
+<p class="form-text">@report.From to @report.To · checked @OrderDisplay.LocalTime(report.CheckedAtUtc) Karachi · PKR · default last 7 days, maximum 366 days</p>
+<div class="row g-3 mb-4">@foreach(var metric in new[]{("Confirmed orders",report.ConfirmedCount.ToString("N0")),("Sales value",report.SalesTotal.ToString("N2")),("Cash collected",report.CashCollected.ToString("N2")),("Current due · selected sales",report.OutstandingBalance.ToString("N2"))}){<div class="col-sm-6 col-xl-3"><section class="panel metric-card"><h2>@metric.Item1</h2><div class="metric-value text-break">@metric.Item2</div></section></div>}</div>
+<section class="panel"><div class="panel-heading"><h2>Daily confirmed sales · PKR</h2></div>@if(report.DailySales.Count==0){<div class="empty-state"><h3>No confirmed sales in this period</h3><p>Cash may still have been collected for earlier sales.</p></div>}else{<div class="table-responsive"><table class="table catalog-table mb-0"><thead><tr><th>Karachi date</th><th>Orders</th><th>Sales · PKR</th></tr></thead><tbody>@foreach(var day in report.DailySales){<tr><td>@day.Date</td><td>@day.OrderCount</td><td>@day.SalesTotal.ToString("N2")</td></tr>}</tbody></table></div>}</section>
+}
+<p class="form-text mt-3">CSV is a spreadsheet viewing export: at most 5000 selected confirmed sales, masked phones, protected formula prefixes. Paid/due are current values.</p>
+@section Scripts{<script src="~/js/orders.js" asp-append-version="true"></script>}

@@ -65,7 +65,7 @@ public sealed class CheckoutService(OrdersDbContext database, PhoneCipher phones
         await transaction.CommitAsync(cancellationToken);
         return result;
     }
-    private static OrderStatusDto Dto(Order order) => new(order.Id, order.OrderNumber, order.State,
+    internal static OrderStatusDto Dto(Order order) => new(order.Id, order.OrderNumber, order.State,
         order.State != "Confirmed" ? "NotRecorded" : order.GrandTotal == order.PaidAmount ? "Paid" : order.PaidAmount == 0 ? "Unpaid" : "PartiallyPaid", order.CustomerName, order.MaskedPhone,
         order.Subtotal, order.DiscountAmount, order.GrandTotal, order.PaidAmount, order.GrandTotal - order.PaidAmount, order.FailureCode,
         order.CreatedAtUtc, order.ConfirmedAtUtc, $"/api/v1/orders/{order.Id}/status");

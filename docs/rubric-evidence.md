@@ -1,5 +1,9 @@
 # Requirements and honest evidence
 
+Milestone 4 completion update: the full SQL/browser suite passed reports, separate sales/cash dates, current due, ownership, Karachi midnight grouping, protected masked CSV and real 5001-row rejection, live stock and all three owned Admin audit APIs/views. Browser coverage totals 36 page/viewport combinations, including actual populated audit rows. Debug/Release/publish and normal report/audit smoke passed. Corrected failures and test limits are in progress.md. AT-18's report/export cases are now passed by the scoped harness; remaining operational/accessibility/backup/OOAD proof is still milestone 5. Earlier part 1 notes below are historical.
+
+Milestone 4 part 1 update: scoped SQL/browser suite, Debug/Release and publish passed. History/detail/receipt/payment ownership, masked receipt, append-only cash/idempotency/overpayment races, restart replay and Karachi history date boundaries are verified. Browser coverage adds 9 history/detail/receipt layouts to the 18 baseline cases, plus print CSS and an actual MVC payment. AT-16 is now passed by this scoped harness; AT-09 receipt DTO/UI is checked alongside the prior snapshot/financial tests. Reports/CSV/audit views (part 2), remaining AT-18/19, full operational proof and disaster recovery remain open. See progress.md for exact limits and the corrected Edge startup failure. Work is paused at the owner's request.
+
 Status after milestone 3, 31 October 2026. The full project is **not complete**. The final checkout SQL/HTTP/restart/backup/browser suite passed, including canonical decimal-scale replay. Accounts/catalog regression, locked restore, builds, development migrations and normal-profile startup/checkout-shell/outage checks passed. Details and corrected failures are in [progress.md](progress.md). Scoped passes do not imply unimplemented receipt/report/monitoring work is complete.
 
 | P&DC requirement | Current evidence | Remaining proof |
@@ -31,9 +35,9 @@ Status after milestone 3, 31 October 2026. The full project is **not complete**.
 | AT-13 | Passed | Expected-total mismatch fails with PRICE_CHANGED and durable release; no confirmation at an unacknowledged price. |
 | AT-14 | Passed scoped restart harness | Abrupt Orders interruptions after reserve, persisted Confirming and remote commit recover within 30 seconds with one stock effect/payment. |
 | AT-15 | Scoped races passed | Actual commit/release/expiry races have one terminal effect; Pending cancellation/restart release and delayed tombstone reserve passed; Confirming cancellation is rejected. Exhaustive chaos coverage is not claimed. |
-| AT-16 | Not implemented / not run | Additional payments and concurrent overpayment/idempotency checks are milestone 4. Initial confirmation payment is covered above. |
+| AT-16 | Scoped SQL checks passed | Concurrent same-key, changed payload, competing balance consumption, full settlement and restart replay preserve one effect and ledger/paid consistency. |
 | AT-17 | Passed | Actual internal mutation routes reject human Admin/Cashier/InventoryManager; machine identity cannot manage staff/catalog or submit staff checkout. |
-| AT-18 | Not implemented / not run | Date/report/export business tests pending. |
+| AT-18 | Scoped SQL/export checks passed | Karachi sales/cash boundaries, ownership, masking, formula/CSV protection and actual export bounds verified. No claim of universal spreadsheet/re-save safety. |
 | AT-19 | Partial | Existing 18 layouts plus actual checkout, preserved-request retry, masked Pending status and polling to correct Confirmed paid/due passed. Pending checked at 390/768/1366; confirmed at 390/1366. Skip link/mobile focus/Escape and no page overflow passed; tables scroll internally with a mobile hint. Receipt and final workflow/accessibility review remain. |
 | AT-20 | Foundation only | Instrumentation/privacy processor/optional OTLP exporter exist; JSON trace IDs. No completed exported checkout trace. |
 | AT-21 | Not implemented / not run | Metrics/dashboards/alerting pending; Docker/WSL missing. |

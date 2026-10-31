@@ -104,4 +104,5 @@ h1 { font-size: clamp(1.7rem, 2.5vw, 2.15rem); font-weight: 650; letter-spacing:
 .cart-quantity { min-width: 5.5rem; max-width: 7rem; }
 /* Anchor absolute screen-reader labels inside tables to the scrolling container. */
 .table-responsive { position: relative; }
+.metric-value { overflow-wrap: anywhere; }
 @media (max-width: 767.98px) { .account-panel { padding: 22px; } .filter-bar { padding: 18px; } .topbar { flex-wrap: wrap; } .user-chip { margin-left: auto; } }

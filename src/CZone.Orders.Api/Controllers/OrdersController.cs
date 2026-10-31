@@ -8,10 +8,27 @@ using Microsoft.AspNetCore.Mvc;
 namespace CZone.Orders.Api.Controllers;
 
 [ApiController, Route("api/v1/orders"), Authorize(Policy = "sales-staff")]
-public sealed class OrdersController(CheckoutService checkout, IServiceScopeFactory scopes) : ControllerBase
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+public sealed class OrdersController(CheckoutService checkout, OrderHistoryService history, IServiceScopeFactory scopes) : ControllerBase
 {
     private Guid Actor => Guid.Parse(User.FindFirstValue("sub")!);
     private bool Admin => User.IsInRole(StaffRoles.Admin);
+    [HttpGet]
+    public async Task<ActionResult<PageResult<OrderStatusDto>>> List(CancellationToken cancellationToken, int page = 1, int pageSize = 20,
+        string? number = null, string? state = null, string? paymentStatus = null, DateOnly? from = null, DateOnly? to = null, Guid? creator = null)
+        => Ok(await history.ListAsync(Actor, Admin, page, pageSize, number, state, paymentStatus, from, to, creator, cancellationToken));
+    [HttpGet("{id:guid}/history-detail")]
+    public async Task<ActionResult<OrderHistoryDetailDto>> HistoryDetail(Guid id, CancellationToken cancellationToken)
+        => Ok(await history.DetailAsync(id, Actor, Admin, cancellationToken));
+    [HttpGet("{id:guid}/receipt")]
+    public async Task<ActionResult<ReceiptDto>> Receipt(Guid id, CancellationToken cancellationToken)
+        => Ok(await history.ReceiptAsync(id, Actor, Admin, cancellationToken));
+    [HttpPost("{id:guid}/payments")]
+    public async Task<ActionResult<PaymentDto>> Pay(Guid id, CashPaymentRequest request, CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(Request.Headers["Idempotency-Key"], out var key)) throw new ApiFault(400, "VALIDATION_FAILED", "A UUID Idempotency-Key is required.");
+        return Ok(await history.PayAsync(id, request, key, Actor, Admin, cancellationToken));
+    }
     [HttpPost, ProducesResponseType<OrderStatusDto>(201), ProducesResponseType<OrderStatusDto>(202), ProducesResponseType<OrderStatusDto>(200)]
     public async Task<ActionResult<OrderStatusDto>> Create(CheckoutRequest request, CancellationToken cancellationToken)
     {

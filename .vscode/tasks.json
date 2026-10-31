@@ -75,6 +75,20 @@
                       "problemMatcher": []
                   },
                   {
+                      "label": "CZone: milestone 4 first half checks",
+                      "type": "process",
+                      "command": "powershell.exe",
+                      "args": ["-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-File", "${workspaceFolder}/scripts/Test-Milestone4Part1.ps1"],
+                      "problemMatcher": []
+                  },
+                  {
+                      "label": "CZone: milestone 4 full checks",
+                      "type": "process",
+                      "command": "powershell.exe",
+                      "args": ["-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-File", "${workspaceFolder}/scripts/Test-Milestone4.ps1"],
+                      "problemMatcher": []
+                  },
+                  {
                       "label":  "CZone: verify published assets",
                       "type":  "process",
                       "command":  "powershell.exe",

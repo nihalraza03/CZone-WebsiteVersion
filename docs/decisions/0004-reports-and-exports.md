@@ -1,0 +1,17 @@
+# 0004 — Report dates, ownership and bounded exports
+
+Date: 31 October 2026. No new schema, package or key is required.
+
+Sales value counts Confirmed orders by ConfirmedAtUtc. Cash collected sums payment entries by OccurredAtUtc, including initial and additional cash. A payment for an older sale can therefore appear in today's cash without increasing today's sales. Outstanding balance is the **current** due of sales confirmed in the selected period, not a reconstructed historical balance. Recent orders and daily sales use the same selected confirmed-sale period. Admin sees store-wide values; Cashier sees only owned orders, including cash recorded by Admin against those orders. InventoryManager receives stock reports rather than sales access.
+
+Dates are inclusive business dates in Asia/Karachi. The API converts start midnight and the next midnight after the end date to a half-open UTC interval. SQL daily grouping uses `AT TIME ZONE 'Pakistan Standard Time'`, preserving installed timezone rules rather than assuming every historical date used today's UTC offset. Default period is the last seven dates, maximum 366 days, from 1900 onward. History filters still use CreatedAtUtc, explicitly distinct from sales confirmation dates. See [SQL timezone conversion](https://learn.microsoft.com/en-us/sql/t-sql/queries/at-time-zone-transact-sql?view=sql-server-ver17).
+
+Multi-query sales aggregates use one local serializable read transaction. No HTTP call occurs inside it. Concurrent updates can yield a safe retryable database conflict; an unavailable report shows an error instead of fabricated totals. Dashboard data comes from the same role-filtered APIs. Stock rows come from active products and expose real on-hand, reserved, available and reorder/low-stock values with a checked timestamp.
+
+Exports use the same ownership/date/stock filters, UTF-8 with BOM, comma separation and quoted cells with doubled quotes. At most 5000 rows are emitted; the API reads at most 5001 and rejects an oversized result instead of silently truncating. Sales export contains masked phone only, never decryption. Paid/due columns are current values; timestamps are labelled UTC.
+
+Formula-like text (including whitespace-prefixed ASCII/full-width prefixes and leading tab/CR/LF) receives a tab plus apostrophe inside its quoted field. Embedded quotes, separators and newlines remain inside the cell. These exports target spreadsheet viewing, so those protection characters intentionally affect raw data; they are not a lossless import format or a universal guarantee for every spreadsheet/re-save workflow. Tests check exported bytes, not actual spreadsheet execution. The mitigation is informed by [OWASP CSV Injection](https://community.owasp.org/attacks/CSV_Injection).
+
+Each API exposes Admin-only, bounded, filtered audit reads from its own database. Small shared read infrastructure projects the already common audit metadata shape; no shared business context or cross-database query is introduced. Ordinary persisted audit rows are not represented as tamper-proof. MVC service selection is allowlisted. Full phone, password hashes, tokens, reset links and keys are absent from report/audit DTOs.
+
+The isolated row-limit test creates temporary M3-prefixed fixtures. Its copied export-only phone envelopes deliberately retain the source AAD and are never decrypted; this verifies the export does not require full-phone access. All such rows stay in named TestDb databases and are removed by guarded fixture cleanup. Development data is untouched.

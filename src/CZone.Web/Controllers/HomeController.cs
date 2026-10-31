@@ -13,12 +13,20 @@ public class HomeController(ServiceStatusClient services, CZoneApiClient api) : 
     {
         var health = services.GetAsync(cancellationToken);
         ApiResponse<StockSummary>? stock = null;
+        Task<ApiResponse<StockSummary>>? stockTask = null;
+        Task<ApiResponse<SalesReport>>? salesTask = null;
         if (User.IsInRole(StaffRoles.Admin) || User.IsInRole(StaffRoles.InventoryManager))
         {
-            stock = await api.SendAsync<StockSummary>("Inventory", HttpMethod.Get, "/api/v1/reports/stock/summary", cancellationToken: cancellationToken);
+            stockTask = api.SendAsync<StockSummary>("Inventory", HttpMethod.Get, "/api/v1/reports/stock/summary", cancellationToken: cancellationToken);
+        }
+        if(User.IsInRole("Admin") || User.IsInRole("Cashier")) salesTask=api.SendAsync<SalesReport>("Orders",HttpMethod.Get,"/api/v1/reports/sales",cancellationToken:cancellationToken);
+        if(stockTask is not null) {
+            stock = await stockTask;
             var access = await CheckAccessAsync(stock.Status); if (access is not null) return access;
         }
-        return View(new DashboardViewModel(await health, DateTimeOffset.UtcNow, stock?.Value, stock?.Error));
+        var sales=salesTask is null?null:await salesTask;
+        if(sales is not null) { var access=await CheckAccessAsync(sales.Status); if(access is not null) return access; }
+        return View(new DashboardViewModel(await health, DateTimeOffset.UtcNow, stock?.Value, stock?.Error,sales?.Value,sales?.Error));
     }
 
     [Authorize(Roles = StaffRoles.Admin + "," + StaffRoles.Cashier)]

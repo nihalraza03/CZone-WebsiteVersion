@@ -63,4 +63,22 @@ public sealed class CZoneApiClient(HttpClient http, IConfiguration configuration
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         { return new ApiResponse<byte[]>(null, 503); }
     }
+
+    public async Task<ApiResponse<byte[]>> DownloadAsync(string service,string path,CancellationToken cancellationToken)
+    {
+        var token=contexts.HttpContext is not null?await contexts.HttpContext.GetTokenAsync("access_token"):null;
+        if(token is null) return new(null,401,"Sign in again.");
+        using var request=new HttpRequestMessage(HttpMethod.Get,configuration[$"Services:{service}"]+path);
+        request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",token);
+        try {
+            using var response=await http.SendAsync(request,cancellationToken);
+            if(response.IsSuccessStatusCode && response.Content.Headers.ContentType?.MediaType=="text/csv")
+                return new(await response.Content.ReadAsByteArrayAsync(cancellationToken),200);
+            var title="Export unavailable. Narrow filters to at most 5000 rows and try again.";
+            try { using var error=JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken)); if(error.RootElement.TryGetProperty("title",out var value)) title=value.GetString()??title; } catch(JsonException) { }
+            return new(null,response.IsSuccessStatusCode?502:(int)response.StatusCode,title);
+        }
+        catch(HttpRequestException) { return new(null,503,"The export service is unreachable. Keep these filters and retry."); }
+        catch(OperationCanceledException) when(!cancellationToken.IsCancellationRequested) { return new(null,503,"The export timed out. Narrow the filters and retry."); }
+    }
 }

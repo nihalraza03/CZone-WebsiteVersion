@@ -16,3 +16,7 @@ public sealed record OrderStatusDto(Guid Id, string OrderNumber, string State, s
     string MaskedPhone, decimal Subtotal, decimal DiscountAmount, decimal GrandTotal, decimal PaidAmount, decimal DueAmount,
     string? FailureCode, DateTimeOffset CreatedAtUtc, DateTimeOffset? ConfirmedAtUtc, string StatusUrl);
 public sealed record OrderDetailDto(OrderStatusDto Order, string CustomerPhone, IReadOnlyList<OrderLineDto> Items);
+public sealed record CashPaymentRequest(decimal Amount);
+public sealed record PaymentDto(Guid Id, decimal Amount, string Kind, Guid RecordedByUserId, DateTimeOffset OccurredAtUtc);
+public sealed record OrderHistoryDetailDto(OrderDetailDto Detail, Guid CashierId, IReadOnlyList<PaymentDto> Payments, int PaymentCount);
+public sealed record ReceiptDto(OrderStatusDto Order, Guid CashierId, IReadOnlyList<OrderLineDto> Items);

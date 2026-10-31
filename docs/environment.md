@@ -1,5 +1,9 @@
 # Verified development environment
 
+Milestone 4 complete: full report/export/audit SQL/browser checks, clean Debug/Release builds, publish/assets and normal authorized report/audit smoke passed. No new migration/package/key or server setting was required. The generic minimal-route analyzer warning was resolved through MVC controller routing. Existing SQL TLS/isolation passed again; all test mutations remained in dedicated TestDb fixtures.
+
+Milestone 4 part 1: existing trusted SQL test connections/isolation and migrations were rechecked; no new migration/dependency/key was needed. Scoped SQL/browser, Debug/Release and publish checks passed. Work is paused with app sets stopped and SQL retained; see resume-milestone4.md. Development business data was not mutated by this verification.
+
 Milestone 3 update: test and development databases have additive reservation/checkout migrations. Orders loads a separate DPAPI-protected AES key ring and reports ready=200 with its initialized database. Final checkout, recovery, same-Windows-identity backup/restore, browser and accounts/catalog regressions passed; normal startup/private sign-in/catalog/checkout shell/outage checks passed. Debug/Release builds and locked restore passed without warnings. See progress.md for exact scope; Docker/WSL/full monitoring were not installed as part of this milestone.
 
 Current update, 31 October 2026: SQL TLS is resolved with explicit loopback transport and validated localhost certificate name; see [sql-setup.md](sql-setup.md). Three development and three isolated test databases have migrations/seeds as appropriate and restricted connections verified. Seven-project Debug/Release builds, locked restore, SQL/HTTP/browser regression and normal-profile startup/outage checks passed. See [progress.md](progress.md) for details. The discovery table below is historical; its earlier SQL failure is superseded. SQL is left running; owned app sets were stopped.

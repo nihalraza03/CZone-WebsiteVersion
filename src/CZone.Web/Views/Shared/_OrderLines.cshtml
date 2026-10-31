@@ -1,0 +1,2 @@
+@model IReadOnlyList<CZone.Contracts.OrderLineDto>
+<section class="panel mb-4"><div class="panel-heading"><h2>Saved item snapshots</h2></div><div class="table-responsive"><table class="table catalog-table mb-0"><thead><tr><th>Product / SKU</th><th>Quantity</th><th>Unit · PKR</th><th>Line · PKR</th></tr></thead><tbody>@foreach (var line in Model) { <tr><td>@line.Name<small class="d-block">@line.Sku</small></td><td>@line.Quantity</td><td class="money">@line.UnitPrice.ToString("N2")</td><td class="money">@line.LineTotal.ToString("N2")</td></tr> }</tbody></table></div></section>

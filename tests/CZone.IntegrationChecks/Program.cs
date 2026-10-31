@@ -2,6 +2,13 @@ using CZone.IntegrationChecks;
 
 try
 {
+    if (args.Contains("--milestone4-part1") || args.Contains("--milestone4"))
+    {
+        using var business = new Milestone3Checks();
+        await business.RunPart4Async(args.Contains("--milestone4"));
+        Console.WriteLine(args.Contains("--milestone4")?"PASS milestone 4 business/report/export/audit checks.":"PASS milestone 4 first-half checks. Reports, CSV exports and audit views are not included.");
+        return 0;
+    }
     if (args.Contains("--milestone3"))
     {
         using var checkout = new Milestone3Checks();

@@ -15,6 +15,8 @@ builder.Services.AddSingleton<PhoneCipher>();
 builder.Services.AddHttpClient("workflow", client => client.Timeout = TimeSpan.FromSeconds(3));
 builder.Services.AddSingleton<InventoryClient>();
 builder.Services.AddScoped<CheckoutService>();
+builder.Services.AddScoped<OrderHistoryService>();
+builder.Services.AddScoped<SalesReports>();
 builder.Services.AddScoped<OrderWorkflow>();
 builder.Services.AddHostedService<CheckoutWorker>();
 builder.Services.AddAuthorization(options => options.AddPolicy("sales-staff", policy => policy.RequireAuthenticatedUser()

@@ -1,0 +1,4 @@
+<nav class="d-flex gap-2 flex-wrap mb-4" aria-label="Report types">
+@if(User.IsInRole("Admin") || User.IsInRole("Cashier")){<a asp-controller="Reports" asp-action="Sales" class="btn btn-outline-primary">Sales &amp; cash</a>}
+@if(User.IsInRole("Admin") || User.IsInRole("InventoryManager")){<a asp-controller="Reports" asp-action="Stock" class="btn btn-outline-primary">Stock</a>}
+</nav>
