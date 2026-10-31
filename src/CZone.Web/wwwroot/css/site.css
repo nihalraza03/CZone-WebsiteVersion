@@ -101,4 +101,7 @@ h1 { font-size: clamp(1.7rem, 2.5vw, 2.15rem); font-weight: 650; letter-spacing:
 .user-chip { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; max-width: 100%; }
 .user-chip small { display: block; color: var(--cz-muted); font-size: .67rem; }
 .user-chip strong { font-size: .8rem; }
+.cart-quantity { min-width: 5.5rem; max-width: 7rem; }
+/* Anchor absolute screen-reader labels inside tables to the scrolling container. */
+.table-responsive { position: relative; }
 @media (max-width: 767.98px) { .account-panel { padding: 22px; } .filter-bar { padding: 18px; } .topbar { flex-wrap: wrap; } .user-chip { margin-left: auto; } }

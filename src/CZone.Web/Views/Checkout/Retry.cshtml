@@ -1,0 +1,14 @@
+@model CheckoutForm
+@{ ViewData["Title"] = "Check checkout request"; }
+<section class="panel p-4 account-panel mx-auto">
+    <h1>Check the same checkout</h1>
+    <div asp-validation-summary="All" class="alert-validation" role="alert"></div>
+    <p>The response was uncertain. Your original values and request key are preserved below. Retry this request to find its outcome; do not create another sale for this cart.</p>
+    <dl class="product-facts"><div><dt>Customer</dt><dd class="text-break">@Model.CustomerName</dd></div><div><dt>Products</dt><dd>@Model.Items.Count</dd></div><div><dt>Expected total</dt><dd>PKR @Model.ExpectedGrandTotal.ToString("N2")</dd></div></dl>
+    <form asp-action="Submit" method="post" id="checkout-retry-form" data-prevent-double-submit class="mt-4">
+        <input asp-for="IdempotencyKey" type="hidden" /><input asp-for="CustomerName" type="hidden" /><input asp-for="CustomerPhone" type="hidden" />
+        <input asp-for="DiscountAmount" type="hidden" /><input asp-for="InitialPaidAmount" type="hidden" /><input asp-for="ExpectedGrandTotal" type="hidden" />
+        @for (var i = 0; i < Model.Items.Count; i++) { <input asp-for="Items[i].ProductId" type="hidden" /><input asp-for="Items[i].Quantity" type="hidden" /> }
+        <button type="submit" class="btn btn-primary">Retry the same checkout</button><div class="form-status form-text" aria-live="polite"></div>
+    </form>
+</section>

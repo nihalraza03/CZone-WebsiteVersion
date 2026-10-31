@@ -37,8 +37,8 @@
                             <i class="bi bi-grid-1x2" aria-hidden="true"></i> Overview</a>
                         @if (User.IsInRole("Admin") || User.IsInRole("Cashier"))
                         {
-                        <a class="nav-link @(action == "NewOrder" ? "active" : "")" aria-current="@(action == "NewOrder" ? "page" : null)" asp-controller="Home" asp-action="NewOrder">
-                            <i class="bi bi-bag-plus" aria-hidden="true"></i> New order <span class="nav-tag">Preview</span>
+                        <a class="nav-link @(controller == "Checkout" || action == "NewOrder" ? "active" : "")" aria-current="@(controller == "Checkout" || action == "NewOrder" ? "page" : null)" asp-controller="Home" asp-action="NewOrder">
+                            <i class="bi bi-bag-plus" aria-hidden="true"></i> New order
                         </a>
                         }
                         @if (User.Identity?.IsAuthenticated == true)
@@ -70,7 +70,7 @@
                     <div class="sidebar-note">
                         <i class="bi bi-code-square" aria-hidden="true"></i>
                         <strong>A new chapter for CZone</strong>
-                        <p>Secure catalog · Milestone 2<br />P&amp;DC + OOAD 120751</p>
+                        <p>Durable checkout · Milestone 3<br />P&amp;DC + OOAD 120751</p>
                     </div>
                 </div>
             </aside>

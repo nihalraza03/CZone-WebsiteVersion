@@ -8,7 +8,7 @@ namespace CZone.IntegrationChecks;
 
 public static class BrowserChecks
 {
-    public static async Task RunAsync(IConfiguration credentials, string outputDirectory, Guid xssProductId)
+    public static async Task RunAsync(IConfiguration credentials, string outputDirectory, Guid xssProductId, CZone.Contracts.ProductDto? checkoutProduct = null)
     {
         var executable = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft", "Edge", "Application", "msedge.exe");
         if (!File.Exists(executable)) throw new CheckFailure("Installed Edge is required for the documented browser verification.");
@@ -38,7 +38,7 @@ public static class BrowserChecks
                 await CheckPage(client, outputDirectory, "sign-in", width);
             }
             await SignIn(client, "admin", credentials["Seed:AdminPassword"]!);
-            foreach (var page in new[] { ("overview", "/"), ("inventory", "/Products"), ("add-product", "/Products/Create"), ("staff", "/Staff"), ("order-preview", "/Home/NewOrder") })
+            foreach (var page in new[] { ("overview", "/"), ("inventory", "/Products"), ("add-product", "/Products/Create"), ("staff", "/Staff"), ("order-entry", "/Checkout") })
             foreach (var width in new[] { 390, 768, 1366 })
             {
                 await client.Viewport(width);
@@ -72,8 +72,81 @@ public static class BrowserChecks
             Require((await client.Evaluate("document.body.textContent.includes('You don’t have access')")).GetBoolean(), "InventoryManager UI did not deny order entry.");
             await SignOut(client);
             Pass("browser: 18 page/viewport layouts; keyboard navigation/focus; empty state; encoded text; role denials; no token storage/HTML; cookie flags; logout ticket removal; antiforgery");
+            if (checkoutProduct is not null) await CheckoutScenarioAsync(client, credentials, outputDirectory, checkoutProduct);
         }
         finally { if (!browser.HasExited) browser.Kill(entireProcessTree: true); }
+    }
+
+    private static async Task CheckoutScenarioAsync(BrowserProtocol browser, IConfiguration credentials, string output, CZone.Contracts.ProductDto product)
+    {
+        await SignIn(browser, "cashier", credentials["Seed:CashierPassword"]!);
+        await browser.Navigate("/Checkout");
+        await browser.Evaluate("document.querySelector('#checkout-search').value=" + JsonSerializer.Serialize(product.Sku) + "; document.querySelector('#checkout-search-button').click(); true");
+        for (var attempt = 0; attempt < 100; attempt++)
+        {
+            if ((await browser.Evaluate("!!document.querySelector('.add-cart[data-id=\"" + product.Id + "\"]')")).GetBoolean()) break;
+            await Task.Delay(100);
+        }
+        await browser.Evaluate("document.querySelector('.add-cart[data-id=\"" + product.Id + "\"]').click(); document.querySelector('#CustomerName').value='M3-Browser Customer'; document.querySelector('#CustomerPhone').value='03001234567'; document.querySelector('#DiscountAmount').value='1.00'; document.querySelector('#InitialPaidAmount').value='5.00'; document.querySelector('#InitialPaidAmount').dispatchEvent(new Event('input',{bubbles:true})); true");
+        Require((await browser.Evaluate("document.querySelector('#ExpectedGrandTotal').value === '9.00' && !document.querySelector('#confirm-checkout').disabled")).GetBoolean(), "Browser cart total/confirmation feedback failed.");
+        var originalKey = (await browser.Evaluate("document.querySelector('#IdempotencyKey').value")).GetString();
+        var outage = Milestone3Checks.RestartOrdersAsync(delaySeconds: 5);
+        using (var probe = new HttpClient())
+        {
+            var down = false;
+            for (var attempt = 0; attempt < 30; attempt++)
+            {
+                try { using var response = await probe.GetAsync("https://localhost:7113/health/live"); down = !response.IsSuccessStatusCode; }
+                catch (HttpRequestException) { down = true; }
+                if (down) break;
+                await Task.Delay(100);
+            }
+            Require(down, "Orders outage was not observed for the browser retry check.");
+        }
+        await browser.Evaluate("document.querySelector('#checkout-form').requestSubmit(); true");
+        await browser.WaitForPath("/Checkout/Submit");
+        Require((await browser.Evaluate("document.querySelector('h1').textContent.includes('Check the same checkout') && document.querySelector('#IdempotencyKey').value === " + JsonSerializer.Serialize(originalKey) + " && document.querySelector('#ExpectedGrandTotal').value === '9.00' && document.querySelector('input[name=\"Items[0].Quantity\"]').value === '1'")).GetBoolean(), "Uncertain MVC response did not preserve the original key/expected total/cart.");
+        await CheckPage(browser, output, "checkout-retry", 1366);
+        await outage;
+        var root = Path.Combine(credentials["LocalProfile:DataRoot"]!, "fault-barriers"); Directory.CreateDirectory(root);
+        var barrier = Path.Combine(root, "after-reserve.pause");
+        await File.WriteAllTextAsync(barrier, "armed");
+        try
+        {
+            await browser.Evaluate("document.querySelector('#checkout-retry-form').requestSubmit(); true");
+            string path = "";
+            for (var attempt = 0; attempt < 150; attempt++)
+            {
+                try { path = (await browser.Evaluate("location.pathname")).GetString()!; } catch (CheckFailure) { }
+                if (path.StartsWith("/Checkout/Status/", StringComparison.OrdinalIgnoreCase)) break;
+                await Task.Delay(100);
+            }
+            Require(path.StartsWith("/Checkout/Status/", StringComparison.OrdinalIgnoreCase), "MVC checkout did not redirect to a stable status page.");
+            await browser.WaitForPath(path);
+            foreach (var width in new[] { 390, 768, 1366 })
+            {
+                await browser.Viewport(width); await browser.Navigate(path);
+                await CheckPage(browser, output, "checkout-pending", width);
+            }
+            Require((await browser.Evaluate("document.querySelector('#processing-state').textContent.trim() === 'Pending' && !document.body.textContent.includes('03001234567') && !document.body.textContent.includes('+923001234567')")).GetBoolean(), "Pending page exposed full phone or invented confirmation.");
+        }
+        finally { File.Delete(barrier); }
+        var confirmed = false;
+        for (var attempt = 0; attempt < 80; attempt++)
+        {
+            await Task.Delay(500);
+            try { confirmed = (await browser.Evaluate("document.querySelector('#processing-state')?.textContent.trim() === 'Confirmed'")).GetBoolean(); } catch (CheckFailure) { }
+            if (confirmed) break;
+        }
+        Require(confirmed, "Browser polling did not show actual confirmation.");
+        Require((await browser.Evaluate("document.body.textContent.includes('PKR 9.00') && document.body.textContent.includes('PKR 5.00') && document.body.textContent.includes('PKR 4.00')")).GetBoolean(), "Confirmed browser financial display failed.");
+        foreach (var width in new[] { 390, 1366 })
+        {
+            await browser.Viewport(width); await browser.Navigate((await browser.Evaluate("location.pathname")).GetString()!);
+            await CheckPage(browser, output, "checkout-confirmed", width);
+        }
+        await SignOut(browser);
+        Pass("browser checkout: search/add cart, exact displayed total, authenticated antiforgery submit, durable pending page, masked phone and polling to actual confirmation with correct paid/due");
     }
 
     private static async Task SignIn(BrowserProtocol browser, string username, string password)
@@ -90,10 +163,11 @@ public static class BrowserChecks
     private static async Task CheckPage(BrowserProtocol browser, string output, string label, int width)
     {
         var layout = await browser.Evaluate("document.fonts.ready.then(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,bootstrap:typeof bootstrap,icons:getComputedStyle(document.querySelector('.brand-mark i'),'::before').fontFamily,external:performance.getEntriesByType('resource').filter(r=>!r.name.startsWith(location.origin)).length}))");
-        Require(layout.GetProperty("scroll").GetInt32() <= width && layout.GetProperty("bootstrap").GetString() == "object" &&
-            layout.GetProperty("icons").GetString()!.Contains("bootstrap-icons", StringComparison.Ordinal) && layout.GetProperty("external").GetInt32() == 0, $"{label} {width}px: overflow or local asset failure.");
         var screenshot = await browser.Call("Page.captureScreenshot", new { format = "png", captureBeyondViewport = true });
         await File.WriteAllBytesAsync(Path.Combine(output, $"{label}-{width}.png"), Convert.FromBase64String(screenshot.GetProperty("data").GetString()!));
+        Require(layout.GetProperty("scroll").GetInt32() <= width && layout.GetProperty("bootstrap").GetString() == "object" &&
+            layout.GetProperty("icons").GetString()!.Contains("bootstrap-icons", StringComparison.Ordinal) && layout.GetProperty("external").GetInt32() == 0,
+            $"{label} {width}px: overflow or local asset failure (scroll={layout.GetProperty("scroll")}, bundle={layout.GetProperty("bootstrap")}, external={layout.GetProperty("external")}).");
         await browser.Key("Tab", 9);
         Require((await browser.Evaluate("document.activeElement.classList.contains('skip-link')")).GetBoolean(), $"{label} {width}px: skip-link focus failed.");
         if (width < 992)

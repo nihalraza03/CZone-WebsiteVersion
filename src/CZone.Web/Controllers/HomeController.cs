@@ -22,7 +22,7 @@ public class HomeController(ServiceStatusClient services, CZoneApiClient api) : 
     }
 
     [Authorize(Roles = StaffRoles.Admin + "," + StaffRoles.Cashier)]
-    public IActionResult NewOrder() => View();
+    public IActionResult NewOrder() => RedirectToAction("Index", "Checkout");
 
     [AllowAnonymous, ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()

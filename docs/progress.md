@@ -4,11 +4,11 @@ Baseline: the two v1.2 documents in the repository root. P&DC is primary; OOAD (
 
 ## Resume checkpoint — 31 October 2026
 
-Milestone 2 is complete within the secured-catalog scope below. The seven-project Debug and Release builds passed with zero warnings/errors. The final SQL/HTTP/browser regression passed, as did normal-profile startup, sign-in/catalog and an Inventory outage check. All owned apps are stopped; SQL is deliberately left running. See [resume-milestone2.md](resume-milestone2.md) for the next handoff and [security.md](security.md) for security limits.
+Milestones 1/2 are committed in `018911f`. Milestone 3 is complete within the durable-checkout scope below; its changes are uncommitted. The final checkout suite, accounts/catalog regression, locked restore and development upgrade/startup checks passed. See [resume-milestone3.md](resume-milestone3.md) and [security.md](security.md) for hand-off and limits. All owned app sets are stopped; SQL is left running.
 
 SQL certificate validation is resolved. Development and isolated test databases were provisioned, migrated and seeded; encrypted connections and service database isolation were verified. The original database is confirmed missing, so the replacement uses fresh migrations and clearly synthetic data. The legacy project remains reference material.
 
-Identity/JWT/RBAC, server-held MVC sessions, account recovery, catalog/stock/image workflows, basic instrumentation and a real-SQL/browser check harness are implemented. No checkout, phone encryption, full monitoring/alerting demonstration or completed OOAD deliverables are claimed.
+Identity/JWT/RBAC, server-held MVC sessions, recovery and secured catalog are verified. Milestone 3 adds checkout, phone encryption and durable stock recovery. Full monitoring/alerting demonstration and OOAD deliverables remain pending.
 
 ## Milestone 1 — discovery and runnable interface
 
@@ -89,12 +89,32 @@ The final regression passed after the image-proxy failure handling, wording and 
 
 ## Milestone 3 — correct distributed checkout
 
-- [ ] Decimal money rules, request normalization/fingerprints and persistent idempotency constraints.
-- [ ] AES-256-GCM phone envelopes, key versions/AAD, persistent external keys and safe masking.
-- [ ] Persist Pending intent before stock changes; atomic all-line reservations and terminal tombstones.
-- [ ] Persist Confirming before commit; transactional confirmation/initial payment; cancellation races.
-- [ ] Durable reconciliation/expiry workers, leases, bounded retries and status polling with stable IDs.
-- [ ] C# real-SQL concurrency and restart/failure harness; AT-09–17 and AT-26.
+Implementation completed after commit `018911f`. The final complete checkout suite passed with decimal-scale replay checks, followed by the accounts/catalog regression. Additive development migrations and persistent phone-key initialization succeeded; normal-profile startup, private sign-in/catalog/checkout shell and safe Inventory-outage checks passed. No real checkout was created by the read-only normal-profile smoke.
+
+- [x] Decimal money rules, request normalization/fingerprints and persistent idempotency constraints.
+- [x] AES-256-GCM phone envelopes, key versions/AAD, persistent external keys and safe masking.
+- [x] Persist Pending intent before stock changes; atomic all-line reservations and terminal tombstones.
+- [x] Persist Confirming before commit; transactional confirmation/initial payment; cancellation boundary and reservation races.
+- [x] Durable reconciliation/expiry workers, leases, bounded retries and status polling with stable IDs.
+- [x] Run C# real-SQL concurrency/restart/failure harness and record scoped AT-09–17/26 results. Receipt and later-payment portions (AT-09/16) and full disaster recovery (AT-26) remain explicitly pending.
+
+### Milestone 3 result — 31 October 2026
+
+Additive migrations `20261031122226_DurableReservations` and `20261031122238_DurableCheckout` applied successfully to isolated test and normal development databases. Existing roles/catalog/passwords were preserved; normal and test profiles have separate persistent DPAPI phone keys. Runtime SQL connections again passed strict TLS and service isolation. SQL holds per-reservation transaction locks, conditional product updates and captured item snapshots; Orders saves Reserve/Commit/Release intent without a SQL transaction across HTTP. See [decision 0003](decisions/0003-durable-checkout.md) and [security.md](security.md).
+
+Observed passes: money/phone/cart normalization and crypto tamper/AAD/key tests; human/machine separation on real mutations; atomic unavailable carts; terminal/expiry/commit/release contention; existing snapshots after deactivation; correct zero/partial/full-discount order/payment cases; price/discount/overpayment rejection with stock release; ownership and encrypted SQL persistence. An actual Inventory outage returned a durable Pending response within two seconds, accepted the same key without duplication and reconciled after the API returned.
+
+The 100-order/concurrency-50 run repeatedly produced exactly 10 Confirmed and 90 insufficient-stock Failed with OnHand=0/Reserved=0. Observed completion times varied (including 4.6, 5.2 and 22.3 seconds across runs), including reconciliation and local setup load; these are correctness runs, not the reference-dataset p95 benchmark. Equivalent duplicate-line/phone checkout requests produced one order/stock effect/initial payment, including replay after restart.
+
+Abrupt Orders restarts after reservation, saved Confirming and remote commit each recovered within 30 seconds (observed roughly 8–24 seconds across runs), with exactly one physical stock effect and payment. Pending cancellation survived restart, released stock and prevented a delayed reserve from recreating it. The SQL COPY_ONLY/checksummed backup restored into a new disposable database and its phone decrypted using a separately preserved protected key file. Only the verified disposable copy was dropped. This proves phone-data recovery under the same Windows identity; complete signing/session-key or fresh-Windows disaster recovery is not claimed.
+
+The browser's 18 page/viewport regression and actual cart/retry/pending/poll/confirmation flow passed after fixing mobile overflow. An actual Orders outage exercised the retry page's preserved key/cart/expected total; final totals are withheld while processing and full phone is absent from status pages. Pending layouts passed at 390/768/1366; confirmed at 390/1366; the desktop retry page also passed. Screenshots are ignored under `.local/milestone3-browser`. Receipts/history/additional payments/reports remain milestone 4, so AT-09 receipt and AT-16 are not claimed complete. Full AT-26 and exported tracing/monitoring/alerting remain later proof.
+
+The final full run after the money-scale fix passed: 100 orders/concurrency 50 yielded exactly 10/90 with zero stock/reserved (5.1 seconds including reconciliation); three restart points recovered in 8.5/8.8/8.7 seconds. Concurrent physical adjustment versus reservation also passed. These timings are this test run's observations, not reference-load benchmark results. The refreshed milestone 2 regression passed accounts, SQL catalog/image/version races, OpenAPI, 18 browser layouts, sessions/roles/antiforgery and login 429. Its older printed checkout-pending footer was corrected for future runs.
+
+Seven-project Debug/Release builds passed with zero warnings/errors; final locked restore passed without warnings. PowerShell parsing and VS Code tasks JSON checks passed. Release publish/asset verification includes checkout.js. All 203 legacy reference hashes still match; no legacy runtime was executed and no M3 Git commit was made. The temporary normal-profile helper read credentials privately, verified the authorized checkout shell and stopped only owned processes; no credential was printed. SQL remains running.
+
+Failures/corrections retained: NuGet access initially blocked by the sandbox, then approved native restore passed; four C# params/target-typed-new errors were corrected; the first restart harness waited indefinitely for an inherited redirected pipe despite a healthy restarted API, fixed by waiting on the helper process without pipe EOF; first 390px checkout render overflowed because absolute screen-reader table labels were not anchored to their scroll container, fixed and retested. Review found decimal scale (`10` versus `10.00`) could change the hash of equal money; canonical fixed-two-decimal fingerprint fields and explicit replay checks were added. No successful result is inferred for an unrun check.
 
 ## Milestone 4 — business workflows
 

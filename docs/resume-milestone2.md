@@ -1,5 +1,7 @@
 # Milestone 2 handoff — 31 October 2026
 
+Historical checkpoint: milestone 3 is now complete. Use [resume-milestone3.md](resume-milestone3.md) for the current hand-off; the remaining text records the earlier boundary.
+
 The owner requested a pause near the session limit, then authorized continuation. Milestone 2 has now been verified and completed within the secured-catalog scope. Read progress.md for actual results. Read the root Codex context before the SRS when starting a fresh review. The next implementation milestone is durable checkout; it has not started.
 
 ## Verified state

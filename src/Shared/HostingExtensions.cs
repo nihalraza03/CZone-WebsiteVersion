@@ -47,7 +47,7 @@ public static class HostingExtensions
         builder.Services.AddOpenTelemetry().ConfigureResource(resource => resource.AddService(builder.Environment.ApplicationName))
             .WithTracing(traces =>
             {
-                traces.AddAspNetCoreInstrumentation(options =>
+                traces.AddSource("CZone.Checkout").AddAspNetCoreInstrumentation(options =>
                     // Reset links contain single-use secrets in the browser URL; omit that GET from traces.
                     options.Filter = context => !context.Request.Path.Equals("/Account/ResetPassword", StringComparison.OrdinalIgnoreCase))
                     .AddHttpClientInstrumentation().AddProcessor<TelemetryPrivacy>();

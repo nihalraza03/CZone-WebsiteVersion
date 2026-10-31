@@ -72,10 +72,30 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
     public DbSet<Product> Products => Set<Product>();
     public DbSet<StockAdjustment> StockAdjustments => Set<StockAdjustment>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
+    public DbSet<Reservation> Reservations => Set<Reservation>();
+    public DbSet<ReservationItem> ReservationItems => Set<ReservationItem>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.HasDefaultSchema("inventory");
+        model.Entity<Reservation>(entity =>
+        {
+            entity.HasKey(item => item.OrderId);
+            entity.Property(item => item.State).HasMaxLength(20).IsRequired();
+            entity.Property(item => item.RequestFingerprint).HasMaxLength(64).IsFixedLength();
+            entity.HasMany(item => item.Items).WithOne().HasForeignKey(item => item.OrderId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(item => new { item.State, item.ExpiresAtUtc });
+            entity.ToTable(table => table.HasCheckConstraint("CK_Reservation_State", "[State] IN ('Active','Committed','Released','Expired')"));
+        });
+        model.Entity<ReservationItem>(entity =>
+        {
+            entity.HasKey(item => new { item.OrderId, item.ProductId });
+            entity.Property(item => item.Sku).HasMaxLength(50).IsRequired();
+            entity.Property(item => item.Name).HasMaxLength(150).IsRequired();
+            entity.Property(item => item.UnitPrice).HasPrecision(18, 2);
+            entity.HasOne<Product>().WithMany().HasForeignKey(item => item.ProductId).OnDelete(DeleteBehavior.Restrict);
+            entity.ToTable(table => table.HasCheckConstraint("CK_ReservationItem_Values", "[Quantity] > 0 AND [UnitPrice] > 0"));
+        });
         model.Entity<Brand>(entity =>
         {
             entity.Property(item => item.Name).HasMaxLength(150).IsRequired();

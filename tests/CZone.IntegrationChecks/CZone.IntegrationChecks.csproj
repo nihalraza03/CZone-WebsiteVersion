@@ -3,6 +3,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../../src/CZone.Contracts/CZone.Contracts.csproj" />
+    <ProjectReference Include="../../src/CZone.Orders.Api/CZone.Orders.Api.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.7" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />

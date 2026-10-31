@@ -29,7 +29,7 @@ public sealed class ApiExceptionFilter(ILogger<ApiExceptionFilter> logger) : IEx
             {
                 2601 or 2627 => new ApiFault(409, "DUPLICATE_VALUE", "A record with that unique value already exists."),
                 547 => new ApiFault(409, "INVALID_REFERENCE", "A referenced record or database constraint prevents this change."),
-                1205 => new ApiFault(409, "RETRY_REQUIRED", "Another change conflicted with this one. Retry the operation."),
+                1205 or 51001 => new ApiFault(409, "RETRY_REQUIRED", "Another change conflicted with this one. Retry the operation."),
                 _ => new ApiFault(503, "DEPENDENCY_UNAVAILABLE", "The database is unavailable. Try again shortly.")
             };
             logger.LogWarning(new EventId(3001, "DatabaseRequestFailed"), "Database operation failed with SQL error {SqlError}", sql.Number);

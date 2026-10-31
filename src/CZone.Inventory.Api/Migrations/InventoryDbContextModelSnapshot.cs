@@ -208,6 +208,76 @@ namespace CZone.Inventory.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CZone.Inventory.Api.Data.Reservation", b =>
+                {
+                    b.Property<Guid>("OrderId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("ExpiresAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("RequestFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("nchar(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTimeOffset?>("TerminalAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("OrderId");
+
+                    b.HasIndex("State", "ExpiresAtUtc");
+
+                    b.ToTable("Reservations", "inventory", t =>
+                        {
+                            t.HasCheckConstraint("CK_Reservation_State", "[State] IN ('Active','Committed','Released','Expired')");
+                        });
+                });
+
+            modelBuilder.Entity("CZone.Inventory.Api.Data.ReservationItem", b =>
+                {
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Sku")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("OrderId", "ProductId");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ReservationItems", "inventory", t =>
+                        {
+                            t.HasCheckConstraint("CK_ReservationItem_Values", "[Quantity] > 0 AND [UnitPrice] > 0");
+                        });
+                });
+
             modelBuilder.Entity("CZone.Inventory.Api.Data.StockAdjustment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -274,6 +344,21 @@ namespace CZone.Inventory.Api.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("CZone.Inventory.Api.Data.ReservationItem", b =>
+                {
+                    b.HasOne("CZone.Inventory.Api.Data.Reservation", null)
+                        .WithMany("Items")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CZone.Inventory.Api.Data.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("CZone.Inventory.Api.Data.StockAdjustment", b =>
                 {
                     b.HasOne("CZone.Inventory.Api.Data.Product", "Product")
@@ -283,6 +368,11 @@ namespace CZone.Inventory.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("CZone.Inventory.Api.Data.Reservation", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

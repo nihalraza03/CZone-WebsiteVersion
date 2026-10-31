@@ -48,7 +48,7 @@ public sealed partial class Milestone2Checks : IDisposable
             using var live = await check.Http.GetAsync($"https://localhost:{port}/health/live");
             await Expect(live, 200, "process liveness");
             using var ready = await check.Http.GetAsync($"https://localhost:{port}/health/ready");
-            await Expect(ready, port == 7113 ? 503 : 200, "actual readiness");
+            await Expect(ready, 200, "actual readiness");
         }
         var login = await check.Login("admin", check.Identity["Seed:AdminPassword"]!);
         admin = login.AccessToken; adminId = login.User!.Id;

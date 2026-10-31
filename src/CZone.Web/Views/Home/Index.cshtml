@@ -28,7 +28,7 @@
     <i class="bi bi-info-circle" aria-hidden="true"></i>
     <div>
         <strong>Development catalog</strong>
-        <p class="mb-0">Inventory figures come from persisted synthetic development records. Checkout and sales reporting are still being built; no sales totals are fabricated.</p>
+        <p class="mb-0">Inventory figures come from persisted synthetic development records. Checkout is available; sales reporting is the next milestone. No sales totals are fabricated.</p>
     </div>
 </div>
 <div class="row g-3 mb-4">
@@ -58,7 +58,7 @@
                     <h2>Recent orders</h2>
                     <p>Your latest confirmed sales will appear here.</p>
                 </div>
-                <span class="badge text-bg-light border">Awaiting Orders API</span>
+                <span class="badge text-bg-light border">History UI planned</span>
             </div>
             <div class="table-responsive">
                 <table class="table mb-0">
@@ -77,9 +77,9 @@
                 <span class="empty-icon">
                     <i class="bi bi-receipt-cutoff" aria-hidden="true"></i>
                 </span>
-                <h3>No order data connected</h3>
-                <p>Order history will use persisted records from the Orders API.<br />No sample sales are included in these figures.</p>
-                    @if (User.IsInRole(StaffRoles.Admin) || User.IsInRole(StaffRoles.Cashier)) { <a asp-action="NewOrder" class="btn btn-outline-primary">Preview order entry</a> }
+                <h3>Order history is the next step</h3>
+                <p>Checkout now saves orders. History, receipts and sales reporting arrive in the next milestone.<br />No sample sales are included in these figures.</p>
+                    @if (User.IsInRole(StaffRoles.Admin) || User.IsInRole(StaffRoles.Cashier)) { <a asp-action="NewOrder" class="btn btn-outline-primary">Create an order</a> }
             </div>
         </section>
     </div>
@@ -100,19 +100,20 @@
                         <span class="badge text-bg-light border">Completed</span>
                     </div>
                 </li>
-                <li class="current">
+                <li>
                     <span>02</span>
                     <div>
                         <strong>Secure the catalog</strong>
                         <p>Accounts, permissions and real inventory.</p>
-                        <span class="badge bg-primary-subtle text-primary-emphasis">Current milestone</span>
+                        <span class="badge text-bg-light border">Completed</span>
                     </div>
                 </li>
-                <li>
+                <li class="current">
                     <span>03</span>
                     <div>
                         <strong>Make checkout correct</strong>
                         <p>Reservations, safe retries and recovery.</p>
+                        <span class="badge bg-primary-subtle text-primary-emphasis">Current milestone</span>
                     </div>
                 </li>
                 <li>

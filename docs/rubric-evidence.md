@@ -1,14 +1,14 @@
 # Requirements and honest evidence
 
-Status after secured-catalog milestone 2, 31 October 2026. The full project is **not complete**. SQL TLS, restricted databases, migrations/seeds, Debug/Release builds, SQL/HTTP/browser checks and normal-profile startup/outage checks passed. Detailed outcomes and corrected failures are recorded in [progress.md](progress.md). The table distinguishes scoped checks from later acceptance work.
+Status after milestone 3, 31 October 2026. The full project is **not complete**. The final checkout SQL/HTTP/restart/backup/browser suite passed, including canonical decimal-scale replay. Accounts/catalog regression, locked restore, builds, development migrations and normal-profile startup/checkout-shell/outage checks passed. Details and corrected failures are in [progress.md](progress.md). Scoped passes do not imply unimplemented receipt/report/monitoring work is complete.
 
 | P&DC requirement | Current evidence | Remaining proof |
 | --- | --- | --- |
 | C# / APIs | Four independent C# apps; real authenticated account/catalog HTTP operations; Development OpenAPI. | Orders business API and complete contract examples. |
-| Concurrency | Async API/EF operations; real-SQL duplicate-key and competing adjustment races passed. | Distributed reservation/payment races, recovery and load measurements. |
+| Concurrency | Real SQL adjustment/reservation contention, duplicate checkout keys, all-line reservation rollback, terminal races and 100 orders/concurrency 50 passed. | Later payment races and reference-dataset performance measurements. |
 | Authentication / authorization | Identity hashing/JWT/RBAC/reset/lockout and MVC session/antiforgery/browser checks passed. | Order ownership and reservation mutation permissions when those routes exist. |
-| Sensitive-data encryption | SQL TLS validated; JWT signing and DPAPI keys exist. These do not satisfy phone encryption. | AES-256-GCM envelopes, masking and key/tamper/restore tests. |
-| Communicating services | MVC calls three actual API processes over trusted HTTPS. | Orders → Inventory reservation/commit/release and recovery. |
+| Sensitive-data encryption | AES-256-GCM phone envelopes, masking, authenticated detail, tamper/AAD/unknown-key rejection, persistent-key restart and disposable SQL restore passed. | Full Windows-profile/signing/session-key disaster recovery and rotation procedures. |
+| Communicating services | Real MVC → Orders → authenticated Inventory reserve/commit/release plus restart/outage recovery passed. | Exported tracing and operational failure demonstrations. |
 | Distributed tracing | OpenTelemetry ASP.NET/HTTP/SQL instrumentation, optional exporter and privacy filtering written; trace IDs in JSON logs. | Real exported MVC → Orders → Inventory → SQL checkout trace and privacy proof. |
 | Monitoring / alerting | Identity/Inventory owned-table readiness and real Inventory dashboard summary; basic metrics instrumentation. Orders remains deliberately not ready. | Jaeger, Prometheus, Grafana and fired/delivered/resolved alerts. |
 | Clean UI | Role-aware accounts/catalog/staff pages; 18 page/viewport browser checks passed. | Checkout, receipt, pending/error coverage and final accessibility review. |
@@ -19,28 +19,35 @@ Status after secured-catalog milestone 2, 31 October 2026. The full project is *
 | --- | --- | --- |
 | AT-01 | Partial | Locked restore, builds, startup, assets/publish and migrations/seeds passed on this configured machine. Clean-machine reproduction remains pending. |
 | AT-02–03 | Passed scoped harness | Real valid/invalid/unknown login, lockout/429; missing/expired/tampered/wrong issuer/audience/kind/algorithm/key JWTs rejected. |
-| AT-04 | Partial | Catalog/user RBAC and concurrent last-active-Admin protection passed. Order/export/receipt ownership awaits those workflows. |
+| AT-04 | Partial | Catalog/user RBAC, last-Admin protection and order detail/status/cancel ownership passed. Receipt/export/later-payment ownership awaits those workflows. |
 | AT-05 | Passed local profile | Salted supported hashes; reset link only in private local mail files, single use and expiry passed. Expiry mechanism uses the isolated five-second setting. SMTP/container delivery is not claimed. |
-| AT-06 | Not implemented / not run | Phone encryption, masking, tamper handling and preserved-key restart remain checkout work. |
+| AT-06 | Scoped checks passed | SQL stores an authenticated encrypted envelope; authorized detail decrypts; status/browser masks; tag/cipher/AAD/unknown-key tests reject tampering. Restart and restored SQL fixture decrypt with preserved keys under the same Windows identity. |
 | AT-07 | Catalog scenarios passed | Product creation/edit/deactivation, SKU/name uniqueness, safe literal search, page bounds, image cases and stale versions passed. Final workflow/edge coverage continues with business completion. |
-| AT-08 | Partial | Concurrent adjustments, nonnegative/integer bounds and reserved-counter fixture passed. Real reservation contention is not implemented. |
-| AT-09–16 | Not implemented / not run | Checkout, totals, reservations, payments, idempotency and recovery pending. |
-| AT-17 | Partial | Actual machine issuance and denial of staff/catalog/user operations passed. Human denial on reservation mutations awaits real reservation endpoints. |
+| AT-08 | Scoped SQL checks passed | Atomic reservations and concurrent physical adjustment/reserve race preserve Reserved/OnHand bounds; adjustment reasons persist. |
+| AT-09 | Partial | Authoritative item snapshots, decimal totals and zero/partial/full-discount initial payments passed. Receipt DTO/UI is milestone 4. |
+| AT-10 | Passed | 100 distinct one-unit orders, concurrency 50, stock 10: exactly 10 Confirmed/90 insufficient-stock Failed, OnHand=0/Reserved=0. Correctness run, not the reference p95 benchmark. |
+| AT-11 | Passed | Unavailable multi-product cart leaves no partial allocation or physical deduction. |
+| AT-12 | Passed | Concurrent same-key equivalent cart/phone/money-scale payloads and restart replay produce one order, stock effect and initial payment. Changed payload returns 409. |
+| AT-13 | Passed | Expected-total mismatch fails with PRICE_CHANGED and durable release; no confirmation at an unacknowledged price. |
+| AT-14 | Passed scoped restart harness | Abrupt Orders interruptions after reserve, persisted Confirming and remote commit recover within 30 seconds with one stock effect/payment. |
+| AT-15 | Scoped races passed | Actual commit/release/expiry races have one terminal effect; Pending cancellation/restart release and delayed tombstone reserve passed; Confirming cancellation is rejected. Exhaustive chaos coverage is not claimed. |
+| AT-16 | Not implemented / not run | Additional payments and concurrent overpayment/idempotency checks are milestone 4. Initial confirmation payment is covered above. |
+| AT-17 | Passed | Actual internal mutation routes reject human Admin/Cashier/InventoryManager; machine identity cannot manage staff/catalog or submit staff checkout. |
 | AT-18 | Not implemented / not run | Date/report/export business tests pending. |
-| AT-19 | Partial | Sign-in, overview, catalog, create-product, staff and order preview checked in Edge at 390/768/1366. Skip link/mobile focus/Escape, local assets and no page overflow passed. Tables scroll internally. Checkout/receipt/pending flows absent. |
+| AT-19 | Partial | Existing 18 layouts plus actual checkout, preserved-request retry, masked Pending status and polling to correct Confirmed paid/due passed. Pending checked at 390/768/1366; confirmed at 390/1366. Skip link/mobile focus/Escape and no page overflow passed; tables scroll internally with a mobile hint. Receipt and final workflow/accessibility review remain. |
 | AT-20 | Foundation only | Instrumentation/privacy processor/optional OTLP exporter exist; JSON trace IDs. No completed exported checkout trace. |
 | AT-21 | Not implemented / not run | Metrics/dashboards/alerting pending; Docker/WSL missing. |
 | AT-22 | Catalog checks passed | Antiforgery 400, role denials, literal injection-shaped search, Razor encoding, unsafe image/size/pixel rejection and stock validation passed. Later business paths need their own checks. |
 | AT-23 | Scoped browser checks passed | No token in HTML/localStorage/sessionStorage; required session flags; logout ticket replay denied. Ten-minute token/role window and MVC restart logout are documented; no time-advanced ten-minute expiry run claimed. |
 | AT-24 | Not run | No benchmark dataset or throughput/latency claims. |
-| AT-25 | Partial | Four hosts, separate restricted databases; no MVC SQL/shared business DbContext/legacy dependency. Normal-profile Inventory outage shown honestly; image proxy returned 503. Full SQL outage and Orders recovery remain pending. |
-| AT-26 | Not implemented / not run | Database/key backup/restore pending. |
+| AT-25 | Partial | Four hosts and owned restricted databases; no MVC SQL/shared business context/legacy dependency. Real API outage returns a stable Pending order under two seconds and recovers; Orders interruption cases pass. Full SQL service outage remains operational work. |
+| AT-26 | Partial | COPY_ONLY/checksummed Orders test backup restored into a newly named disposable database; separately preserved DPAPI key file decrypts its phone. Verified disposable database removed. Missing key fails without replacement. Fresh-Windows/signing/session-key disaster recovery is unproven. |
 | AT-27 | Partial | CLI/PowerShell locked restore, builds, setup, startup, console harness, publish and owned shutdown tested. VS Code tasks updated/parsed; interactive F5 attachment not automated. |
 | AT-28 | Not implemented / not run | OOAD artifacts planned; detailed marking rubric not supplied. |
 
 ## Verification boundaries
 
-`dotnet test` does not execute the console integration project. Run `scripts/Test-Milestone2.ps1` for the actual SQL/HTTP/Edge suite. It provisions isolated test databases and starts/stops ports 7110–7113. The final run passed after corrections. Current screenshots are ignored under `.local/milestone2-browser`; earlier `.local/screenshots` images record milestone 1. Browser automation uses the installed Edge/CDP, with no TLS bypass or added frontend tooling. No full WCAG certification is claimed.
+`dotnet test` does not execute the console integration project. Run `scripts/Test-Milestone2.ps1` and `scripts/Test-Milestone3.ps1` sequentially for the actual suites. They provision isolated databases and own ports 7110–7113. Milestone 3's final complete suite passed after corrections. New screenshots are ignored under `.local/milestone3-browser`; previous milestone screenshots are historical. Automation uses installed Edge/CDP, with no TLS bypass or added frontend tooling. No full WCAG certification is claimed.
 
 Earlier SQL trust/timeouts are resolved using explicit loopback transport and validated certificate hostname; service connections and isolation passed. Six service-owned development/test databases now have migrations/seeds as appropriate. The original database is confirmed missing; no triggers/history/import mapping is claimed. See [environment.md](environment.md) and [sql-setup.md](sql-setup.md).
 

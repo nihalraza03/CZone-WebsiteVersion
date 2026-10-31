@@ -1,5 +1,7 @@
 # Verified development environment
 
+Milestone 3 update: test and development databases have additive reservation/checkout migrations. Orders loads a separate DPAPI-protected AES key ring and reports ready=200 with its initialized database. Final checkout, recovery, same-Windows-identity backup/restore, browser and accounts/catalog regressions passed; normal startup/private sign-in/catalog/checkout shell/outage checks passed. Debug/Release builds and locked restore passed without warnings. See progress.md for exact scope; Docker/WSL/full monitoring were not installed as part of this milestone.
+
 Current update, 31 October 2026: SQL TLS is resolved with explicit loopback transport and validated localhost certificate name; see [sql-setup.md](sql-setup.md). Three development and three isolated test databases have migrations/seeds as appropriate and restricted connections verified. Seven-project Debug/Release builds, locked restore, SQL/HTTP/browser regression and normal-profile startup/outage checks passed. See [progress.md](progress.md) for details. The discovery table below is historical; its earlier SQL failure is superseded. SQL is left running; owned app sets were stopped.
 
 Inspected 31 October 2026 (Asia/Karachi), before the new application was built.

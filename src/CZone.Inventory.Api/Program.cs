@@ -11,6 +11,8 @@ builder.Services.AddDbContext<InventoryDbContext>(options => options.UseSqlServe
     sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "infra")));
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck<InventoryDbContext>>("database", tags: ["ready"]);
 builder.Services.AddScoped<CatalogService>();
+builder.Services.AddScoped<ReservationService>();
+builder.Services.AddHostedService<ReservationExpiryWorker>();
 builder.Services.AddScoped<ProductImages>();
 builder.Services.AddHostedService<AbandonedImageCleanup>();
 var app = builder.Build();

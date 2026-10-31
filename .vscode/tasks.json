@@ -61,6 +61,13 @@
                                          ]
                   },
                   {
+                      "label": "CZone: milestone 3 checks",
+                      "type": "process",
+                      "command": "powershell.exe",
+                      "args": ["-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-File", "${workspaceFolder}/scripts/Test-Milestone3.ps1"],
+                      "problemMatcher": []
+                  },
+                  {
                       "label": "CZone: initialize databases",
                       "type": "process",
                       "command": "powershell.exe",

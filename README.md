@@ -2,9 +2,9 @@
 
 ASP.NET Core MVC with separate Identity, Inventory and Orders APIs. P&DC is the primary brief; OOAD (120751) models the same system. The original Windows Forms project is preserved as reference and is never a runtime dependency.
 
-**Current milestone complete: secured catalog.** SQL TLS, restricted databases, migrations, synthetic seeds, authentication, sessions and catalog checks have been verified. Debug/Release builds, the real-SQL/HTTP/Edge harness and normal development startup/outage checks passed. Checkout, phone encryption and full operational proof remain future work. See [the current checkpoint](docs/resume-milestone2.md) and [the phased checklist](docs/progress.md).
+**Milestone 3 complete: durable checkout.** Atomic stock reservations, encrypted phones, persisted recovery intent and the MVC cart/status flow are implemented. SQL concurrency, restart recovery, disposable backup/restore, browser checkout and accounts/catalog regression checks passed; development databases are upgraded. See [progress.md](docs/progress.md) and [the handoff](docs/resume-milestone3.md). History, receipts, additional payments/reports and full operational proof remain later work.
 
-Milestone 1's `Test-Milestone1.ps1` is retained as historical evidence. Current verification uses `Test-Milestone2.ps1`, which runs a console integration harness against separate databases and ports.
+Milestone 1's `Test-Milestone1.ps1` is historical. `Test-Milestone2.ps1` checks accounts/catalog; `Test-Milestone3.ps1` checks checkout, SQL races, recovery and browser flows. Both run the console harness against separate databases and ports and shut down their own app set. Run them sequentially.
 
 ## Run in VS Code on Windows
 
@@ -22,7 +22,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Start-CZ
 
 SQL TLS setup has already succeeded on this machine; a fresh machine must first follow [sql-setup.md](docs/sql-setup.md). Database initialization uses your Windows SQL administrator identity for provisioning/migrations, then seeds through restricted app connections. It preserves existing seed accounts/passwords. The demo-access command prints local initial passwords; keep its output private.
 
-Open **https://localhost:7100** and sign in as `admin`, `inventory` or `cashier` using those local passwords. Admin manages staff and catalog; InventoryManager manages catalog; Cashier can browse the active catalog and see the disabled order preview. Checkout remains future work. Each app runs in its own process. Logs go to ignored `.local/CZone.*.log` and `.error.log`. Restore requires internet; frontend assets need no CDN. ILSpy is a review tool, not an app dependency.
+Open **https://localhost:7100** and sign in as `admin`, `inventory` or `cashier` using those local passwords. Admin manages staff/catalog and can sell; InventoryManager manages catalog; Cashier browses the active catalog and creates orders through **New order**. Search/add products, review the PKR total and enter a Pakistani mobile number. Pending checkout polls the same saved order; an uncertain response offers a retry with the original key/payload. History, receipts and additional payments are the next milestone. Each app is a separate process. Logs go to ignored `.local/CZone.*.log` and `.error.log`. Restore requires internet; frontend assets need no CDN.
 
 The command-level RemoteSigned setting is needed because this machine currently disables scripts; it does not change the saved user/machine policy. If the HTTPS certificate is missing on another machine, run `dotnet dev-certs https --trust` and accept the local Windows trust prompt. Never disable certificate validation. The startup script checks trust and fails if ports 7100–7103 are occupied; do not kill unrelated dotnet processes to free them.
 
@@ -32,7 +32,7 @@ Stop only the recorded CZone processes:
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Stop-CZone.ps1
 ```
 
-VS Code: **Terminal → Run Task → CZone: initialize databases** prepares local configuration/data. **CZone: start all** starts the set (including build); **CZone: milestone 2 checks**, **CZone: verify published assets** and **CZone: stop all** run the corresponding scripts. Ctrl+Shift+B builds the solution. To debug, start the set, choose “CZone: attach to running app” in Run and Debug, press F5 and select the process whose command names the desired CZone DLL. PID/name mappings are in `.local/processes.json`. Interactive debugger attachment has not been automated or claimed as tested.
+VS Code: **Terminal → Run Task → CZone: initialize databases** prepares local configuration/data. **CZone: start all** starts the set (including build); **CZone: milestone 2 checks**, **CZone: milestone 3 checks**, **CZone: verify published assets** and **CZone: stop all** run the corresponding scripts. Ctrl+Shift+B builds the solution. To debug, start the set, choose “CZone: attach to running app” in Run and Debug, press F5 and select the process whose command names the desired CZone DLL. PID/name mappings are in `.local/processes.json`. Interactive debugger attachment has not been automated or claimed as tested.
 
 Alternatively run one app in a terminal:
 
@@ -51,6 +51,7 @@ Stop the development apps before rebuilding or publishing. The integration comma
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test-Milestone2.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test-Milestone3.ps1
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test-PublishAssets.ps1
 dotnet test CZone.sln --no-restore
 ```
@@ -62,7 +63,7 @@ The console harness checks real SQL isolation/concurrency and live API/browser s
 | MVC | 7100 | 200 | 200 (host can serve UI; does not certify every dependency) |
 | Identity | 7101 | 200 | 200 when owned database is available |
 | Inventory | 7102 | 200 | 200 when owned database is available |
-| Orders | 7103 | 200 | 503 (business persistence pending) |
+| Orders | 7103 | 200 | 200 with initialized phone key and available owned database |
 
 ## Database and configuration status
 
@@ -72,14 +73,16 @@ Three development databases and three isolated test databases have been created.
 
 Each process has its own appsettings and HTTPS launch profile. Runtime SQL credentials and machine-client secrets are in per-project .NET user-secrets. Identity's RSA signing certificate stays in the CurrentUser certificate store; other APIs receive its public certificate. DPAPI-protected data-protection keys, images and private reset `.eml` files persist under `%LocalAppData%\CZone`; tests use `CZoneTests`. Missing configured signing keys fail startup. See [security notes](docs/security.md) for expiry, restart and backup limitations.
 
+The new phone key ring is a DPAPI-protected file under `%LocalAppData%\CZone\Orders\keys`, outside SQL and Git. Run initialization when upgrading from milestone 2; a missing configured key is an error and is not regenerated. The test suite performs a COPY_ONLY/checksummed backup of the Orders test database, restores into a new disposable database and drops only that verified copy. Backups remain in SQL's default backup directory; ignored `.local/backup-proof/last-result.json` identifies the latest proof and protected key copy. Recovery is proven under the same Windows DPAPI identity; full Windows-profile disaster recovery remains pending.
+
 Docker Desktop is absent and WSL is not installed. They are not required for the UI shell; Jaeger/Prometheus/Grafana/mail/alert-receiver setup remains mandatory before final acceptance. No public deployment is authorized or performed.
 
 ## Source map and dependency choices
 
 - `src/CZone.Web`: MVC controllers, server-held sessions, API clients, Razor views and local assets.
 - `src/CZone.Identity.Api`: accounts, roles, recovery, JWT issuance and owned EF persistence.
-- `src/CZone.Inventory.Api`: catalog, images, adjustments and owned EF persistence.
-- `src/CZone.Orders.Api`: host/audit foundation; checkout is not implemented.
+- `src/CZone.Inventory.Api`: catalog, images, adjustments, reservation/commit/release/expiry and owned EF persistence.
+- `src/CZone.Orders.Api`: checkout normalization, encrypted phones, snapshots, initial payment, status/cancellation and leased reconciliation.
 - `src/CZone.Contracts`: transport DTOs and role names; no shared business DbContext.
 - `tools/CZone.DatabaseSetup`: allowlisted database/login provisioning and TLS/isolation checks.
 - `tests/CZone.IntegrationChecks`: executable SQL/HTTP/Edge checks.
@@ -91,4 +94,4 @@ Pinned versions include SDK 10.0.403; .NET/ASP.NET/EF Core/local EF tool 10.0.14
 
 Bootstrap, Icons and bundled Popper 2.11.8 licences are vendored beside assets. [Frontend asset manifest](docs/frontend-assets.json) records exact download URLs and SHA-256 hashes. Restore them, if needed, with `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Restore-Assets.ps1`. Downloads are verified before replacing files. Framework CSS and bundle are referenced once in `_Layout.cshtml`; custom CSS follows Bootstrap. No jQuery is needed for this shell.
 
-Missing nonblocking details: deadline, division of work, P&DC cover roster and detailed OOAD marking rubric. Finish secured-catalog verification before moving to distributed checkout. No public deployment is authorized or performed.
+Missing nonblocking details: deadline, division of work, P&DC cover roster and detailed OOAD marking rubric. Finish the current checkout verification before milestone 4's histories/payments/receipts/reports. No public deployment is authorized or performed.

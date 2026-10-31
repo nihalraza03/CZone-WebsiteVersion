@@ -61,9 +61,36 @@ $machineSecret = $identitySecrets.'Seed:OrdersServiceSecret'
 if (!$machineSecret) { $machineSecret = New-CZonePassword }
 @{ 'Signing:CertificateThumbprint' = $certificate.Thumbprint; 'Seed:OrdersServiceSecret' = $machineSecret } | ConvertTo-Json -Compress | dotnet user-secrets set --id "CZone.Identity.Api-$profile"
 if ($LASTEXITCODE -ne 0) { throw 'Could not save Identity signing/service configuration.' }
-@{ 'Identity:ClientId' = 'czone-orders'; 'Identity:ClientSecret' = $machineSecret } | ConvertTo-Json -Compress | dotnet user-secrets set --id "CZone.Orders.Api-$profile"
+@{ 'Identity:ClientId' = 'czone-orders'; 'Identity:ClientSecret' = $machineSecret;
+    'Services:Identity' = $(if ($ForTests) { 'https://localhost:7111' } else { 'https://localhost:7101' });
+    'Services:Inventory' = $(if ($ForTests) { 'https://localhost:7112' } else { 'https://localhost:7102' }) } | ConvertTo-Json -Compress | dotnet user-secrets set --id "CZone.Orders.Api-$profile"
 if ($LASTEXITCODE -ne 0) { throw 'Could not save Orders machine credentials.' }
 Write-Host 'JWT signing key preserved in the user certificate store. Other APIs received its public certificate only. No key or credential was printed.'
+$ordersSecretFile = Join-Path $env:APPDATA "Microsoft/UserSecrets/CZone.Orders.Api-$profile/secrets.json"
+$ordersSecrets = Get-Content -LiteralPath $ordersSecretFile -Raw | ConvertFrom-Json
+$phoneKeyFile = $ordersSecrets.'Encryption:KeyFile'
+if ($phoneKeyFile) {
+    if (!(Test-Path -LiteralPath $phoneKeyFile)) { throw 'The configured phone key file is missing. Restore it; it will not be regenerated.' }
+}
+else {
+    $phoneKeyDirectory = Join-Path $dataRoot 'Orders/keys'
+    $phoneKeyFile = Join-Path $phoneKeyDirectory 'phone-keys.json'
+    if (Test-Path -LiteralPath $phoneKeyFile) { throw 'Phone keys exist without configuration. Restore the matching configuration.' }
+    New-Item -ItemType Directory -Path $phoneKeyDirectory -Force | Out-Null
+    Add-Type -AssemblyName System.Security
+    $phoneKey = New-Object byte[] 32
+    $random = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $random.GetBytes($phoneKey) } finally { $random.Dispose() }
+    try {
+        $protected = [System.Security.Cryptography.ProtectedData]::Protect($phoneKey, [Text.Encoding]::UTF8.GetBytes('CZone.PhoneKeys.v1'), [System.Security.Cryptography.DataProtectionScope]::CurrentUser)
+        $keyId = [Guid]::NewGuid().ToString('N')
+        @{ activeKeyId = $keyId; keys = @(@{ id = $keyId; protectedKey = [Convert]::ToBase64String($protected) }) } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $phoneKeyFile -Encoding UTF8
+    }
+    finally { [Array]::Clear($phoneKey, 0, $phoneKey.Length) }
+    @{ 'Encryption:KeyFile' = $phoneKeyFile } | ConvertTo-Json -Compress | dotnet user-secrets set --id "CZone.Orders.Api-$profile"
+    if ($LASTEXITCODE -ne 0) { throw 'Could not save phone key configuration. Preserve the existing key file.' }
+}
+Write-Host 'Persistent DPAPI-protected phone keys preserved/initialized outside the repository.'
 if ($ForTests) {
     @{ 'Services:Identity' = 'https://localhost:7111'; 'Services:Inventory' = 'https://localhost:7112'; 'Services:Orders' = 'https://localhost:7113'; 'LocalProfile:DataRoot' = $dataRoot } | ConvertTo-Json -Compress | dotnet user-secrets set --id 'CZone.Web-tests'
     if ($LASTEXITCODE -ne 0) { throw 'Could not save isolated MVC test configuration.' }

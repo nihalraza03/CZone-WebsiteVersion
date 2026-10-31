@@ -1,0 +1,28 @@
+@model CZone.Contracts.OrderStatusDto
+@{ ViewData["Title"] = "Order status"; }
+<div asp-validation-summary="All" class="alert-validation" role="alert"></div>
+@if (Model is null) { <section class="panel p-4"><h1>Order status unavailable</h1><p>Keep this page and reload when the service returns. Do not submit another checkout.</p><button type="button" class="btn btn-primary" id="reload-order">Check again</button></section> }
+else
+{
+    var pending = Model.State is "Pending" or "Confirming";
+    <div class="page-heading"><div><h1>Order status</h1><p class="text-secondary mb-0 text-break">@Model.OrderNumber</p></div><a asp-action="Index" class="btn btn-outline-secondary">New order</a></div>
+    <section class="panel p-4" id="order-status" data-pending="@pending.ToString().ToLowerInvariant()" data-poll="@Url.Action("Poll", new { id = Model.Id })">
+        <h2 id="processing-state" class="mb-3" aria-live="polite">@Model.State</h2>
+        <p id="processing-message" role="status">@(pending ? "Checkout is being reconciled. Keep this page; it checks the same order automatically." : Model.State == "Confirmed" ? "The sale is confirmed and its initial payment has been recorded." : "This order was not confirmed. Review its outcome before beginning a fresh checkout.")</p>
+        @if (Model.FailureCode is not null) { <div class="alert alert-warning">@(Model.FailureCode switch {
+            "PRICE_CHANGED" => "Catalog prices changed. Review the current total before starting a fresh checkout.",
+            "INSUFFICIENT_STOCK" => "A product is unavailable or no longer has enough stock. Review the catalog.",
+            "INVALID_DISCOUNT" => "The discount exceeds the authoritative subtotal.",
+            "OVERPAYMENT" => "The initial payment exceeds the grand total.",
+            "RESERVATION_EXPIRED" => "The stock reservation ended before the sale could be confirmed.",
+            _ => "The order could not be confirmed. Review the cart and payment values before starting a fresh checkout."
+        })</div> }
+        <dl class="product-facts"><div><dt>Customer</dt><dd class="text-break">@Model.CustomerName</dd></div><div><dt>Mobile</dt><dd>@Model.MaskedPhone</dd></div>
+            @if (Model.State == "Confirmed") { <div><dt>Grand total</dt><dd>PKR @Model.GrandTotal.ToString("N2")</dd></div><div><dt>Paid</dt><dd>PKR @Model.PaidAmount.ToString("N2")</dd></div><div><dt>Due</dt><dd>PKR @Model.DueAmount.ToString("N2")</dd></div> }
+        </dl>
+        @if (pending) { <p class="form-text mt-3">Final totals appear when processing finishes. Initial payment is recorded only with confirmation.</p> }
+        @if (Model.State == "Pending") { <form asp-action="Cancel" method="post" class="mt-4" data-prevent-double-submit><input name="id" type="hidden" value="@Model.Id" /><button type="submit" class="btn btn-outline-danger">Cancel pending order</button><p class="form-text">Cancellation is allowed only before commit intent wins.</p></form> }
+        <button type="button" class="btn btn-outline-primary mt-3" id="reload-order">Check again</button>
+    </section>
+}
+@section Scripts { <script src="~/js/checkout.js" asp-append-version="true"></script> }

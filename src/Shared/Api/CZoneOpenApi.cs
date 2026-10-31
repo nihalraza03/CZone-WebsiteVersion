@@ -30,9 +30,10 @@ public sealed class CZoneOpenApi : IOpenApiDocumentTransformer
             operation.Responses ??= new OpenApiResponses();
             foreach (var code in new[] { "400", "401", "403", "409", "412", "429", "503" })
                 operation.Responses.TryAdd(code, new OpenApiResponse { Description = "ProblemDetails with safe code and traceId; no credentials or SQL text." });
-            if (description.HttpMethod == "PUT" || (description.RelativePath?.EndsWith("/image", StringComparison.Ordinal) == true && description.HttpMethod == "POST"))
+            if ((description.HttpMethod == "PUT" && description.RelativePath?.Contains("/internal/", StringComparison.Ordinal) != true) || (description.RelativePath?.EndsWith("/image", StringComparison.Ordinal) == true && description.HttpMethod == "POST"))
                 AddHeader(operation, "If-Match", "Required strong ETag (quoted base64 rowversion); stale edits return 412.");
-            if (description.RelativePath?.EndsWith("/stock-adjustments", StringComparison.Ordinal) == true)
+            if (description.RelativePath?.EndsWith("/stock-adjustments", StringComparison.Ordinal) == true ||
+                (description.HttpMethod == "POST" && description.RelativePath == "api/v1/orders"))
                 AddHeader(operation, "Idempotency-Key", "Required UUID, scoped to the staff user; replay the same key/payload after uncertainty.");
         }
         return Task.CompletedTask;

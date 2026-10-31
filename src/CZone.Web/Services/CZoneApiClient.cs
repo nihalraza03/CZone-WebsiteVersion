@@ -32,13 +32,15 @@ public sealed class CZoneApiClient(HttpClient http, IConfiguration configuration
                     ? default : await response.Content.ReadFromJsonAsync<T>(cancellationToken), (int)response.StatusCode);
             var trace = response.Headers.TryGetValues("X-Trace-Id", out var values) ? values.FirstOrDefault() : null;
             var title = response.StatusCode == System.Net.HttpStatusCode.TooManyRequests ? "Too many attempts. Please wait a minute and try again." : "The service could not complete this request.";
+            T? resource = default;
             try
             {
                 using var error = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
                 if (error.RootElement.TryGetProperty("title", out var property)) title = property.GetString() ?? title;
+                if (error.RootElement.TryGetProperty("order", out var order)) resource = order.Deserialize<T>(new JsonSerializerOptions(JsonSerializerDefaults.Web));
             }
             catch (JsonException) { }
-            return new ApiResponse<T>(default, (int)response.StatusCode, title, trace);
+            return new ApiResponse<T>(resource, (int)response.StatusCode, title, trace);
         }
         catch (HttpRequestException) { return new ApiResponse<T>(default, 503, "The service is unreachable. Keep your entered values and retry. If this was a stock change, retry with the same values to avoid a duplicate effect."); }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)

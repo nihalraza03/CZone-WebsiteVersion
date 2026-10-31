@@ -43,7 +43,7 @@ try {
         $ready = Get-CZoneHttpStatus "https://localhost:$($app.Port)/health/ready"
         Write-Host "$($app.Name): live=200, ready=$ready"
     }
-    Write-Host "Open https://localhost:$($apps[0].Port) . Orders business readiness=503 is expected until checkout is implemented."
+    Write-Host "Open https://localhost:$($apps[0].Port) . Ready=200 means the configured local database probe succeeded."
     Write-Host 'Logs: .local/*.log . Stop: .\scripts\Stop-CZone.ps1'
 }
 catch {

@@ -1,19 +1,19 @@
 # Architecture and viva notes
 
-The implementation baseline is the root SRS v1.2. Milestone 2 adds a secured catalog to the four-process foundation. SQL/HTTP checks and the 18-case browser check passed on 31 October 2026; progress.md records remaining verification. The local setup uses four separate Windows processes communicating over trusted HTTPS.
+The implementation baseline is the root SRS v1.2. Milestone 3 extends the secured catalog with durable checkout. Progress.md records actual verification and remaining scope. Four separate Windows processes communicate over trusted HTTPS; local SQL transactions never span an HTTP call.
 
 | Process | HTTPS URL | Responsibility | Owned database |
 | --- | --- | --- | --- |
 | CZone.Web | https://localhost:7100 | Razor views and API clients; no business SQL | None |
 | CZone.Identity.Api | https://localhost:7101 | Staff accounts, roles, password operations and token issuance | CZoneIdentityDb |
-| CZone.Inventory.Api | https://localhost:7102 | Catalog, images and stock adjustments; reservations next | CZoneInventoryDb |
-| CZone.Orders.Api | https://localhost:7103 | Audit schema/host; checkout, payments and reports next | CZoneOrdersDb |
+| CZone.Inventory.Api | https://localhost:7102 | Catalog, images, stock adjustments, atomic reservations and expiry | CZoneInventoryDb |
+| CZone.Orders.Api | https://localhost:7103 | Durable checkout, phone encryption, snapshots, initial payment and reconciliation | CZoneOrdersDb |
 
-MVC calls Identity for accounts and Inventory for catalog/stock data through its API client. It has no SQL credentials or business DbContext. API controllers validate transport DTOs, services enforce business rules, and each API's EF context owns its persistence. CZone.Contracts shares DTOs and role names only. Separate restricted SQL logins enforce those boundaries even though all three databases run on one local SQL instance.
+MVC calls Identity, Inventory and Orders through its API client. Orders calls Inventory with a cached machine token obtained from Identity. MVC has no SQL credentials or business DbContext. Controllers validate DTOs, services enforce rules, and each API owns its EF context. CZone.Contracts shares transport DTOs/role names only. Separate restricted SQL logins enforce ownership on one local SQL instance.
 
 Shared source under `src/Shared` configures JSON logging, safe errors, security headers, health and basic OpenTelemetry. It is linked through `src/Directory.Build.targets`; it shares host behavior rather than business persistence. Trace privacy filtering removes query/SQL parameter content, and reset-link GETs are excluded. An optional OTLP endpoint can export telemetry; no completed checkout trace or dashboard/alert delivery is claimed yet. No new runtime references Computer.dll.
 
-Liveness asks whether a process responds. MVC readiness means its host can render; Identity/Inventory readiness queries an owned mapped table. Orders deliberately remains not ready until checkout exists. These probes do not certify every table or feature. An unavailable API does not prevent MVC from explaining the failure. Health endpoints reveal minimal status; the apps bind to localhost by default.
+Liveness asks whether a process responds. MVC readiness means its host can render; each API's readiness queries an owned mapped table. Orders also fails startup if its configured phone key cannot load. These probes do not certify every table or workflow. An unavailable API does not prevent MVC from explaining the failure. Health endpoints reveal minimal status; the apps bind to localhost by default.
 
 Identity uses supported salted password hashes and RS256 tokens. MVC stores bearer tokens in an in-memory server ticket cache behind a secure cookie reference. A restart requires browser sign-in again; signing and DPAPI-protected reset keys persist. Admin manages staff; Admin/InventoryManager mutate catalog; Cashier reads active products. APIs enforce these permissions independently of hidden UI links. See [security.md](security.md) for the bounded token-disable window, local reset mail and backup limits.
 
@@ -27,6 +27,6 @@ Keep database transactions inside their owning services. Orders must persist Pen
 
 Use decimal money, authoritative snapshots, fixed discounts and `due = grandTotal - paid`. Payments are append-only. Confirmed orders cannot be edited/deleted in baseline. Cashiers see their own orders on every detail, receipt, export and payment route. Human Admin tokens still cannot call the machine-only reservation endpoints.
 
-The staff/machine token distinction already exists, but the machine-only reservation mutations arrive with checkout. Phone envelopes must use AES-256-GCM with order-bound associated data and persistent external keys. Phone encryption is future work; SQL TLS and signed JWTs do not satisfy that requirement.
+Machine-only reservation mutations reject human tokens, including Admin. Order routes admit Admin/Cashier and enforce ownership for detail/status/cancel. AES-256-GCM phone envelopes bind order/version/key identifiers; the persistent key ring is outside SQL/Git and DPAPI-protected. Status/UI uses masking; authorized API detail can decrypt. See [0003-durable-checkout.md](decisions/0003-durable-checkout.md) for the transaction/lease/retry choices and scoped backup proof.
 
 Use OpenTelemetry, Jaeger, Prometheus and Grafana with a local alert receiver. Demonstrate actual tracing and fired/delivered/resolved alerts. A business dashboard and JSON logs alone cannot satisfy that requirement. OOAD models must describe these same service boundaries and state machines; the detailed course rubric is still missing.
