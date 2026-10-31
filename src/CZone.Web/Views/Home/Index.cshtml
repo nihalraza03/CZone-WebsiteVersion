@@ -1,0 +1,157 @@
+@model DashboardViewModel
+@using CZone.Contracts
+@{
+    ViewData["Title"] = "Overview";
+    var editor = User.IsInRole(StaffRoles.Admin) || User.IsInRole(StaffRoles.InventoryManager);
+    var cards = editor
+        ? new[] {
+            ("Active products", "bi-boxes", Model.Stock?.ActiveProducts.ToString("N0") ?? "—", "Active catalog items"),
+            ("Low-stock products", "bi-exclamation-circle", Model.Stock?.LowStockProducts.ToString("N0") ?? "—", "Available quantity at or below reorder level"),
+            ("Available units", "bi-box-seam", Model.Stock?.AvailableUnits.ToString("N0") ?? "—", "On hand minus reservations"),
+            ("Categories", "bi-tags", Model.Stock?.Categories.ToString("N0") ?? "—", "Active categories") }
+        : new[] {
+            ("Sales value", "bi-currency-rupee", "—", "Own confirmed sales · PKR"),
+            ("Cash collected", "bi-wallet2", "—", "Own recorded payments · PKR"),
+            ("Confirmed orders", "bi-bag-check", "—", "Own completed checkouts"),
+            ("Outstanding balance", "bi-receipt", "—", "Own orders · PKR") };
+}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">YOUR STORE, IN FOCUS</p>
+        <h1>Workspace overview</h1>
+        <p class="text-secondary mb-0">A clearer view of your inventory, orders and daily operations.</p>
+    </div>
+    @if (editor) { <a class="btn btn-primary" asp-controller="Products" asp-action="Index">Browse inventory</a> }
+    else { <a class="btn btn-primary" asp-action="NewOrder">Explore order entry</a> }
+</div>
+<div class="notice mb-4" role="note">
+    <i class="bi bi-info-circle" aria-hidden="true"></i>
+    <div>
+        <strong>Development catalog</strong>
+        <p class="mb-0">Inventory figures come from persisted synthetic development records. Checkout and sales reporting are still being built; no sales totals are fabricated.</p>
+    </div>
+</div>
+<div class="row g-3 mb-4">
+    @foreach (var card in cards)
+    {
+        <div class="col-12 col-sm-6 col-xl-3">
+            <section class="panel metric-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2>@card.Item1</h2>
+                    <span class="metric-icon">
+                        <i class="bi @card.Item2" aria-hidden="true"></i>
+                    </span>
+                </div>
+                <div class="metric-value">@card.Item3</div>
+                <p>@card.Item4</p>
+                <span class="muted-label">@(editor && Model.Stock is not null ? "Live Inventory API data" : "Data not available yet")</span>
+            </section>
+        </div>
+    }
+</div>
+@if (Model.StockError is not null) { <div class="alert alert-warning" role="alert">@Model.StockError <a asp-action="Index">Try again</a></div> }
+<div class="row g-4">
+    <div class="col-xl-8">
+        <section class="panel h-100">
+            <div class="panel-heading">
+                <div>
+                    <h2>Recent orders</h2>
+                    <p>Your latest confirmed sales will appear here.</p>
+                </div>
+                <span class="badge text-bg-light border">Awaiting Orders API</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <caption class="visually-hidden">Recent orders: business data is not connected.</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Order</th>
+                            <th scope="col">Customer</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end">Total · PKR</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+            <div class="empty-state">
+                <span class="empty-icon">
+                    <i class="bi bi-receipt-cutoff" aria-hidden="true"></i>
+                </span>
+                <h3>No order data connected</h3>
+                <p>Order history will use persisted records from the Orders API.<br />No sample sales are included in these figures.</p>
+                    @if (User.IsInRole(StaffRoles.Admin) || User.IsInRole(StaffRoles.Cashier)) { <a asp-action="NewOrder" class="btn btn-outline-primary">Preview order entry</a> }
+            </div>
+        </section>
+    </div>
+    <div class="col-xl-4">
+        <section class="panel h-100">
+            <div class="panel-heading">
+                <div>
+                    <h2>Built in manageable steps</h2>
+                    <p>Current implementation milestone</p>
+                </div>
+            </div>
+            <ol class="milestone-list">
+                <li>
+                    <span>01</span>
+                    <div>
+                        <strong>Foundation &amp; interface</strong>
+                        <p>Four apps, shared layout and local startup.</p>
+                        <span class="badge text-bg-light border">Completed</span>
+                    </div>
+                </li>
+                <li class="current">
+                    <span>02</span>
+                    <div>
+                        <strong>Secure the catalog</strong>
+                        <p>Accounts, permissions and real inventory.</p>
+                        <span class="badge bg-primary-subtle text-primary-emphasis">Current milestone</span>
+                    </div>
+                </li>
+                <li>
+                    <span>03</span>
+                    <div>
+                        <strong>Make checkout correct</strong>
+                        <p>Reservations, safe retries and recovery.</p>
+                    </div>
+                </li>
+                <li>
+                    <span>04</span>
+                    <div>
+                        <strong>Complete &amp; prove</strong>
+                        <p>Reports, tracing, monitoring and alerts.</p>
+                    </div>
+                </li>
+            </ol>
+        </section>
+    </div>
+    <div class="col-12">
+        <section class="panel">
+            <div class="panel-heading flex-wrap gap-2">
+                <div>
+                    <h2>Application services</h2>
+                    <p>Live HTTPS checks · Liveness means running; readiness means able to serve business operations.</p>
+                </div>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Check again</a>
+            </div>
+            <div class="row g-0">
+                @foreach (var service in Model.Services)
+                {
+                    <div class="col-md-4">
+                        <div class="service-card">
+                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                <h3>
+                                    <i class="bi bi-hdd-network me-2" aria-hidden="true"></i>@service.Name API</h3>
+                                <span class="badge @(service.Live ? "text-bg-success" : "text-bg-secondary")">@(service.Live ? "Running" : "Unreachable")</span>
+                            </div>
+                        <p>@(service.Ready ? "Ready for business operations." : service.Live ? "This service’s business setup is not complete or a required dependency is unavailable." : "Start the local apps, then check again. Verify HTTPS trust if they are already running.")</p>
+                            <span class="muted-label">Business readiness: @(service.Ready ? "ready" : "not ready")</span>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="panel-footnote">Checked <time datetime="@Model.CheckedAtUtc.ToString("O")">@TimeZoneInfo.ConvertTimeBySystemTimeZoneId(Model.CheckedAtUtc, "Asia/Karachi").ToString("dd MMM yyyy, HH:mm:ss") PKT</time>. These checks do not replace the planned operational dashboards.</div>
+        </section>
+    </div>
+</div>

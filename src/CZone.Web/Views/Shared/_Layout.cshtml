@@ -1,0 +1,108 @@
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var editor = User.IsInRole("Admin") || User.IsInRole("InventoryManager");
+}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="description" content="CZone inventory and order management workspace." />
+        <title>@ViewData["Title"] · CZone</title>
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+        <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+        <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    </head>
+    <body>
+        <a href="#main-content" class="skip-link">Skip to content</a>
+        <div class="app-shell">
+            <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="navigation" aria-labelledby="navigation-label">
+                <div class="offcanvas-header">
+                    <h2 class="h5 mb-0" id="navigation-label">CZone navigation</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#navigation" aria-label="Close navigation">
+                    </button>
+                </div>
+                <div class="offcanvas-body">
+                    <a class="brand" asp-controller="Home" asp-action="Index" aria-label="CZone dashboard">
+                        <span class="brand-mark">
+                            <i class="bi bi-box-seam" aria-hidden="true"></i>
+                        </span>
+                        <span>CZone<small>STORE WORKSPACE</small>
+                        </span>
+                    </a>
+                    <div class="nav-caption">WORKSPACE</div>
+                    <nav class="nav flex-column gap-1" aria-label="Main navigation">
+                        <a class="nav-link @(controller == "Home" && action == "Index" ? "active" : "")" aria-current="@(controller == "Home" && action == "Index" ? "page" : null)" asp-controller="Home" asp-action="Index">
+                            <i class="bi bi-grid-1x2" aria-hidden="true"></i> Overview</a>
+                        @if (User.IsInRole("Admin") || User.IsInRole("Cashier"))
+                        {
+                        <a class="nav-link @(action == "NewOrder" ? "active" : "")" aria-current="@(action == "NewOrder" ? "page" : null)" asp-controller="Home" asp-action="NewOrder">
+                            <i class="bi bi-bag-plus" aria-hidden="true"></i> New order <span class="nav-tag">Preview</span>
+                        </a>
+                        }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                        <a class="nav-link @(controller == "Products" ? "active" : "")" asp-controller="Products" asp-action="Index"><i class="bi bi-boxes" aria-hidden="true"></i>Inventory</a>
+                        }
+                        @if (editor)
+                        {
+                        <a class="nav-link @(controller == "Catalog" ? "active" : "")" asp-controller="Catalog" asp-action="Index"><i class="bi bi-tags" aria-hidden="true"></i>Brands &amp; categories</a>
+                        }
+                        <span class="nav-link disabled" aria-disabled="true">
+                            <i class="bi bi-receipt" aria-hidden="true"></i> Order history <span class="nav-tag">Planned</span>
+                        </span>
+                        <span class="nav-link disabled" aria-disabled="true">
+                            <i class="bi bi-bar-chart" aria-hidden="true"></i> Reports <span class="nav-tag">Planned</span>
+                        </span>
+                    </nav>
+                    <div class="nav-caption mt-4">ADMINISTRATION</div>
+                    <nav class="nav flex-column" aria-label="Administration">
+                        @if (User.IsInRole("Admin"))
+                        {
+                        <a class="nav-link @(controller == "Staff" ? "active" : "")" asp-controller="Staff" asp-action="Index"><i class="bi bi-people" aria-hidden="true"></i>Staff &amp; access</a>
+                        }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                        <a class="nav-link" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-person-lock" aria-hidden="true"></i>My account</a>
+                        }
+                    </nav>
+                    <div class="sidebar-note">
+                        <i class="bi bi-code-square" aria-hidden="true"></i>
+                        <strong>A new chapter for CZone</strong>
+                        <p>Secure catalog · Milestone 2<br />P&amp;DC + OOAD 120751</p>
+                    </div>
+                </div>
+            </aside>
+            <div class="workspace">
+                <header class="topbar">
+                    <div class="d-flex align-items-center gap-3">
+                        <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#navigation" aria-controls="navigation" aria-label="Open navigation">
+                            <i class="bi bi-list" aria-hidden="true"></i>
+                        </button>
+                        <span class="breadcrumb-label">Workspace <span aria-hidden="true">/</span> <strong>@ViewData["Title"]</strong>
+                        </span>
+                    </div>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="user-chip"><div><strong>@User.Identity.Name</strong><small>@string.Join(", ", User.FindAll(System.Security.Claims.ClaimTypes.Role).Select(role => role.Value))</small></div><form asp-controller="Account" asp-action="SignOutUser" method="post" class="m-0"><button type="submit" class="btn btn-outline-secondary">Sign out</button></form></div>
+                    }
+                    else { <span class="preview-label">Local development · Not signed in</span> }
+                </header>
+                <main id="main-content" tabindex="-1">
+                    @if (TempData["Success"] is string success) { <div class="alert alert-success" role="status">@success</div> }
+                    @if (TempData["Error"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
+                    @RenderBody()
+                </main>
+                <footer class="workspace-footer">
+                    <span>CZone · Inventory &amp; order management</span>
+                    <span>PKR · Asia/Karachi</span>
+                </footer>
+            </div>
+        </div>
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js">
+        </script>
+        <script src="~/js/site.js" asp-append-version="true"></script>
+        @await RenderSectionAsync("Scripts", required: false)
+    </body>
+</html>

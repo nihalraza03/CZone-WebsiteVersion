@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+.vs/
+.local/
+TestResults/
+artifacts/
+**/appsettings.Local.json
+*.user
+*.log
+*.eml
+*.pfx
+*.p12
+*.pem
+*.key
+# Preserve the supplied reference on disk; never publish its binaries/configuration.
+/CZone 2nd cleaned for gpt upload \[LEGACY PROJECT\]/

@@ -1,0 +1,8 @@
+@model PaginationViewModel
+<nav class="pagination-bar" aria-label="Pagination">
+    <span>Page @Model.Page of @Model.Pages</span>
+    <div class="d-flex gap-2">
+        @if (Model.PreviousUrl is not null) { <a class="btn btn-outline-secondary" href="@Model.PreviousUrl" rel="prev">Previous</a> }
+        @if (Model.NextUrl is not null) { <a class="btn btn-outline-secondary" href="@Model.NextUrl" rel="next">Next</a> }
+    </div>
+</nav>

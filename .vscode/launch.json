@@ -1,0 +1,6 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "CZone: attach to running app", "type": "coreclr", "request": "attach", "processId": "${command:pickProcess}" }
+  ]
+}

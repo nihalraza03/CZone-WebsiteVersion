@@ -1,0 +1,86 @@
+﻿{
+    "version":  "2.0.0",
+    "tasks":  [
+                  {
+                      "label":  "CZone: build",
+                      "type":  "process",
+                      "command":  "dotnet",
+                      "args":  [
+                                   "build",
+                                   "${workspaceFolder}/CZone.sln"
+                               ],
+                      "problemMatcher":  "$msCompile",
+                      "group":  {
+                                    "kind":  "build",
+                                    "isDefault":  true
+                                }
+                  },
+                  {
+                      "label":  "CZone: start all",
+                      "type":  "process",
+                      "command":  "powershell.exe",
+                      "args":  [
+                                   "-NoProfile",
+                                   "-ExecutionPolicy",
+                                   "RemoteSigned",
+                                   "-File",
+                                   "${workspaceFolder}/scripts/Start-CZone.ps1"
+                               ],
+                      "problemMatcher":  [
+
+                                         ]
+                  },
+                  {
+                      "label":  "CZone: stop all",
+                      "type":  "process",
+                      "command":  "powershell.exe",
+                      "args":  [
+                                   "-NoProfile",
+                                   "-ExecutionPolicy",
+                                   "RemoteSigned",
+                                   "-File",
+                                   "${workspaceFolder}/scripts/Stop-CZone.ps1"
+                               ],
+                      "problemMatcher":  [
+
+                                         ]
+                  },
+                  {
+                      "label":  "CZone: milestone 2 checks",
+                      "type":  "process",
+                      "command":  "powershell.exe",
+                      "args":  [
+                                   "-NoProfile",
+                                   "-ExecutionPolicy",
+                                   "RemoteSigned",
+                                   "-File",
+                                   "${workspaceFolder}/scripts/Test-Milestone2.ps1"
+                               ],
+                      "problemMatcher":  [
+
+                                         ]
+                  },
+                  {
+                      "label": "CZone: initialize databases",
+                      "type": "process",
+                      "command": "powershell.exe",
+                      "args": ["-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-File", "${workspaceFolder}/scripts/Initialize-Databases.ps1"],
+                      "problemMatcher": []
+                  },
+                  {
+                      "label":  "CZone: verify published assets",
+                      "type":  "process",
+                      "command":  "powershell.exe",
+                      "args":  [
+                                   "-NoProfile",
+                                   "-ExecutionPolicy",
+                                   "RemoteSigned",
+                                   "-File",
+                                   "${workspaceFolder}/scripts/Test-PublishAssets.ps1"
+                               ],
+                      "problemMatcher":  [
+
+                                         ]
+                  }
+              ]
+}

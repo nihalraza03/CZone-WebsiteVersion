@@ -1,0 +1,16 @@
+<Project>
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/HostingExtensions.cs" Link="Hosting/HostingExtensions.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/TelemetryPrivacy.cs" Link="Hosting/TelemetryPrivacy.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/BusinessMetrics.cs" Link="Hosting/BusinessMetrics.cs" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.20.1" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.20.1" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.20.1" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.20.1" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true' And '$(MSBuildProjectName)' != 'CZone.Web'">
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/Api/*.cs" Link="Hosting/%(Filename)%(Extension)" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.20.1" />
+  </ItemGroup>
+</Project>

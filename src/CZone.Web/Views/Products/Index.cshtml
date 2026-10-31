@@ -1,0 +1,29 @@
+@model ProductListViewModel
+@using CZone.Contracts
+@{ ViewData["Title"] = "Inventory"; var editor = User.IsInRole(StaffRoles.Admin) || User.IsInRole(StaffRoles.InventoryManager); }
+<div class="page-heading"><div><p class="eyebrow">CATALOG &amp; STOCK</p><h1>Inventory</h1><p class="text-secondary mb-0">Live catalog from the Inventory API. DEMO SKUs are synthetic development fixtures.</p></div>
+@if (editor) { <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Add product</a> }</div>
+<div asp-validation-summary="All" class="alert-validation" role="alert"></div>
+<section class="panel">
+    <form asp-action="Index" method="get" class="filter-bar">
+        <div><label asp-for="Search" class="form-label">Name or SKU</label><input asp-for="Search" class="form-control" type="search" maxlength="150" placeholder="Search products" /></div>
+        <div><label asp-for="Brand" class="form-label"></label><select asp-for="Brand" class="form-select"><option value="">All brands</option>@foreach (var item in Model.Brands) { <option value="@item.Id">@item.Name</option> }</select></div>
+        <div><label asp-for="Category" class="form-label"></label><select asp-for="Category" class="form-select"><option value="">All categories</option>@foreach (var item in Model.Categories) { <option value="@item.Id">@item.Name</option> }</select></div>
+        <div><label asp-for="Sort" class="form-label">Sort by</label><select asp-for="Sort" class="form-select"><option value="name">Name</option><option value="sku">SKU</option><option value="price">Price</option><option value="available">Available stock</option></select></div>
+        @if (editor) { <div><label asp-for="Active" class="form-label">Status</label><select asp-for="Active" class="form-select"><option value="true">Active products</option><option value="false">Inactive products</option><option value="">All products</option></select></div> }
+        <div class="d-flex align-items-end gap-2"><button type="submit" class="btn btn-primary">Apply</button><a asp-action="Index" class="btn btn-outline-secondary">Clear</a></div>
+    </form>
+    @if (Model.Products is null) { <div class="empty-state"><h2>Catalog unavailable</h2><p>Retry after the Inventory service is available.</p><a asp-action="Index" class="btn btn-outline-primary">Try again</a></div> }
+    else if (Model.Products.Items.Count == 0) { <div class="empty-state"><i class="bi bi-box-seam empty-icon" aria-hidden="true"></i><h2>No matching products</h2><p>Change the filters or add your first product.</p></div> }
+    else
+    {
+        <div class="panel-footnote">@Model.Products.TotalCount matching products. Availability is on-hand stock minus reservations.</div>
+        <div class="table-responsive"><table class="table align-middle catalog-table"><caption class="visually-hidden">Filtered inventory products</caption><thead><tr><th scope="col">Product</th><th scope="col">Brand / category</th><th scope="col">Price · PKR</th><th scope="col">Available</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody>
+        @foreach (var item in Model.Products.Items)
+        {
+            <tr><td><strong>@item.Name</strong><small class="d-block text-secondary">@item.Sku</small></td><td>@item.Brand<small class="d-block text-secondary">@item.Category</small></td><td class="money">@item.UnitPrice.ToString("N2")</td><td><strong>@item.Available</strong>@if (editor && item.Available <= item.ReorderThreshold) { <span class="badge text-bg-warning ms-2">Low stock</span> }</td><td><span class="badge @(item.CanOrder ? "text-bg-success" : "text-bg-secondary")">@(item.CanOrder ? "Available" : "Not orderable")</span></td><td><a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">View</a></td></tr>
+        }
+        </tbody></table></div>
+    }
+    @if (Model.Pagination is not null) { <partial name="_Pagination" model="Model.Pagination" /> }
+</section>

@@ -1,0 +1,12 @@
+@model StaffListViewModel
+@{ ViewData["Title"] = "Staff & access"; }
+<div class="page-heading"><div><p class="eyebrow">ADMINISTRATION</p><h1>Staff &amp; access</h1><p class="text-secondary mb-0">Create accounts, assign roles and manage account status.</p></div><a asp-action="Create" class="btn btn-primary">Add staff account</a></div>
+<div asp-validation-summary="All" class="alert-validation" role="alert"></div>
+<section class="panel">
+@if (Model.Staff is null) { <div class="empty-state"><h2>Accounts unavailable</h2><p>Check Identity and try again.</p></div> }
+else if (Model.Staff.Items.Count == 0) { <div class="empty-state"><h2>No staff accounts found</h2><p>Add an account to get started.</p></div> }
+else { <div class="table-responsive"><table class="table align-middle catalog-table"><caption class="visually-hidden">Staff accounts and role memberships</caption><thead><tr><th scope="col">Username</th><th scope="col">Email</th><th scope="col">Roles</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody>
+@foreach (var user in Model.Staff.Items) { <tr><td><strong>@user.Username</strong></td><td>@user.Email</td><td>@string.Join(", ", user.Roles)</td><td><span class="badge @(user.IsActive ? "text-bg-success" : "text-bg-secondary")">@(user.IsActive ? "Active" : "Disabled")</span></td><td><a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-sm btn-outline-primary">Manage</a></td></tr> }
+</tbody></table></div> }
+@if (Model.Pagination is not null) { <partial name="_Pagination" model="Model.Pagination" /> }
+</section>

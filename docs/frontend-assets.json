@@ -1,0 +1,42 @@
+﻿[
+    {
+        "Url":  "https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css",
+        "Path":  "lib/bootstrap/dist/css/bootstrap.min.css",
+        "Sha256":  "D85327D99C7A3EE1F9B5D0500D1370ACEA3AD2DB39C163C2F51F232BAEDBDEDE"
+    },
+    {
+        "Url":  "https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js",
+        "Path":  "lib/bootstrap/dist/js/bootstrap.bundle.min.js",
+        "Sha256":  "E4FD49181388C48EC5040BD3FE66F57C29C8E67FCD8502B3354B96EC7AB47CC7"
+    },
+    {
+        "Url":  "https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/LICENSE",
+        "Path":  "lib/bootstrap/LICENSE",
+        "Sha256":  "4620C84AD5CE8602FF65640ED6B7C8B78EBB9E036584F0EBC1CCC88206A4BB51"
+    },
+    {
+        "Url":  "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css",
+        "Path":  "lib/bootstrap-icons/font/bootstrap-icons.min.css",
+        "Sha256":  "A5D6387A32CA3BAEC4D02336B5B3EDAB50C9DD518355576A011EA3DD9C1D884E"
+    },
+    {
+        "Url":  "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/fonts/bootstrap-icons.woff2",
+        "Path":  "lib/bootstrap-icons/font/fonts/bootstrap-icons.woff2",
+        "Sha256":  "6C75710364A1CA5604267716F6D28997B26319FDB078CF11E0B42AB66FF2EA61"
+    },
+    {
+        "Url":  "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/fonts/bootstrap-icons.woff",
+        "Path":  "lib/bootstrap-icons/font/fonts/bootstrap-icons.woff",
+        "Sha256":  "F55513B7B591CB84A3B87FF0E34EA24D4831D6FEDC22E54B911CA64B5B544A15"
+    },
+    {
+        "Url":  "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/LICENSE",
+        "Path":  "lib/bootstrap-icons/LICENSE",
+        "Sha256":  "0FB3E11BD57E896C5A512AFD64864D28A37DE45D19835016C87CA1AD19EAD969"
+    },
+    {
+        "Url":  "https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/LICENSE.md",
+        "Path":  "lib/bootstrap/POPPER-LICENSE.md",
+        "Sha256":  "BF67E2C9B7974543BB18CED3A0B37F53729AAFF953B442DD89A3ADAF90FD93E8"
+    }
+]

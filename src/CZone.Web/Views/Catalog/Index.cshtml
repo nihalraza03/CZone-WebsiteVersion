@@ -1,0 +1,13 @@
+@model LookupForm
+@{ var label = Model.Kind == "brands" ? "Brand" : "Category"; ViewData["Title"] = Model.Kind == "brands" ? "Brands" : "Categories"; }
+<div class="page-heading"><div><p class="eyebrow">CATALOG FOUNDATIONS</p><h1>@ViewData["Title"]</h1><p class="text-secondary mb-0">Deactivate entries to preserve history while blocking new orders.</p></div><div class="d-flex gap-2"><a asp-action="Index" asp-route-kind="brands" class="btn btn-outline-primary">Brands</a><a asp-action="Index" asp-route-kind="categories" class="btn btn-outline-primary">Categories</a></div></div>
+<div class="row g-4"><div class="col-lg-4"><section class="panel p-4"><h2 class="mb-3">@(Model.Id.HasValue ? "Edit" : "Add") @label.ToLowerInvariant()</h2><form asp-action="Save" method="post" data-prevent-double-submit>
+    <input asp-for="Kind" type="hidden" /><input asp-for="Id" type="hidden" /><input asp-for="Version" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div><label asp-for="Name" class="form-label">Name</label><input asp-for="Name" class="form-control mb-3" required maxlength="150" />
+    <div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Active</label></div>
+    <button type="submit" class="btn btn-primary">Save @label.ToLowerInvariant()</button>@if (Model.Id.HasValue) { <a asp-action="Index" asp-route-kind="@Model.Kind" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Reload</a> }<div class="form-status form-text" aria-live="polite"></div>
+</form></section></div><div class="col-lg-8"><section class="panel">
+@if (Model.Items is null) { <div class="empty-state"><h2>Catalog unavailable</h2><p>Check the Inventory service and retry.</p></div> }
+else if (Model.Items.Count == 0) { <div class="empty-state"><h2>No entries yet</h2><p>Add the first @label.ToLowerInvariant() using the form.</p></div> }
+else { <div class="table-responsive"><table class="table align-middle catalog-table"><caption class="visually-hidden">@ViewData["Title"]</caption><thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody>@foreach (var item in Model.Items) { <tr><td>@item.Name</td><td><span class="badge @(item.IsActive ? "text-bg-success" : "text-bg-secondary")">@(item.IsActive ? "Active" : "Inactive")</span></td><td><a asp-action="Index" asp-route-kind="@Model.Kind" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edit</a></td></tr> }</tbody></table></div> }
+</section></div></div>
