@@ -120,10 +120,10 @@ public sealed class AccountService(IdentityDbContext database, UserManager<Staff
         var link = (configuration["Web:BaseUrl"] ?? "https://localhost:7100") + $"/Account/ResetPassword?userId={user.Id}&token={encoded}";
         // The reset link goes only to the private local mail sink, never in an API response/log.
         try { await mail.SendAsync(user.Email!, link); }
-        catch (Exception exception) when (exception is System.Net.Mail.SmtpException or IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is System.Net.Mail.SmtpException or IOException or UnauthorizedAccessException or OperationCanceledException)
         {
             // Keep public acknowledgement uniform; operational logs record the delivery failure without the address/link.
-            logger.LogWarning(new EventId(3002, "ResetMailDeliveryFailed"), "Local password-reset mail could not be delivered. Inspect local sink storage.");
+            logger.LogWarning(new EventId(3002, "ResetMailDeliveryFailed"), "Local password-reset mail could not be delivered. Inspect the configured local sink.");
         }
     }
 

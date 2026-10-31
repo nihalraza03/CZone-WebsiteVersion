@@ -2,6 +2,24 @@ using CZone.IntegrationChecks;
 
 try
 {
+    if (args.Contains("--catalog-forms"))
+    {
+        await CatalogFormChecks.RunAsync();
+        await CatalogDeletionChecks.RunAsync();
+        return 0;
+    }
+    if (args.Contains("--operations-live"))
+    {
+        using var operations = new Milestone3Checks();
+        await operations.RunLiveOperationsAsync();
+        Console.WriteLine("PASS selected live operational checks; see the evidence file for scope. Full milestone 5 remains pending.");
+        return 0;
+    }
+    if (args.Contains("--operations-unit"))
+    {
+        await OperationsChecks.RunAsync();
+        return 0;
+    }
     if (args.Contains("--milestone4-part1") || args.Contains("--milestone4"))
     {
         using var business = new Milestone3Checks();
@@ -27,5 +45,8 @@ catch (Exception exception)
 {
     // Assertions contain labels/statuses only; never dump a request/response body with credentials or tokens.
     Console.Error.WriteLine("FAIL " + exception.Message);
+    var frame = new System.Diagnostics.StackTrace(exception, true).GetFrames()
+        .FirstOrDefault(item => item.GetMethod()?.DeclaringType?.Namespace == "CZone.IntegrationChecks" && item.GetFileLineNumber() > 0);
+    if (frame is not null) Console.Error.WriteLine("Check location: " + Path.GetFileName(frame.GetFileName()) + ":" + frame.GetFileLineNumber());
     return 1;
 }

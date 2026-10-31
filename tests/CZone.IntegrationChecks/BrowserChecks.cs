@@ -8,7 +8,8 @@ namespace CZone.IntegrationChecks;
 
 public static class BrowserChecks
 {
-    public static async Task RunAsync(IConfiguration credentials, string outputDirectory, Guid xssProductId, CZone.Contracts.ProductDto? checkoutProduct = null, Guid? historyOrderId = null, bool reports=false)
+    public static async Task RunAsync(IConfiguration credentials, string outputDirectory, Guid xssProductId, CZone.Contracts.ProductDto? checkoutProduct = null, Guid? historyOrderId = null, bool reports=false,
+        CZone.Contracts.LookupDto[]? catalogEntries = null)
     {
         var executable = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft", "Edge", "Application", "msedge.exe");
         if (!File.Exists(executable)) throw new CheckFailure("Installed Edge is required for the documented browser verification.");
@@ -44,6 +45,11 @@ public static class BrowserChecks
                 await CheckPage(client, outputDirectory, "sign-in", width);
             }
             await SignIn(client, "admin", credentials["Seed:AdminPassword"]!);
+            if (catalogEntries is not null)
+            {
+                await CatalogDeletionScenarioAsync(client, credentials, outputDirectory, catalogEntries);
+                return;
+            }
             foreach (var page in new[] { ("overview", "/"), ("inventory", "/Products"), ("add-product", "/Products/Create"), ("staff", "/Staff"), ("order-entry", "/Checkout") })
             foreach (var width in new[] { 390, 768, 1366 })
             {
@@ -83,6 +89,34 @@ public static class BrowserChecks
             if(reports) await ReportScenarioAsync(client,credentials,outputDirectory);
         }
         finally { if (!browser.HasExited) browser.Kill(entireProcessTree: true); }
+    }
+
+    private static async Task CatalogDeletionScenarioAsync(BrowserProtocol browser, IConfiguration credentials, string output, CZone.Contracts.LookupDto[] entries)
+    {
+        foreach (var (kind, item) in new[] { ("brands", entries[0]), ("categories", entries[1]) })
+        {
+            var confirmation = $"/Catalog/Delete?kind={kind}&id={item.Id}";
+            foreach (var width in new[] { 390, 768, 1366 })
+            {
+                await browser.Viewport(width);
+                await browser.Navigate("/Catalog?kind=" + kind);
+                await CheckPage(browser, output, kind, width);
+                Require((await browser.Evaluate("!!document.querySelector('a[aria-label=" + JsonSerializer.Serialize("Delete " + item.Name) + "]')")).GetBoolean(), "Catalog delete control missing an accessible name.");
+                await browser.Navigate(confirmation);
+                await CheckPage(browser, output, "delete-" + kind, width);
+                Require((await browser.Evaluate("document.querySelector('main h2').textContent.trim() === " + JsonSerializer.Serialize(item.Name) + " && document.querySelector('form[action=\"/Catalog/Delete\"] button').type === 'submit'")).GetBoolean(), "Delete confirmation did not identify the entry/action.");
+            }
+            await browser.Navigate(confirmation);
+            await browser.Evaluate("[...document.querySelectorAll('a')].find(a=>a.textContent.trim()==='Cancel').focus(); true");
+            await browser.Key("Enter", 13);
+            await browser.WaitForPath("/Catalog");
+            Require((await browser.Evaluate("location.search.includes('kind=" + kind + "')")).GetBoolean(), "Keyboard cancellation lost the catalog destination.");
+        }
+        await SignOut(browser);
+        await SignIn(browser, "cashier", credentials["Seed:CashierPassword"]!);
+        await browser.Navigate($"/Catalog/Delete?kind=brands&id={entries[0].Id}", "/Account/AccessDenied");
+        await SignOut(browser);
+        Pass("browser: brand/category lists and delete confirmation at 390/768/1366px; local assets, no page overflow, keyboard skip/mobile navigation and Cancel; named controls; Cashier denied confirmation");
     }
 
     private static async Task ReportScenarioAsync(BrowserProtocol browser,IConfiguration credentials,string output)
@@ -135,24 +169,16 @@ public static class BrowserChecks
         await browser.Evaluate("document.querySelector('.add-cart[data-id=\"" + product.Id + "\"]').click(); document.querySelector('#CustomerName').value='M3-Browser Customer'; document.querySelector('#CustomerPhone').value='03001234567'; document.querySelector('#DiscountAmount').value='1.00'; document.querySelector('#InitialPaidAmount').value='5.00'; document.querySelector('#InitialPaidAmount').dispatchEvent(new Event('input',{bubbles:true})); true");
         Require((await browser.Evaluate("document.querySelector('#ExpectedGrandTotal').value === '9.00' && !document.querySelector('#confirm-checkout').disabled")).GetBoolean(), "Browser cart total/confirmation feedback failed.");
         var originalKey = (await browser.Evaluate("document.querySelector('#IdempotencyKey').value")).GetString();
-        var outage = Milestone3Checks.RestartOrdersAsync(delaySeconds: 5);
-        using (var probe = new HttpClient())
+        await Milestone3Checks.RestartOrdersAsync(stopOnly: true);
+        try
         {
-            var down = false;
-            for (var attempt = 0; attempt < 30; attempt++)
-            {
-                try { using var response = await probe.GetAsync("https://localhost:7113/health/live"); down = !response.IsSuccessStatusCode; }
-                catch (HttpRequestException) { down = true; }
-                if (down) break;
-                await Task.Delay(100);
-            }
-            Require(down, "Orders outage was not observed for the browser retry check.");
+            // Keep the API stopped until the retry page is actually inspected, independent of laptop timing.
+            await browser.Evaluate("document.querySelector('#checkout-form').requestSubmit(); true");
+            await browser.WaitForPath("/Checkout/Submit");
+            Require((await browser.Evaluate("document.querySelector('h1').textContent.includes('Check the same checkout') && document.querySelector('#IdempotencyKey').value === " + JsonSerializer.Serialize(originalKey) + " && document.querySelector('#ExpectedGrandTotal').value === '9.00' && document.querySelector('input[name=\"Items[0].Quantity\"]').value === '1'")).GetBoolean(), "Uncertain MVC response did not preserve the original key/expected total/cart.");
+            await CheckPage(browser, output, "checkout-retry", 1366);
         }
-        await browser.Evaluate("document.querySelector('#checkout-form').requestSubmit(); true");
-        await browser.WaitForPath("/Checkout/Submit");
-        Require((await browser.Evaluate("document.querySelector('h1').textContent.includes('Check the same checkout') && document.querySelector('#IdempotencyKey').value === " + JsonSerializer.Serialize(originalKey) + " && document.querySelector('#ExpectedGrandTotal').value === '9.00' && document.querySelector('input[name=\"Items[0].Quantity\"]').value === '1'")).GetBoolean(), "Uncertain MVC response did not preserve the original key/expected total/cart.");
-        await CheckPage(browser, output, "checkout-retry", 1366);
-        await outage;
+        finally { await Milestone3Checks.RestartOrdersAsync(); }
         var root = Path.Combine(credentials["LocalProfile:DataRoot"]!, "fault-barriers"); Directory.CreateDirectory(root);
         var barrier = Path.Combine(root, "after-reserve.pause");
         await File.WriteAllTextAsync(barrier, "armed");
@@ -175,7 +201,9 @@ public static class BrowserChecks
             }
             Require((await browser.Evaluate("document.querySelector('#processing-state').textContent.trim() === 'Pending' && !document.body.textContent.includes('03001234567') && !document.body.textContent.includes('+923001234567')")).GetBoolean(), "Pending page exposed full phone or invented confirmation.");
         }
-        finally { File.Delete(barrier); }
+        // A worker already at this crash-test barrier waits until process cancellation, not file deletion.
+        // Restart in finally as well, so a failed page assertion cannot leave cleanup behind a paused worker.
+        finally { await Milestone3Checks.RestartOrdersAsync("after-reserve"); }
         var confirmed = false;
         for (var attempt = 0; attempt < 80; attempt++)
         {

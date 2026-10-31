@@ -28,9 +28,11 @@ public sealed class ReservationService(InventoryDbContext database)
         {
             if (existing.RequestFingerprint is not null && existing.RequestFingerprint != fingerprint)
                 throw new ApiFault(409, "IDEMPOTENCY_CONFLICT", "This reservation already has different items.");
+            var originalState = existing.State;
             await ExpireAsync(existing, now, cancellationToken);
             await database.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
+            RecordTransition(originalState, existing.State);
             return Dto(existing);
         }
         var reservation = new Reservation { OrderId = orderId, RequestFingerprint = fingerprint, CreatedAtUtc = now, ExpiresAtUtc = now.AddSeconds(120) };
@@ -45,7 +47,11 @@ public sealed class ReservationService(InventoryDbContext database)
                 WHERE p.[Id]={line.ProductId} AND p.[IsActive]=1 AND b.[IsActive]=1 AND c.[IsActive]=1
                   AND p.[OnHand]-p.[Reserved]>={line.Quantity};
                 """, cancellationToken);
-            if (changed != 1) throw new ApiFault(409, "INSUFFICIENT_STOCK", "A product is unavailable or has insufficient stock.");
+            if (changed != 1)
+            {
+                BusinessMetrics.StockConflicts.Add(1);
+                throw new ApiFault(409, "INSUFFICIENT_STOCK", "A product is unavailable or has insufficient stock.");
+            }
             var product = await database.Products.AsNoTracking().SingleAsync(item => item.Id == line.ProductId, cancellationToken);
             reservation.Items.Add(new ReservationItem { OrderId = orderId, ProductId = product.Id, Quantity = line.Quantity,
                 Sku = product.Sku, Name = product.Name, UnitPrice = product.UnitPrice });
@@ -54,6 +60,7 @@ public sealed class ReservationService(InventoryDbContext database)
         Audit(reservation, "ReservationCreated");
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        RecordTransition(null, reservation.State);
         return Dto(reservation);
     }
 
@@ -64,6 +71,7 @@ public sealed class ReservationService(InventoryDbContext database)
         await WorkflowSql.LockAsync(database, "reservation:" + orderId, cancellationToken);
         var now = await WorkflowSql.UtcNowAsync(database, cancellationToken);
         var reservation = await database.Reservations.Include(item => item.Items).SingleOrDefaultAsync(item => item.OrderId == orderId, cancellationToken);
+        var originalState = reservation?.State;
         if (reservation is null)
         {
             if (operation != "release") throw new ApiFault(404, "NOT_FOUND", "Reservation not found.");
@@ -79,11 +87,17 @@ public sealed class ReservationService(InventoryDbContext database)
         }
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        RecordTransition(originalState, reservation.State);
         return Dto(reservation);
     }
 
     private Task ExpireAsync(Reservation item, DateTimeOffset now, CancellationToken cancellationToken)
         => item.State == "Active" && item.ExpiresAtUtc <= now ? FinishAsync(item, "Expired", now, cancellationToken) : Task.CompletedTask;
+
+    private static void RecordTransition(string? previous, string current)
+    {
+        if (previous != current) BusinessMetrics.Reservations.Add(1, new KeyValuePair<string, object?>("outcome", current));
+    }
 
     private async Task FinishAsync(Reservation reservation, string state, DateTimeOffset now, CancellationToken cancellationToken)
     {

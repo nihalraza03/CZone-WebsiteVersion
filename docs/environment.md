@@ -1,5 +1,19 @@
 # Verified development environment
 
+## Post-reboot operations check — 1 November 2026
+
+Final complete live operations suite passed trace/privacy, actual Grafana metric queries, API and owned-test-database alert firing/resolution/delivery and reset SMTP capture. Dependencies and fixtures were recovered/cleaned; SQL TLS/isolation passed again. All native app sets and the five containers are stopped with data preserved; SQL remains running. Final native locked restore/publish passed without warnings after the sandboxed NU1900 retry.
+
+Docker Desktop 4.97.0 / Engine 29.9.2 and Compose 5.6.1 are available with Linux containers. The owner supplied Client/Server output and the native tooling confirmed a responding Server. WSL reports 3.0.3.0, kernel 6.18.54.1-1. Sandboxed Docker could not read the user configuration/named pipe; native approved checks worked. SQL test connections again passed trusted encrypted TCP and service isolation; no SQL certificate/server settings were changed.
+
+All five operations images were pulled and their actual repository digests pinned in Compose. Collector validation and Prometheus configuration checks passed. Jaeger v3 services, Prometheus readiness, Grafana health and Mailpit info returned 200. Grafana initially failed with a five-second minimum evaluation setting; ten seconds fixed startup. Windows-mounted dashboard changes required explicit polling/reload; the dashboard now offers development/test profiles. Grafana plugin preinstallation/update checks are disabled. Actual checkout tracing and metric/panel-query checks passed; see progress.md for final outage/notification results and test-reader corrections.
+
+The earlier missing-Docker/pre-reboot statements below are historical. SDK/package/database/key versions remain as previously recorded. Full milestone 5 acceptance is not inferred from tool startup.
+
+Historical pre-reboot owner update (superseded above): WSL and Docker had been installed according to the owner; a PC restart was required. Installation versions, Docker Client/Server and Compose readiness have not yet been verified after reboot. All owned CZone app sets are stopped; resume from resume-milestone5.md.
+
+Milestone 5 prerequisite recheck, 31 October 2026: SDK remains 10.0.403. Docker is absent from PATH and both standard install paths; `wsl --version` reports WSL not installed. The owner is installing them. Read-only native `CZone.DatabaseSetup verify-tests` passed all three existing test connections: trusted encrypted TCP, restricted own-schema DML, no DDL/db_owner/sysadmin, denied other service databases. No SQL/certificate/firewall reconfiguration was performed. Initial instrumentation Debug build passed with zero warnings/errors; Docker/container/SMTP acceptance is not claimed.
+
 Milestone 4 complete: full report/export/audit SQL/browser checks, clean Debug/Release builds, publish/assets and normal authorized report/audit smoke passed. No new migration/package/key or server setting was required. The generic minimal-route analyzer warning was resolved through MVC controller routing. Existing SQL TLS/isolation passed again; all test mutations remained in dedicated TestDb fixtures.
 
 Milestone 4 part 1: existing trusted SQL test connections/isolation and migrations were rechecked; no new migration/dependency/key was needed. Scoped SQL/browser, Debug/Release and publish checks passed. Work is paused with app sets stopped and SQL retained; see resume-milestone4.md. Development business data was not mutated by this verification.

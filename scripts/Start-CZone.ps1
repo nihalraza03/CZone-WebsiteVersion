@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$NoBuild, [switch]$ForTests)
+param([switch]$NoBuild, [switch]$ForTests, [switch]$WithObservability)
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = Split-Path $PSScriptRoot -Parent
 . (Join-Path $PSScriptRoot 'AppSet.ps1')
@@ -12,6 +12,8 @@ $startupLock = [System.IO.File]::Open((Join-Path $stateDirectory 'startup.lock')
 $started = @()
 $previousEnvironment = $env:ASPNETCORE_ENVIRONMENT
 $previousProfile = $env:CZONE_TEST_PROFILE
+$previousTelemetry = $env:Telemetry__OtlpEndpoint
+$previousMail = $env:Mail__Transport
 try {
     if (Test-Path -LiteralPath $stateFile) { throw 'An app-set state file exists. Run scripts/Stop-CZone.ps1 before starting again.' }
     dotnet dev-certs https --check --trust
@@ -28,9 +30,13 @@ try {
     }
     $env:ASPNETCORE_ENVIRONMENT = 'Development'
     $env:CZONE_TEST_PROFILE = if ($ForTests) { 'true' } else { $null }
+    if ($WithObservability) {
+        $env:Telemetry__OtlpEndpoint = 'http://127.0.0.1:4317'
+        $env:Mail__Transport = 'LocalSmtp'
+    }
     foreach ($app in $apps) {
         $process = Start-Process -FilePath (Get-Command dotnet).Source -ArgumentList @('"' + $app.Dll + '"', '--urls', "https://localhost:$($app.Port)") -WorkingDirectory $app.Directory -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $stateDirectory "$logPrefix$($app.Name).log") -RedirectStandardError (Join-Path $stateDirectory "$logPrefix$($app.Name).error.log")
-        $started += [pscustomobject]@{ Name = $app.Name; Pid = $process.Id; StartedUtcTicks = $process.StartTime.ToUniversalTime().Ticks.ToString(); Dll = $app.Dll }
+        $started += [pscustomobject]@{ Name = $app.Name; Pid = $process.Id; StartedUtcTicks = $process.StartTime.ToUniversalTime().Ticks.ToString(); Dll = $app.Dll; WithObservability = [bool]$WithObservability }
         ConvertTo-Json -InputObject @($started) | Set-Content -LiteralPath $stateFile -Encoding UTF8
     }
     foreach ($app in $apps) {
@@ -54,5 +60,7 @@ catch {
 finally {
     $env:ASPNETCORE_ENVIRONMENT = $previousEnvironment
     $env:CZONE_TEST_PROFILE = $previousProfile
+    $env:Telemetry__OtlpEndpoint = $previousTelemetry
+    $env:Mail__Transport = $previousMail
     $startupLock.Dispose()
 }

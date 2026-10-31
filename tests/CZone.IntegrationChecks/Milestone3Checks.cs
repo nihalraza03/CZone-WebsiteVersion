@@ -160,13 +160,14 @@ public sealed partial class Milestone3Checks : IDisposable
         if (id.HasValue) command.Parameters.AddWithValue("@id", id.Value);
         return await command.ExecuteScalarAsync();
     }
-    internal static async Task RestartOrdersAsync(string? point = null, string service = "Orders.Api", int delaySeconds = 0)
+    internal static async Task RestartOrdersAsync(string? point = null, string service = "Orders.Api", int delaySeconds = 0, bool stopOnly = false)
     {
         // Don't await redirected pipe EOF: on Windows a restarted child can inherit an extra pipe handle.
         var start = new ProcessStartInfo("powershell.exe") { UseShellExecute = false, CreateNoWindow = true };
         foreach (var arg in new[] { "-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-File", Path.GetFullPath("scripts/Restart-CZoneService.ps1"), "-Service", service, "-ForTests" }) start.ArgumentList.Add(arg);
         if (delaySeconds > 0) { start.ArgumentList.Add("-DelaySeconds"); start.ArgumentList.Add(delaySeconds.ToString(System.Globalization.CultureInfo.InvariantCulture)); }
         if (point is not null) { start.ArgumentList.Add("-ClearTestBarrier"); start.ArgumentList.Add(point); }
+        if (stopOnly) start.ArgumentList.Add("-StopOnly");
         using var process = Process.Start(start)!;
         await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(60));
         Require(process.ExitCode == 0, "Owned Orders restart failed; inspect the restart helper/state.");

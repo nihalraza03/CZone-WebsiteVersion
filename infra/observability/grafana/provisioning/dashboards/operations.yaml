@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: CZone operations
+    folder: CZone
+    type: file
+    disableDeletion: true
+    editable: false
+    updateIntervalSeconds: 30 # Poll Windows bind mounts; filesystem change notifications may not propagate.
+    options:
+      path: /var/lib/grafana/dashboards

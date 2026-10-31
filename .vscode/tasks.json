@@ -89,6 +89,41 @@
                       "problemMatcher": []
                   },
                   {
+                      "label": "CZone: start operations tools",
+                      "type": "process",
+                      "command": "powershell.exe",
+                      "args": ["-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-File", "${workspaceFolder}/scripts/Start-Observability.ps1"],
+                      "problemMatcher": []
+                  },
+                  {
+                      "label": "CZone: start apps with observability",
+                      "type": "process",
+                      "command": "powershell.exe",
+                      "args": ["-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-File", "${workspaceFolder}/scripts/Start-CZone.ps1", "-WithObservability"],
+                      "problemMatcher": []
+                  },
+                  {
+                      "label": "CZone: stop operations tools",
+                      "type": "process",
+                      "command": "powershell.exe",
+                      "args": ["-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-File", "${workspaceFolder}/scripts/Stop-Observability.ps1"],
+                      "problemMatcher": []
+                  },
+                  {
+                      "label": "CZone: live operations checks (isolated outages)",
+                      "type": "process",
+                      "command": "powershell.exe",
+                      "args": ["-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-File", "${workspaceFolder}/scripts/Test-LiveOperations.ps1"],
+                      "problemMatcher": []
+                  },
+                  {
+                      "label": "CZone: operations instrumentation checks",
+                      "type": "process",
+                      "command": "powershell.exe",
+                      "args": ["-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-File", "${workspaceFolder}/scripts/Test-OperationsInstrumentation.ps1"],
+                      "problemMatcher": []
+                  },
+                  {
                       "label":  "CZone: verify published assets",
                       "type":  "process",
                       "command":  "powershell.exe",

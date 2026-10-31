@@ -21,7 +21,7 @@ public sealed record PaginationViewModel(int Page, int Pages, string? PreviousUr
 public sealed class ProductForm
 {
     public Guid? Id { get; set; }
-    public string Version { get; set; } = "";
+    public string? Version { get; set; }
     [Required, StringLength(50)] public string Sku { get; set; } = "";
     [Required, StringLength(150)] public string Name { get; set; } = "";
     [StringLength(2000)] public string? Description { get; set; }
@@ -48,6 +48,15 @@ public sealed class LookupForm
     public Guid? Id { get; set; }
     [Required, StringLength(150)] public string Name { get; set; } = "";
     public bool IsActive { get; set; } = true;
-    public string Version { get; set; } = "";
+    public string? Version { get; set; }
     public IReadOnlyList<LookupDto>? Items { get; set; }
+}
+
+public sealed class DeleteLookupForm
+{
+    public string Kind { get; set; } = "brands";
+    public Guid Id { get; set; }
+    [Required(ErrorMessage = "Reload the confirmation page before deleting this entry.")]
+    public string? Version { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever] public string? Name { get; set; }
 }

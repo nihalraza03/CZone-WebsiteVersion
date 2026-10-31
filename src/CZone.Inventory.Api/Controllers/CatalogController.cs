@@ -70,6 +70,21 @@ public sealed class LookupsController(CatalogService catalog) : ControllerBase
     public async Task<ActionResult<LookupDto>> UpdateCategory(Guid id, LookupInput input, CancellationToken cancellationToken)
         => Ok(await catalog.SaveCategoryAsync(id, input, CatalogService.ParseVersion(Request.Headers.IfMatch), User.FindFirstValue("sub")!, cancellationToken));
 
+    [HttpDelete("brands/{id:guid}"), Authorize(Policy = ApiSecurity.CatalogEditor)]
+    [ProducesResponseType(204), ProducesResponseType(404)]
+    public async Task<IActionResult> DeleteBrand(Guid id, CancellationToken cancellationToken)
+    {
+        await catalog.DeleteBrandAsync(id, CatalogService.ParseVersion(Request.Headers.IfMatch), User.FindFirstValue("sub")!, cancellationToken);
+        return NoContent();
+    }
+    [HttpDelete("categories/{id:guid}"), Authorize(Policy = ApiSecurity.CatalogEditor)]
+    [ProducesResponseType(204), ProducesResponseType(404)]
+    public async Task<IActionResult> DeleteCategory(Guid id, CancellationToken cancellationToken)
+    {
+        await catalog.DeleteCategoryAsync(id, CatalogService.ParseVersion(Request.Headers.IfMatch), User.FindFirstValue("sub")!, cancellationToken);
+        return NoContent();
+    }
+
     [HttpGet("reports/stock/summary"), Authorize(Policy = ApiSecurity.CatalogEditor)]
     public async Task<ActionResult<StockSummary>> Summary(CancellationToken cancellationToken) => Ok(await catalog.SummaryAsync(cancellationToken));
 }

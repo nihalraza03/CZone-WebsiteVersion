@@ -1,5 +1,7 @@
 # Milestone 4 hand-off — complete
 
+Current update: milestone 4 was committed by the owner as `476d721`. The owner has now authorized milestone 5; its work and current prerequisite status are in [progress.md](progress.md) and [operations.md](operations.md). The earlier uncommitted/boundary statements in this handoff are historical.
+
 Owner resumed part 2 and milestone 4 is now complete. The corrected full SQL/browser suite passed: payments/ownership/receipts, separate sales/cash date semantics, Karachi grouping, current due, stock filters, masked/formula-protected CSV and actual 5001-row rejection, plus all three Admin audit services. Browser tests cover 36 page/viewport combinations and require populated audit rows. Debug/Release/publish and normal authorized sales/stock/audit smoke passed. Source remains uncommitted on `5d80e53`; no new migration/package/key is required. All owned apps are stopped; SQL remains running. The first-half pause below is historical and revoked by the resume.
 
 ## Current implementation and reproduction

@@ -1,0 +1,103 @@
+name: czone-operations
+
+services:
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.164.0@sha256:340c9ca6a36617084c6661bdc4f0fe92b7cda5a805d61673ec8db375fddc522b
+    profiles: [observability]
+    command: [--config=/etc/otelcol/config.yaml]
+    volumes:
+      - ./observability/collector.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - 127.0.0.1:4317:4317
+    depends_on: [jaeger]
+    mem_limit: 256m
+    cpus: 0.5
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/jaeger:2.22.0@sha256:836b967b5abcf1f7758066aa6b348619267a2f1459f72d472840570f9bd88a17
+    profiles: [observability]
+    command: [--config=/etc/jaeger/config.yaml]
+    # Local embedded Badger volume, no writable host directory and no Docker socket.
+    user: "0:0"
+    cap_drop: [ALL]
+    volumes:
+      - ./observability/jaeger.yaml:/etc/jaeger/config.yaml:ro
+      - traces:/data
+    ports:
+      - 127.0.0.1:16686:16686
+    mem_limit: 384m
+    cpus: 0.5
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.15.1@sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2
+    profiles: [observability]
+    command: [--config.file=/etc/prometheus/prometheus.yaml, --storage.tsdb.retention.time=7d, --storage.tsdb.retention.size=512MB]
+    volumes:
+      - ./observability/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - metrics:/prometheus
+    ports:
+      - 127.0.0.1:9090:9090
+    depends_on: [collector]
+    mem_limit: 384m
+    cpus: 0.5
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.3.0@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205
+    profiles: [observability]
+    environment:
+      GF_SECURITY_ADMIN_USER: czone-operator
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_password
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_PLUGINS_PREINSTALL_AUTO_UPDATE: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: mailpit:1025
+      GF_SMTP_FROM_ADDRESS: monitoring@czone.example.invalid
+      GF_SMTP_STARTTLS_POLICY: NoStartTLS
+      GF_UNIFIED_ALERTING_MIN_INTERVAL: 10s
+    secrets: [grafana_password]
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    ports:
+      - 127.0.0.1:3000:3000
+    depends_on: [prometheus, mailpit]
+    mem_limit: 384m
+    cpus: 0.5
+    restart: unless-stopped
+
+  # One non-relaying local sink handles reset mail and operational alert notifications.
+  mailpit:
+    image: axllent/mailpit:v1.33.0@sha256:9b3a463be15354c0f0eba91697d80e3e0d8a5623ef0e627cacc836bc17fd5231
+    profiles: [observability, mail]
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: "500"
+      MP_DISABLE_VERSION_CHECK: "true"
+    volumes:
+      - mail:/data
+    ports:
+      - 127.0.0.1:8025:8025
+      - 127.0.0.1:1025:1025
+    mem_limit: 128m
+    cpus: 0.25
+    restart: unless-stopped
+
+secrets:
+  grafana_password:
+    file: ../.local/observability/grafana-password
+
+volumes:
+  traces:
+  metrics:
+  grafana:
+  mail:

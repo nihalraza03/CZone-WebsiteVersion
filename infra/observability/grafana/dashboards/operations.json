@@ -1,0 +1,577 @@
+{
+    "schemaVersion":  39,
+    "time":  {
+                 "to":  "now",
+                 "from":  "now-15m"
+             },
+    "annotations":  {
+                        "list":  [
+
+                                 ]
+                    },
+    "version":  1,
+    "panels":  [
+                   {
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "id":  1,
+                       "gridPos":  {
+                                       "y":  0,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  0
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "czone-prometheus"
+                                      },
+                       "title":  "Fresh telemetry (1 = current, 0 = missing)",
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "czone-prometheus"
+                                                          },
+                                           "legendFormat":  "{{service_name}} {{outcome}}",
+                                           "expr":  "(((time() - max by(service_name) (czone_operations_heartbeat{czone_profile=\"$profile\"})) \u003c bool 20)) or on(service_name) (0 * (label_replace(vector(1), \"service_name\", \"CZone.Web\", \"\", \"\") or label_replace(vector(1), \"service_name\", \"CZone.Identity.Api\", \"\", \"\") or label_replace(vector(1), \"service_name\", \"CZone.Inventory.Api\", \"\", \"\") or label_replace(vector(1), \"service_name\", \"CZone.Orders.Api\", \"\", \"\")))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "type":  "timeseries",
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "displayMode":  "list"
+                                                  },
+                                       "tooltip":  {
+                                                       "mode":  "multi"
+                                                   }
+                                   }
+                   },
+                   {
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "id":  2,
+                       "gridPos":  {
+                                       "y":  0,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  12
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "czone-prometheus"
+                                      },
+                       "title":  "Own critical readiness (1 healthy / 0 failed / -1 unknown)",
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "czone-prometheus"
+                                                          },
+                                           "legendFormat":  "{{service_name}} {{outcome}}",
+                                           "expr":  "max by(service_name) (czone_operations_ready{czone_profile=\"$profile\"})",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "type":  "timeseries",
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "displayMode":  "list"
+                                                  },
+                                       "tooltip":  {
+                                                       "mode":  "multi"
+                                                   }
+                                   }
+                   },
+                   {
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "reqps"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "id":  3,
+                       "gridPos":  {
+                                       "y":  8,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  0
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "czone-prometheus"
+                                      },
+                       "title":  "Completed requests per second (health probes excluded)",
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "czone-prometheus"
+                                                          },
+                                           "legendFormat":  "{{service_name}} {{outcome}}",
+                                           "expr":  "sum by(service_name) (rate(czone_http_duration_count{czone_profile=\"$profile\"}[1m]))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "type":  "timeseries",
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "displayMode":  "list"
+                                                  },
+                                       "tooltip":  {
+                                                       "mode":  "multi"
+                                                   }
+                                   }
+                   },
+                   {
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "s"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "id":  4,
+                       "gridPos":  {
+                                       "y":  8,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  12
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "czone-prometheus"
+                                      },
+                       "title":  "Completed request p50 / p95",
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "czone-prometheus"
+                                                          },
+                                           "legendFormat":  "{{service_name}} {{outcome}}",
+                                           "expr":  "histogram_quantile(0.95, sum by(service_name,le) (rate(czone_http_duration_bucket{czone_profile=\"$profile\"}[1m])))",
+                                           "refId":  "A"
+                                       },
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "czone-prometheus"
+                                                          },
+                                           "legendFormat":  "{{service_name}} p50",
+                                           "expr":  "histogram_quantile(0.50, sum by(service_name,le) (rate(czone_http_duration_bucket{czone_profile=\"$profile\"}[1m])))",
+                                           "refId":  "B"
+                                       }
+                                   ],
+                       "type":  "timeseries",
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "displayMode":  "list"
+                                                  },
+                                       "tooltip":  {
+                                                       "mode":  "multi"
+                                                   }
+                                   }
+                   },
+                   {
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "percentunit"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "id":  5,
+                       "gridPos":  {
+                                       "y":  16,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  0
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "czone-prometheus"
+                                      },
+                       "title":  "Unexpected 5xx fraction (409 excluded)",
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "czone-prometheus"
+                                                          },
+                                           "legendFormat":  "{{service_name}} {{outcome}}",
+                                           "expr":  "sum by(service_name) (rate(czone_http_duration_count{czone_profile=\"$profile\",status_group=\"5xx\"}[1m])) / clamp_min((sum by(service_name) (rate(czone_http_duration_count{czone_profile=\"$profile\"}[1m]))), 0.001)",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "type":  "timeseries",
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "displayMode":  "list"
+                                                  },
+                                       "tooltip":  {
+                                                       "mode":  "multi"
+                                                   }
+                                   }
+                   },
+                   {
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "id":  6,
+                       "gridPos":  {
+                                       "y":  16,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  12
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "czone-prometheus"
+                                      },
+                       "title":  "Collector scrape availability",
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "czone-prometheus"
+                                                          },
+                                           "legendFormat":  "{{service_name}} {{outcome}}",
+                                           "expr":  "up{job=\"czone-collector\"}",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "type":  "timeseries",
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "displayMode":  "list"
+                                                  },
+                                       "tooltip":  {
+                                                       "mode":  "multi"
+                                                   }
+                                   }
+                   },
+                   {
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "id":  7,
+                       "gridPos":  {
+                                       "y":  24,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  0
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "czone-prometheus"
+                                      },
+                       "title":  "Persisted unresolved checkout work (-1 = scan unavailable)",
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "czone-prometheus"
+                                                          },
+                                           "legendFormat":  "{{service_name}} {{outcome}}",
+                                           "expr":  "max(czone_checkout_unresolved{czone_profile=\"$profile\",service_name=\"CZone.Orders.Api\"})",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "type":  "timeseries",
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "displayMode":  "list"
+                                                  },
+                                       "tooltip":  {
+                                                       "mode":  "multi"
+                                                   }
+                                   }
+                   },
+                   {
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "ops"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "id":  8,
+                       "gridPos":  {
+                                       "y":  24,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  12
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "czone-prometheus"
+                                      },
+                       "title":  "Checkout terminal transitions per second",
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "czone-prometheus"
+                                                          },
+                                           "legendFormat":  "{{service_name}} {{outcome}}",
+                                           "expr":  "sum by(outcome) (rate(czone_checkout_outcomes{czone_profile=\"$profile\"}[1m]))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "type":  "timeseries",
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "displayMode":  "list"
+                                                  },
+                                       "tooltip":  {
+                                                       "mode":  "multi"
+                                                   }
+                                   }
+                   },
+                   {
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "ops"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "id":  9,
+                       "gridPos":  {
+                                       "y":  32,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  0
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "czone-prometheus"
+                                      },
+                       "title":  "Reservation transitions per second (replays excluded)",
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "czone-prometheus"
+                                                          },
+                                           "legendFormat":  "{{service_name}} {{outcome}}",
+                                           "expr":  "sum by(outcome) (rate(czone_reservations{czone_profile=\"$profile\"}[1m]))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "type":  "timeseries",
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "displayMode":  "list"
+                                                  },
+                                       "tooltip":  {
+                                                       "mode":  "multi"
+                                                   }
+                                   }
+                   },
+                   {
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "ops"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "id":  10,
+                       "gridPos":  {
+                                       "y":  32,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  12
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "czone-prometheus"
+                                      },
+                       "title":  "Rejected stock changes per second",
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "czone-prometheus"
+                                                          },
+                                           "legendFormat":  "{{service_name}} {{outcome}}",
+                                           "expr":  "sum(rate(czone_stock_conflicts{czone_profile=\"$profile\"}[1m]))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "type":  "timeseries",
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "displayMode":  "list"
+                                                  },
+                                       "tooltip":  {
+                                                       "mode":  "multi"
+                                                   }
+                                   }
+                   },
+                   {
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "bytes"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "id":  11,
+                       "gridPos":  {
+                                       "y":  40,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  0
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "czone-prometheus"
+                                      },
+                       "title":  "Process working set",
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "czone-prometheus"
+                                                          },
+                                           "legendFormat":  "{{service_name}} {{outcome}}",
+                                           "expr":  "max by(service_name) (czone_process_working_set{czone_profile=\"$profile\"})",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "type":  "timeseries",
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "displayMode":  "list"
+                                                  },
+                                       "tooltip":  {
+                                                       "mode":  "multi"
+                                                   }
+                                   }
+                   },
+                   {
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "bytes"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "id":  12,
+                       "gridPos":  {
+                                       "y":  40,
+                                       "w":  12,
+                                       "h":  8,
+                                       "x":  12
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "czone-prometheus"
+                                      },
+                       "title":  "Managed heap after last collection",
+                       "targets":  [
+                                       {
+                                           "datasource":  {
+                                                              "type":  "prometheus",
+                                                              "uid":  "czone-prometheus"
+                                                          },
+                                           "legendFormat":  "{{service_name}} {{outcome}}",
+                                           "expr":  "sum by(service_name) (dotnet_gc_last_collection_heap_size{czone_profile=\"$profile\"})",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "type":  "timeseries",
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "displayMode":  "list"
+                                                  },
+                                       "tooltip":  {
+                                                       "mode":  "multi"
+                                                   }
+                                   }
+                   }
+               ],
+    "tags":  [
+                 "czone",
+                 "local"
+             ],
+    "editable":  false,
+    "timezone":  "browser",
+    "refresh":  "5s",
+    "title":  "CZone local operations",
+    "uid":  "czone-operations",
+    "templating":  {
+                       "list":  [
+                                    {
+                                        "query":  "development,test",
+                                        "current":  {
+                                                        "text":  "development",
+                                                        "value":  "development"
+                                                    },
+                                        "includeAll":  false,
+                                        "name":  "profile",
+                                        "type":  "custom",
+                                        "label":  "Data profile",
+                                        "options":  [
+                                                        {
+                                                            "selected":  true,
+                                                            "value":  "development",
+                                                            "text":  "development"
+                                                        },
+                                                        {
+                                                            "selected":  false,
+                                                            "value":  "test",
+                                                            "text":  "test"
+                                                        }
+                                                    ],
+                                        "multi":  false
+                                    }
+                                ]
+                   }
+}

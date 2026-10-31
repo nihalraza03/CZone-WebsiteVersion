@@ -3,6 +3,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)Shared/HostingExtensions.cs" Link="Hosting/HostingExtensions.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Shared/TelemetryPrivacy.cs" Link="Hosting/TelemetryPrivacy.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Shared/BusinessMetrics.cs" Link="Hosting/BusinessMetrics.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/OperationsMetrics.cs" Link="Hosting/OperationsMetrics.cs" />
     <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.20.1" />
     <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.20.1" />
     <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.20.1" />

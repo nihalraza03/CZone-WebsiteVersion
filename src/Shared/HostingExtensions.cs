@@ -4,6 +4,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using OpenTelemetry.Metrics;
+using OpenTelemetry.Exporter;
 
 namespace CZone.Hosting;
 
@@ -44,23 +45,49 @@ public static class HostingExtensions
             context.ProblemDetails.Extensions.TryAdd("code", context.ProblemDetails.Status switch { 401 => "AUTHENTICATION_REQUIRED", 403 => "FORBIDDEN", _ => "REQUEST_FAILED" });
             context.ProblemDetails.Extensions.TryAdd("traceId", Activity.Current?.TraceId.ToString() ?? context.HttpContext.TraceIdentifier);
         });
-        builder.Services.AddOpenTelemetry().ConfigureResource(resource => resource.AddService(builder.Environment.ApplicationName))
+        var endpointValue = builder.Configuration["Telemetry:OtlpEndpoint"];
+        Uri? endpoint = null;
+        if (!string.IsNullOrWhiteSpace(endpointValue) &&
+            (!Uri.TryCreate(endpointValue, UriKind.Absolute, out endpoint) || endpoint.Scheme is not ("http" or "https")))
+            throw new InvalidOperationException("Telemetry:OtlpEndpoint must be an absolute HTTP(S) OTLP gRPC address.");
+        // Distinct profiles prevent isolated test traffic from entering development panels/alerts.
+        var profile = Environment.GetEnvironmentVariable("CZONE_TEST_PROFILE") == "true" ? "test" : "development";
+        builder.Services.AddSingleton<OperationsMetrics>();
+        builder.Services.AddSingleton<IHealthCheckPublisher>(services => services.GetRequiredService<OperationsMetrics>());
+        builder.Services.Configure<HealthCheckPublisherOptions>(options =>
+        {
+            options.Delay = TimeSpan.FromSeconds(1);
+            options.Period = TimeSpan.FromSeconds(5);
+            options.Timeout = TimeSpan.FromSeconds(3);
+            options.Predicate = check => check.Tags.Contains("ready");
+        });
+        builder.Services.AddOpenTelemetry().ConfigureResource(resource => resource.AddService(builder.Environment.ApplicationName)
+            .AddAttributes([new KeyValuePair<string, object>("czone.profile", profile)]))
             .WithTracing(traces =>
             {
                 traces.AddSource("CZone.Checkout").AddAspNetCoreInstrumentation(options =>
                     // Reset links contain single-use secrets in the browser URL; omit that GET from traces.
                     options.Filter = context => !context.Request.Path.Equals("/Account/ResetPassword", StringComparison.OrdinalIgnoreCase))
                     .AddHttpClientInstrumentation().AddProcessor<TelemetryPrivacy>();
-                if (Uri.TryCreate(builder.Configuration["Telemetry:OtlpEndpoint"], UriKind.Absolute, out var endpoint))
-                    traces.AddOtlpExporter(options => options.Endpoint = endpoint);
+                if (endpoint is not null)
+                    traces.AddOtlpExporter(options => { options.Endpoint = endpoint; options.Protocol = OtlpExportProtocol.Grpc; options.TimeoutMilliseconds = 2000; });
             })
             .WithMetrics(metrics =>
             {
-                metrics.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation().AddMeter("System.Runtime", "CZone.Business");
-                if (Uri.TryCreate(builder.Configuration["Telemetry:OtlpEndpoint"], UriKind.Absolute, out var endpoint))
-                    metrics.AddOtlpExporter(options => options.Endpoint = endpoint);
+                metrics.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation().AddMeter("System.Runtime", "CZone.Business", "CZone.Operations")
+                    .AddView("czone.http.duration", new ExplicitBucketHistogramConfiguration
+                    { Boundaries = [.005, .01, .025, .05, .1, .25, .5, 1, 2, 5, 10], TagKeys = ["status_group"] });
+                if (endpoint is not null)
+                    metrics.AddOtlpExporter((options, reader) =>
+                    {
+                        options.Endpoint = endpoint; options.Protocol = OtlpExportProtocol.Grpc; options.TimeoutMilliseconds = 2000;
+                        reader.PeriodicExportingMetricReaderOptions.ExportIntervalMilliseconds = 5000;
+                        reader.PeriodicExportingMetricReaderOptions.ExportTimeoutMilliseconds = 2500;
+                    });
             });
         var checks = builder.Services.AddHealthChecks();
+        // MVC has no database check. Register its existing host-readiness meaning so the publisher also runs there.
+        checks.AddCheck("host", () => HealthCheckResult.Healthy(), tags: ["ready"]);
         if (businessApi)
         {
             // Fail closed until the owning service has real database/configuration checks.
@@ -72,6 +99,8 @@ public static class HostingExtensions
     {
         app.Use(async (context, next) =>
         {
+            // ExceptionHandler can re-execute this pipeline for the same physical request.
+            var firstPass = context.Items.TryAdd(typeof(HostingExtensions), true);
             var traceId = Activity.Current?.TraceId.ToString() ?? context.TraceIdentifier;
             context.Response.Headers["X-Trace-Id"] = traceId;
             context.Response.Headers["X-Content-Type-Options"] = "nosniff";
@@ -84,11 +113,19 @@ public static class HostingExtensions
                 ["spanId"] = Activity.Current?.SpanId.ToString()
             });
             var started = Stopwatch.GetTimestamp();
-            await next(context);
-            // Do not log request bodies, query strings, tokens or personal identifiers.
-            app.Logger.LogInformation(new EventId(1001, "RequestCompleted"),
-                "Request completed with status {StatusCode} in {ElapsedMs} ms",
-                context.Response.StatusCode, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+            var failed = false;
+            try { await next(context); }
+            catch { failed = true; throw; }
+            finally
+            {
+                var status = failed ? 500 : context.Response.StatusCode;
+                var elapsed = Stopwatch.GetElapsedTime(started);
+                if (firstPass && !context.Request.Path.StartsWithSegments("/health"))
+                    BusinessMetrics.RequestDuration.Record(elapsed.TotalSeconds, new KeyValuePair<string, object?>("status_group", (status / 100) + "xx"));
+                // No request bodies, query strings, tokens or personal identifiers.
+                if (firstPass) app.Logger.LogInformation(new EventId(1001, "RequestCompleted"),
+                    "Request completed with status {StatusCode} in {ElapsedMs} ms", status, elapsed.TotalMilliseconds);
+            }
         });
         app.UseHttpsRedirection();
         app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();

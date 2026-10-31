@@ -133,6 +133,48 @@ public sealed class CatalogService(InventoryDbContext database)
         return new LookupDto(item.Id, item.Name, item.IsActive, Convert.ToBase64String(item.Version));
     }
 
+    public async Task DeleteBrandAsync(Guid id, byte[] version, string actor, CancellationToken cancellationToken)
+    {
+        var item = await database.Brands.SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
+            ?? throw new ApiFault(404, "NOT_FOUND", "Brand not found. Reload the catalog.");
+        if (!item.Version.SequenceEqual(version)) throw new DbUpdateConcurrencyException();
+        if (await database.Products.AnyAsync(product => product.BrandId == id, cancellationToken)) throw EntryInUse();
+        database.Entry(item).Property(row => row.Version).OriginalValue = version;
+        database.Brands.Remove(item);
+        await SaveDeletionAsync(actor, "BrandDeleted", id, cancellationToken);
+    }
+
+    public async Task DeleteCategoryAsync(Guid id, byte[] version, string actor, CancellationToken cancellationToken)
+    {
+        var item = await database.Categories.SingleOrDefaultAsync(row => row.Id == id, cancellationToken)
+            ?? throw new ApiFault(404, "NOT_FOUND", "Category not found. Reload the catalog.");
+        if (!item.Version.SequenceEqual(version)) throw new DbUpdateConcurrencyException();
+        if (await database.Products.AnyAsync(product => product.CategoryId == id, cancellationToken)) throw EntryInUse();
+        database.Entry(item).Property(row => row.Version).OriginalValue = version;
+        database.Categories.Remove(item);
+        await SaveDeletionAsync(actor, "CategoryDeleted", id, cancellationToken);
+    }
+
+    private async Task SaveDeletionAsync(string actor, string action, Guid id, CancellationToken cancellationToken)
+    {
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        Audit(actor, action, id);
+        try
+        {
+            // The restrictive SQL foreign key also protects references added after the precheck.
+            // The rowversion predicate protects edits/deletes after the record was read.
+            await database.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 547 })
+        {
+            throw EntryInUse(); // Disposal rolls back both the deletion and its success audit.
+        }
+    }
+
+    private static ApiFault EntryInUse() => new(409, "ENTRY_IN_USE",
+        "Products use this entry, including any inactive products. Deactivate it instead.");
+
     public async Task<StockSummary> SummaryAsync(CancellationToken cancellationToken)
     {
         var active = database.Products.Where(item => item.IsActive && item.Brand.IsActive && item.Category.IsActive);

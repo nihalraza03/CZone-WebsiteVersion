@@ -14,7 +14,13 @@ public sealed class DevelopmentResetMail(IWebHostEnvironment environment, IConfi
             Subject = "CZone password reset (local development)",
             Body = $"A CZone password reset was requested. This link expires after 15 minutes and works once.\r\n\r\n{link}\r\n\r\nIf you did not request this, ignore this local message."
         };
-        using var sink = new SmtpClient { DeliveryMethod = SmtpDeliveryMethod.SpecifiedPickupDirectory, PickupDirectoryLocation = directory };
-        await sink.SendMailAsync(message);
+        var transport = configuration["Mail:Transport"] ?? "Pickup";
+        if (transport is not ("Pickup" or "LocalSmtp")) throw new InvalidOperationException("Choose Pickup or LocalSmtp for the development mail sink.");
+        // This local demonstration cannot relay mail to a personal/external destination.
+        using var sink = transport == "LocalSmtp"
+            ? new SmtpClient("127.0.0.1", 1025) { DeliveryMethod = SmtpDeliveryMethod.Network, UseDefaultCredentials = false, Timeout = 3000 }
+            : new SmtpClient { DeliveryMethod = SmtpDeliveryMethod.SpecifiedPickupDirectory, PickupDirectoryLocation = directory };
+        using var budget = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+        await sink.SendMailAsync(message, budget.Token);
     }
 }

@@ -1,0 +1,345 @@
+{
+    "apiVersion":  1,
+    "groups":  [
+                   {
+                       "folder":  "CZone",
+                       "name":  "CZone operational rules",
+                       "orgId":  1,
+                       "rules":  [
+                                     {
+                                         "execErrState":  "Alerting",
+                                         "labels":  {
+                                                        "environment":  "local",
+                                                        "project":  "czone"
+                                                    },
+                                         "data":  [
+                                                      {
+                                                          "datasourceUid":  "czone-prometheus",
+                                                          "model":  {
+                                                                        "intervalMs":  5000,
+                                                                        "maxDataPoints":  43200,
+                                                                        "expr":  "(1 - ((time() - max by(service_name) (czone_operations_heartbeat{czone_profile=\"development\"})) \u003c bool 20)) or on(service_name) (label_replace(vector(1), \"service_name\", \"CZone.Web\", \"\", \"\") or label_replace(vector(1), \"service_name\", \"CZone.Identity.Api\", \"\", \"\") or label_replace(vector(1), \"service_name\", \"CZone.Inventory.Api\", \"\", \"\") or label_replace(vector(1), \"service_name\", \"CZone.Orders.Api\", \"\", \"\"))",
+                                                                        "refId":  "A",
+                                                                        "datasource":  {
+                                                                                           "type":  "prometheus",
+                                                                                           "uid":  "czone-prometheus"
+                                                                                       },
+                                                                        "instant":  true,
+                                                                        "range":  false
+                                                                    },
+                                                          "relativeTimeRange":  {
+                                                                                    "to":  0,
+                                                                                    "from":  300
+                                                                                },
+                                                          "refId":  "A"
+                                                      },
+                                                      {
+                                                          "datasourceUid":  "__expr__",
+                                                          "model":  {
+                                                                        "conditions":  [
+                                                                                           {
+                                                                                               "evaluator":  {
+                                                                                                                 "params":  [
+                                                                                                                                0
+                                                                                                                            ],
+                                                                                                                 "type":  "gt"
+                                                                                                             },
+                                                                                               "operator":  {
+                                                                                                                "type":  "and"
+                                                                                                            },
+                                                                                               "query":  {
+                                                                                                             "params":  [
+                                                                                                                            "B"
+                                                                                                                        ]
+                                                                                                         },
+                                                                                               "reducer":  {
+                                                                                                               "params":  [
+
+                                                                                                                          ],
+                                                                                                               "type":  "last"
+                                                                                                           },
+                                                                                               "type":  "query"
+                                                                                           }
+                                                                                       ],
+                                                                        "maxDataPoints":  43200,
+                                                                        "refId":  "B",
+                                                                        "datasource":  {
+                                                                                           "type":  "__expr__",
+                                                                                           "uid":  "__expr__"
+                                                                                       },
+                                                                        "type":  "threshold",
+                                                                        "intervalMs":  5000,
+                                                                        "expression":  "A"
+                                                                    },
+                                                          "relativeTimeRange":  {
+                                                                                    "to":  0,
+                                                                                    "from":  0
+                                                                                },
+                                                          "refId":  "B"
+                                                      }
+                                                  ],
+                                         "annotations":  {
+                                                             "summary":  "CZone telemetry unavailable",
+                                                             "description":  "No fresh process telemetry for 20 seconds, followed by 30 seconds pending. Check the app AND collector/export path; this is not an independent network probe."
+                                                         },
+                                         "isPaused":  false,
+                                         "noDataState":  "OK",
+                                         "condition":  "B",
+                                         "title":  "CZone telemetry unavailable",
+                                         "uid":  "czone-service-unavailable",
+                                         "for":  "30s"
+                                     },
+                                     {
+                                         "execErrState":  "Alerting",
+                                         "labels":  {
+                                                        "environment":  "local",
+                                                        "project":  "czone"
+                                                    },
+                                         "data":  [
+                                                      {
+                                                          "datasourceUid":  "czone-prometheus",
+                                                          "model":  {
+                                                                        "intervalMs":  5000,
+                                                                        "maxDataPoints":  43200,
+                                                                        "expr":  "max by(service_name) (czone_operations_ready{czone_profile=\"development\",service_name=~\"CZone[.](Identity|Inventory|Orders)[.]Api\"}) == bool 0",
+                                                                        "refId":  "A",
+                                                                        "datasource":  {
+                                                                                           "type":  "prometheus",
+                                                                                           "uid":  "czone-prometheus"
+                                                                                       },
+                                                                        "instant":  true,
+                                                                        "range":  false
+                                                                    },
+                                                          "relativeTimeRange":  {
+                                                                                    "to":  0,
+                                                                                    "from":  300
+                                                                                },
+                                                          "refId":  "A"
+                                                      },
+                                                      {
+                                                          "datasourceUid":  "__expr__",
+                                                          "model":  {
+                                                                        "conditions":  [
+                                                                                           {
+                                                                                               "evaluator":  {
+                                                                                                                 "params":  [
+                                                                                                                                0
+                                                                                                                            ],
+                                                                                                                 "type":  "gt"
+                                                                                                             },
+                                                                                               "operator":  {
+                                                                                                                "type":  "and"
+                                                                                                            },
+                                                                                               "query":  {
+                                                                                                             "params":  [
+                                                                                                                            "B"
+                                                                                                                        ]
+                                                                                                         },
+                                                                                               "reducer":  {
+                                                                                                               "params":  [
+
+                                                                                                                          ],
+                                                                                                               "type":  "last"
+                                                                                                           },
+                                                                                               "type":  "query"
+                                                                                           }
+                                                                                       ],
+                                                                        "maxDataPoints":  43200,
+                                                                        "refId":  "B",
+                                                                        "datasource":  {
+                                                                                           "type":  "__expr__",
+                                                                                           "uid":  "__expr__"
+                                                                                       },
+                                                                        "type":  "threshold",
+                                                                        "intervalMs":  5000,
+                                                                        "expression":  "A"
+                                                                    },
+                                                          "relativeTimeRange":  {
+                                                                                    "to":  0,
+                                                                                    "from":  0
+                                                                                },
+                                                          "refId":  "B"
+                                                      }
+                                                  ],
+                                         "annotations":  {
+                                                             "summary":  "CZone database not ready",
+                                                             "description":  "The owning API critical database probe has been unhealthy for 30 seconds."
+                                                         },
+                                         "isPaused":  false,
+                                         "noDataState":  "OK",
+                                         "condition":  "B",
+                                         "title":  "CZone database not ready",
+                                         "uid":  "czone-database-unready",
+                                         "for":  "30s"
+                                     },
+                                     {
+                                         "execErrState":  "Alerting",
+                                         "labels":  {
+                                                        "environment":  "local",
+                                                        "project":  "czone"
+                                                    },
+                                         "data":  [
+                                                      {
+                                                          "datasourceUid":  "czone-prometheus",
+                                                          "model":  {
+                                                                        "intervalMs":  5000,
+                                                                        "maxDataPoints":  43200,
+                                                                        "expr":  "((sum by(service_name) (rate(czone_http_duration_count{czone_profile=\"development\",status_group=\"5xx\"}[1m])) / clamp_min((sum by(service_name) (rate(czone_http_duration_count{czone_profile=\"development\"}[1m]))), 0.001)) \u003e bool 0.05) and on(service_name) ((sum by(service_name) (increase(czone_http_duration_count{czone_profile=\"development\"}[1m]))) \u003e= 20)",
+                                                                        "refId":  "A",
+                                                                        "datasource":  {
+                                                                                           "type":  "prometheus",
+                                                                                           "uid":  "czone-prometheus"
+                                                                                       },
+                                                                        "instant":  true,
+                                                                        "range":  false
+                                                                    },
+                                                          "relativeTimeRange":  {
+                                                                                    "to":  0,
+                                                                                    "from":  300
+                                                                                },
+                                                          "refId":  "A"
+                                                      },
+                                                      {
+                                                          "datasourceUid":  "__expr__",
+                                                          "model":  {
+                                                                        "conditions":  [
+                                                                                           {
+                                                                                               "evaluator":  {
+                                                                                                                 "params":  [
+                                                                                                                                0
+                                                                                                                            ],
+                                                                                                                 "type":  "gt"
+                                                                                                             },
+                                                                                               "operator":  {
+                                                                                                                "type":  "and"
+                                                                                                            },
+                                                                                               "query":  {
+                                                                                                             "params":  [
+                                                                                                                            "B"
+                                                                                                                        ]
+                                                                                                         },
+                                                                                               "reducer":  {
+                                                                                                               "params":  [
+
+                                                                                                                          ],
+                                                                                                               "type":  "last"
+                                                                                                           },
+                                                                                               "type":  "query"
+                                                                                           }
+                                                                                       ],
+                                                                        "maxDataPoints":  43200,
+                                                                        "refId":  "B",
+                                                                        "datasource":  {
+                                                                                           "type":  "__expr__",
+                                                                                           "uid":  "__expr__"
+                                                                                       },
+                                                                        "type":  "threshold",
+                                                                        "intervalMs":  5000,
+                                                                        "expression":  "A"
+                                                                    },
+                                                          "relativeTimeRange":  {
+                                                                                    "to":  0,
+                                                                                    "from":  0
+                                                                                },
+                                                          "refId":  "B"
+                                                      }
+                                                  ],
+                                         "annotations":  {
+                                                             "summary":  "CZone unexpected errors",
+                                                             "description":  "Unexpected 5xx fraction exceeds 5 percent for 2 minutes, with at least 20 requests per 1-minute window. Expected 409 stock conflicts are excluded."
+                                                         },
+                                         "isPaused":  false,
+                                         "noDataState":  "OK",
+                                         "condition":  "B",
+                                         "title":  "CZone unexpected errors",
+                                         "uid":  "czone-unexpected-errors",
+                                         "for":  "2m"
+                                     },
+                                     {
+                                         "execErrState":  "Alerting",
+                                         "labels":  {
+                                                        "environment":  "local",
+                                                        "project":  "czone"
+                                                    },
+                                         "data":  [
+                                                      {
+                                                          "datasourceUid":  "czone-prometheus",
+                                                          "model":  {
+                                                                        "intervalMs":  5000,
+                                                                        "maxDataPoints":  43200,
+                                                                        "expr":  "((histogram_quantile(0.95, sum by(service_name,le) (rate(czone_http_duration_bucket{czone_profile=\"development\"}[1m])))) \u003e bool 2) and on(service_name) ((sum by(service_name) (increase(czone_http_duration_count{czone_profile=\"development\"}[1m]))) \u003e= 20)",
+                                                                        "refId":  "A",
+                                                                        "datasource":  {
+                                                                                           "type":  "prometheus",
+                                                                                           "uid":  "czone-prometheus"
+                                                                                       },
+                                                                        "instant":  true,
+                                                                        "range":  false
+                                                                    },
+                                                          "relativeTimeRange":  {
+                                                                                    "to":  0,
+                                                                                    "from":  300
+                                                                                },
+                                                          "refId":  "A"
+                                                      },
+                                                      {
+                                                          "datasourceUid":  "__expr__",
+                                                          "model":  {
+                                                                        "conditions":  [
+                                                                                           {
+                                                                                               "evaluator":  {
+                                                                                                                 "params":  [
+                                                                                                                                0
+                                                                                                                            ],
+                                                                                                                 "type":  "gt"
+                                                                                                             },
+                                                                                               "operator":  {
+                                                                                                                "type":  "and"
+                                                                                                            },
+                                                                                               "query":  {
+                                                                                                             "params":  [
+                                                                                                                            "B"
+                                                                                                                        ]
+                                                                                                         },
+                                                                                               "reducer":  {
+                                                                                                               "params":  [
+
+                                                                                                                          ],
+                                                                                                               "type":  "last"
+                                                                                                           },
+                                                                                               "type":  "query"
+                                                                                           }
+                                                                                       ],
+                                                                        "maxDataPoints":  43200,
+                                                                        "refId":  "B",
+                                                                        "datasource":  {
+                                                                                           "type":  "__expr__",
+                                                                                           "uid":  "__expr__"
+                                                                                       },
+                                                                        "type":  "threshold",
+                                                                        "intervalMs":  5000,
+                                                                        "expression":  "A"
+                                                                    },
+                                                          "relativeTimeRange":  {
+                                                                                    "to":  0,
+                                                                                    "from":  0
+                                                                                },
+                                                          "refId":  "B"
+                                                      }
+                                                  ],
+                                         "annotations":  {
+                                                             "summary":  "CZone high latency",
+                                                             "description":  "Completed request p95 exceeds 2 seconds for 2 minutes, with at least 20 samples per 1-minute window. Checkout acceptance and completion are measured separately by the later load harness."
+                                                         },
+                                         "isPaused":  false,
+                                         "noDataState":  "OK",
+                                         "condition":  "B",
+                                         "title":  "CZone high latency",
+                                         "uid":  "czone-high-latency",
+                                         "for":  "2m"
+                                     }
+                                 ],
+                       "interval":  "10s"
+                   }
+               ]
+}

@@ -75,6 +75,7 @@ public sealed class OrderWorkflow(OrdersDbContext database, InventoryClient inve
                 Audit(order, "OrderConfirmed");
                 await SaveAsync(order, cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
+                BusinessMetrics.CheckoutOutcomes.Add(1, new KeyValuePair<string, object?>("outcome", "Confirmed"));
             }
             else if (reservation.State is "Released" or "Expired")
             { Fail(order, "RESERVATION_EXPIRED"); order.Intent = "Done"; await SaveAsync(order, cancellationToken); }
@@ -117,8 +118,13 @@ public sealed class OrderWorkflow(OrdersDbContext database, InventoryClient inve
         order.State = "Failed"; order.Intent = "Release"; order.FailureCode = code;
         Audit(order, "OrderFailed");
     }
-    private Task SaveAsync(Order order, CancellationToken cancellationToken)
-    { order.LastSafeError = null; return database.SaveChangesAsync(cancellationToken); }
+    private async Task SaveAsync(Order order, CancellationToken cancellationToken)
+    {
+        var failed = order.State == "Failed" && database.Entry(order).Property(item => item.State).OriginalValue != "Failed";
+        order.LastSafeError = null;
+        await database.SaveChangesAsync(cancellationToken);
+        if (failed) BusinessMetrics.CheckoutOutcomes.Add(1, new KeyValuePair<string, object?>("outcome", "Failed"));
+    }
     private void Audit(Order order, string action) => database.AuditEvents.Add(new AuditEvent { ActorId = order.CreatedByUserId.ToString(),
         EntityId = order.Id.ToString(), Action = action, Outcome = order.State, TraceId = Activity.Current?.TraceId.ToString() ?? "" });
     private async Task BarrierAsync(Order order, string point, CancellationToken cancellationToken)
@@ -144,6 +150,7 @@ public sealed class CheckoutWorker(IServiceScopeFactory scopes, ILogger<Checkout
                 using var scan = scopes.CreateScope();
                 var database = scan.ServiceProvider.GetRequiredService<OrdersDbContext>();
                 var now = await WorkflowSql.UtcNowAsync(database, stoppingToken);
+                BusinessMetrics.SetUnresolved(await database.Orders.LongCountAsync(order => order.Intent != "Done", stoppingToken));
                 var ids = await database.Orders.AsNoTracking().Where(order => order.Intent != "Done" && order.NextAttemptAtUtc <= now &&
                         (order.LeaseUntilUtc == null || order.LeaseUntilUtc < now))
                     .OrderBy(order => order.NextAttemptAtUtc).Select(order => order.Id).Take(100).ToArrayAsync(stoppingToken);
@@ -154,7 +161,7 @@ public sealed class CheckoutWorker(IServiceScopeFactory scopes, ILogger<Checkout
                 });
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
-            catch (Exception) { logger.LogWarning("Checkout scan could not finish. Persisted work remains eligible for recovery."); }
+            catch (Exception) { BusinessMetrics.SetUnresolved(-1); logger.LogWarning("Checkout scan could not finish. Persisted work remains eligible for recovery."); }
         }
     }
 }

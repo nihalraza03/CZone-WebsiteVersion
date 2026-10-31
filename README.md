@@ -1,5 +1,13 @@
 # CZone web migration
 
+**Version 1.2 improvement plan adopted.** [Read the active roadmap](docs/roadmap-v1.2.md): inventory/catalog comes first, including safe deletion of unreferenced brands/categories, followed by workflow polish, remaining operational proof, Visual Studio support and a tested source RAR/ZIP for friends. This is a release plan, not a completed release. Historical milestone results below remain valid within their recorded scope.
+
+The planned owner/friend handover is **Visual Studio IDE first**: extract the archive, complete local setup, open `CZone.sln`, then build/run/debug the four apps through a shared startup profile. This exact recipient workflow must be tested before release. Existing VS Code/PowerShell instructions remain supported; initial database/certificate setup still needs its documented prerequisites.
+
+**V1.2-M1 first slice:** Brands and Categories now offer **Delete** with confirmation. Only entries unused by every active/inactive product can be deleted; used entries explain how to deactivate instead. Version checks and retained audit records protect concurrent/repeated requests. See [decision 0006](docs/decisions/0006-catalog-deletion.md) and [progress](docs/progress.md). The remaining inventory workflow improvements are still pending.
+
+**Milestone 5 operational slice verified.** Actual MVC/API/SQL checkout tracing, live Grafana queries, API/database outage alerts with firing/resolved mail and local reset SMTP delivery passed. Docker/WSL and digest-pinned tools are working. See [the current handoff](docs/resume-milestone5.md) and [demonstration guide](docs/demo-operations.md). Benchmarks, full recovery, remaining alert/trace proof and OOAD are still pending. Existing application startup works without Docker.
+
 **Milestone 4 complete.** History, receipts and cash payments are under **Order history**. **Reports** provides role-filtered sales/cash or stock data and bounded CSV exports; Admin also has **Audit records** for each service. The complete SQL/browser suite, Debug/Release builds and publish checks passed. No new migration/package/key is required. See [resume-milestone4.md](docs/resume-milestone4.md). Operational proof remains milestone 5.
 
 ASP.NET Core MVC with separate Identity, Inventory and Orders APIs. P&DC is the primary brief; OOAD (120751) models the same system. The original Windows Forms project is preserved as reference and is never a runtime dependency.
@@ -69,6 +77,17 @@ The console harness checks real SQL isolation/concurrency and live API/browser s
 | Inventory | 7102 | 200 | 200 when owned database is available |
 | Orders | 7103 | 200 | 200 with initialized phone key and available owned database |
 
+## Local monitoring
+
+For local monitoring, start Docker Desktop, then run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Start-Observability.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Start-CZone.ps1 -WithObservability
+```
+
+Grafana is at http://localhost:3000 (`czone-operator`, private password in `.local/observability/grafana-password`), Jaeger at http://localhost:16686 and the local mail/alert receiver at http://localhost:8025. Grafana's **Data profile** selects development or isolated test traffic. [Operations demonstration](docs/demo-operations.md) explains the signals and controlled tests in plain English. Stop the tools separately with `scripts/Stop-Observability.ps1`; the normal app shutdown command still stops native apps only. Volumes and credentials survive shutdown.
+
 ## Database and configuration status
 
 SQL Server 2025 Standard Developer, default `MSSQLSERVER`, version 17.0.1000.7 uses a trusted local development SQL certificate. The verified connection uses explicit `127.0.0.1` transport with `HostNameInCertificate=localhost`, encryption enabled and certificate validation enforced. SQL listens only on loopback. ASP.NET HTTPS uses a separate certificate. Do not add trust bypasses.
@@ -79,7 +98,7 @@ Each process has its own appsettings and HTTPS launch profile. Runtime SQL crede
 
 The new phone key ring is a DPAPI-protected file under `%LocalAppData%\CZone\Orders\keys`, outside SQL and Git. Run initialization when upgrading from milestone 2; a missing configured key is an error and is not regenerated. The test suite performs a COPY_ONLY/checksummed backup of the Orders test database, restores into a new disposable database and drops only that verified copy. Backups remain in SQL's default backup directory; ignored `.local/backup-proof/last-result.json` identifies the latest proof and protected key copy. Recovery is proven under the same Windows DPAPI identity; full Windows-profile disaster recovery remains pending.
 
-Docker Desktop is absent and WSL is not installed. They are not required for the UI shell; Jaeger/Prometheus/Grafana/mail/alert-receiver setup remains mandatory before final acceptance. No public deployment is authorized or performed.
+Docker/WSL were verified after installation/reboot. The local trace/metrics and API/database alert/mail acceptance slice passed; remaining operational scope is tracked in [progress.md](docs/progress.md). Normal application startup still works without Docker. No public deployment is authorized or performed.
 
 ## Source map and dependency choices
 
@@ -98,4 +117,4 @@ Pinned versions include SDK 10.0.403; .NET/ASP.NET/EF Core/local EF tool 10.0.14
 
 Bootstrap, Icons and bundled Popper 2.11.8 licences are vendored beside assets. [Frontend asset manifest](docs/frontend-assets.json) records exact download URLs and SHA-256 hashes. Restore them, if needed, with `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Restore-Assets.ps1`. Downloads are verified before replacing files. Framework CSS and bundle are referenced once in `_Layout.cshtml`; custom CSS follows Bootstrap. No jQuery is needed for this shell.
 
-Missing nonblocking details: deadline, division of work, P&DC cover roster and detailed OOAD marking rubric. Milestone 4 is complete; next is milestone 5 operational proof when requested. No public deployment is authorized or performed.
+Missing nonblocking details: deadline, division of work, P&DC cover roster and detailed OOAD marking rubric. Milestone 4 is complete; milestone 5 operational proof is in progress. No public deployment is authorized or performed.

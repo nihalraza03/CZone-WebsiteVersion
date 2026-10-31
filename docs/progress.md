@@ -2,9 +2,53 @@
 
 Baseline: the two v1.2 documents in the repository root. P&DC is primary; OOAD (120751) describes the same implementation. Checkboxes mean completed work, not planned work.
 
-## Resume checkpoint — 31 October 2026
+## Active forward plan — CZone Web version 1.2
 
-**Milestone 4 is complete after the owner resumed part 2.** History, payments, receipts, reports/CSV, Admin audit views and live dashboard data are implemented and verified. Current changes are uncommitted on milestone 3 commit `5d80e53`. See [resume-milestone4.md](resume-milestone4.md) for the current hand-off. Stop at this milestone boundary; milestone 5 has not started.
+The owner requested a broader improvement/release plan and selected **inventory and catalog workflow first**. [roadmap-v1.2.md](roadmap-v1.2.md) is now the forward checklist/addendum. Original milestones 1–5 below retain their historical evidence; remaining work is mapped into V1.2-M1–M5 rather than reset or discarded. The existing SRS/context document version 1.2 is distinct from this application release plan.
+
+Owner clarification: Visual Studio IDE is the intended application run/debug path for both the owner and friends receiving the RAR/ZIP. V1.2-M4/M5 now require a Visual Studio-first guide/shared startup profile and an actual clean-recipient archive test inside that IDE; CLI-only success does not complete handover. VS Code/PowerShell remain supported. This is a planning clarification, not verified IDE execution.
+
+- [x] Record safe brand/category deletion requirements, usability review, Visual Studio support and clean-recipient RAR/ZIP handover requirements.
+- [x] Define five revised milestones and explicit new acceptance cases; carry forward original security/concurrency/tracing/monitoring/OOAD obligations.
+- [x] Inspect IDE metadata: Visual Studio Community 2026 18.11.12324.101 with ASP.NET workload found through a filtered vswhere query. Actual IDE solution build/debug/run remains untested.
+- [ ] V1.2-M1: inventory/catalog completeness, safe Delete and actual MVC/race/permission/version tests.
+- [x] V1.2-M1 first slice: safe brand/category Delete with confirmation, retained audit, version/role/reference protection and scoped MVC/API/SQL/browser regression.
+- [ ] V1.2-M2: end-to-end usability and interface refinement from recorded findings.
+- [ ] V1.2-M3: remaining alert/recovery-link/performance evidence.
+- [ ] V1.2-M4: fresh setup/full key recovery and verified Visual Studio plus existing CLI/VS Code workflow.
+- [ ] V1.2-M5: tested source RAR/ZIP, API/demo/CI and OOAD handover.
+
+V1.2-M1 implementation has begun; the first slice is recorded below. No archive or IDE runtime success is claimed. The owner's stop request remains in effect: keep normal apps and monitoring containers stopped and preserve volumes/keys/data. On the subsequent pause request, Docker Desktop was stopped and `wsl --shutdown` completed; WSL reported no running distributions. SQL Server was not changed. Reopen Docker Desktop when resuming observability work. This supersedes earlier notes that left Docker Desktop running.
+
+## V1.2-M1 first slice — 1 November 2026
+
+Brands and Categories now offer **Delete** with a separate named confirmation, Cancel and Reload. Admin/InventoryManager may delete only currently unreferenced entries. Any active or inactive product reference blocks deletion with `409 ENTRY_IN_USE` and guidance to edit/clear Active instead. Cashier remains forbidden. Missing/malformed strong If-Match returns 400, a stale version 412 and an absent/already-deleted entry 404. MVC uses an antiforgery-protected POST, retains the submitted version on conflict and returns duplicate deletions to the refreshed list.
+
+The existing restrictive SQL foreign keys and EF rowversion deletion predicate protect concurrency. Delete and its success audit commit in one Inventory transaction; a failure rolls both back. Audit events remain after deletion. No migration, dependency, product cascade or cross-service database query was added. API/OpenAPI and rationale: [decision 0006](decisions/0006-catalog-deletion.md).
+
+| Verification actually run | Result |
+| --- | --- |
+| Debug solution build, `dotnet build CZone.sln --no-restore` | Passed; zero warnings/errors. |
+| `scripts/Test-CatalogForms.ps1 -NoBuild` | Final complete run passed with actual MVC authentication/antiforgery, prior brand/category/product create/edit checks, empty/missing create versions, stale/missing edit versions and required-name validation. |
+| New deletion API/MVC/SQL checks | Passed for both lookup types: named confirmation/GET safety/cancel, unused active/inactive entries, missing/malformed/stale delete versions, Admin/InventoryManager success, Cashier API denial, active/inactive product references, repeat submission and retained success audit consistency. Rejected attempts created no success audit. |
+| Concurrent product creation versus lookup deletion | Eight rounds passed on real isolated SQL, four per lookup type. Outcomes preserved valid references and deletion/audit consistency; no dangling product. This is scoped race evidence, not an exhaustive scheduler proof or reassignment-race test. |
+| Headless Edge | Twelve catalog list/confirmation page-and-viewport combinations passed at 390/768/1366 px; local assets, no horizontal page overflow, named controls, skip/mobile navigation focus, keyboard Cancel and Cashier confirmation denial. Three existing sign-in viewport checks also ran. Selected desktop/mobile screenshots reviewed visually; files are ignored under `.local/catalog-delete-browser`. |
+| Database connectivity/isolation | All three test service logins passed trusted encrypted TCP, own-schema DML, denied DDL/admin and denied other-service database access before the suite. |
+| Cleanup | Synthetic catalog/product fixtures removed from dedicated test databases; audit retained. The final harness stopped all four owned test apps. Final native read-only verification found zero workspace app processes, all five CZone containers exited and MSSQLSERVER Running. No normal/test process state files remain. |
+
+An intermediate browser assertion failed because it selected the navigation's first `h2`, not the confirmation heading. It was scoped to `main h2`; the subsequent complete suite passed. The earlier API/MVC/SQL-only pass was retained as scoped evidence, not misreported as a browser pass. No broad checkout/payment/operations suite, Release publish or Visual Studio run was repeated for this slice.
+
+**Resume next:** finish the inventory workflow matrix, explicit Deactivate/Reactivate actions and active/inactive filtering, actual MVC lifecycle/daily stock journey and reassignment-versus-delete race coverage. V1.2-M1 remains open. Remaining old milestone 5 proof stays scheduled under V1.2-M3–M5. No Git commit was created and the legacy reference project was not edited.
+
+## Resume checkpoint — 1 November 2026
+
+**Post-demo catalog fix:** brand/category creation rejected the empty hidden Version field. The same model issue also affected product creation. Both MVC version properties are now nullable; Inventory's required If-Match/rowversion checks on updates are preserved. Real MVC sign-in/antiforgery/create/edit/stale/missing-token and required-name checks passed using isolated SQL fixtures. See the post-demo result below.
+
+**Milestone 5 operational tracing/metrics and availability/database alert proof now pass.** The final live suite verified an actual MVC → Orders → Inventory trace with SQL spans, privacy-checked correlated logs, real Grafana queries, both outage alert cycles and reset SMTP delivery. The broader milestone is still open. Milestones 1/2, 3 and 4 are committed in `018911f`, `5d80e53` and `476d721`; milestone 5 changes remain uncommitted. Current handoff: [resume-milestone5.md](resume-milestone5.md). See [demo-operations.md](demo-operations.md) for the demonstration.
+
+First slice implemented: opt-in localhost OTLP export at five-second metric intervals; asynchronous owned-readiness publishing; bounded HTTP latency/status, reservation/outcome and unresolved-work metrics; pinned Compose configuration, provisioned Grafana dashboard/rules, local mail/alert sink, start/stop scripts, VS Code tasks and a scoped Windows CI workflow. Debug/Release instrumentation checks, corrected full checkout regression, locked restore, publish and real opt-in startup/restart checks passed. Full operational acceptance remains pending; exact results and failures are recorded below. Current handoff: [resume-milestone5.md](resume-milestone5.md).
+
+Post-reboot native checks confirmed Docker Desktop 4.97.0, Engine 29.9.2, Compose 5.6.1 and WSL 3.0.3.0. The five images are now pinned by verified repository digests. Tool endpoints and Collector/Prometheus configuration passed. All test dependencies were recovered, temporary Grafana rules/folder removed, SQL isolation reverified, native apps stopped and this Compose project's five containers stopped with their volumes preserved. No SQL server/certificate/firewall reconfiguration or development business mutation occurred. Earlier missing-Docker/boundary statements below are historical.
 
 Milestones 1/2 are committed in `018911f`. Milestone 3 is complete within the durable-checkout scope below; its changes are uncommitted. The final checkout suite, accounts/catalog regression, locked restore and development upgrade/startup checks passed. See [resume-milestone3.md](resume-milestone3.md) and [security.md](security.md) for hand-off and limits. All owned app sets are stopped; SQL is left running.
 
@@ -152,13 +196,70 @@ Next on resume: sales-versus-cash reports, stock reports, masked/formula-safe bo
 
 ## Milestone 5 — operational proof and handover
 
-- [ ] Pinned Compose profiles: Jaeger, Prometheus, Grafana, mail sink and local alert receiver.
-- [ ] Actual MVC → Orders → Inventory → database traces; runtime/domain metrics with bounded labels.
+- [x] Re-read the baseline and inspect prerequisites; add the first instrumentation/configuration slice (runtime acceptance remains below).
+- [x] Instrumentation-only local-host check: real HTTP spans, redaction, bounded request labels, failure/recovery readiness and backlog collection. This does not complete AT-20/21.
+- [x] Corrected full checkout regression; opt-in startup/readiness/restart smoke; Debug/Release builds, locked restore and published assets.
+- [x] Prepare Windows CI build/instrumentation/publish workflow with explicit integration skips; hosted execution remains unverified.
+- [x] Validate/run `infra/compose.yaml`, Collector, provisioned dashboard/rules and SMTP transports on the installed Docker.
+- [x] Digest-pinned Compose profiles: Jaeger, Prometheus, Grafana, mail sink and local alert receiver.
+- [x] Actual MVC → Orders → Inventory → database trace; runtime/domain metrics with bounded labels. Exported background-recovery link assertions remain pending.
+- [x] Availability and owned-database alerts: real Firing, local SMTP delivery, dependency recovery and Resolved delivery.
 - [ ] Versioned dashboards and alerts: unavailable/DB readiness 30s, 5xx and latency 2m; prove firing, delivery and resolution.
 - [ ] Real load measurements, accepted/completed latency, outage recovery, backup/key restore, clean setup and CI.
 - [ ] AT-20–27, API examples, screenshots, demo instructions and explicit failed/skipped results.
 - [ ] OOAD use cases, class responsibilities, editable diagrams/exports and requirement traceability; AT-28.
 
-## Open information
+### Milestone 5 live operations result — 1 November 2026
+
+The corrected complete `--operations-live` suite passed against native Windows apps, real isolated SQL databases and the running Docker stack. The versioned runner is `scripts/Test-LiveOperations.ps1`; it initializes test databases, starts the instrumented app set and stops its apps in `finally`. Ignored `.local/Run-LiveOperations.ps1` reran the same suite against already initialized databases during corrections. Operations containers were subsequently stopped separately.
+
+| Check actually run | Observed result |
+| --- | --- |
+| Post-reboot tools and infrastructure | Docker Server/Compose/WSL verified; all five images pulled and actual digests pinned. Compose, Collector and Prometheus configuration validated. Jaeger v3 services, Grafana health, Prometheus readiness and Mailpit info returned 200. |
+| Actual authenticated MVC checkout trace | One synthetic warm-up precedes the traced form submission. The final recorded trace has **33 spans**, actual Web → Orders → Inventory HTTP parent links, SQL spans in both owning APIs and **4 correlated log events**. The trace/log scan rejected fixture customer/phone values, actual test passwords/tokens/machine secret, SQL text/parameters and URL queries. Checked raw trace remains only in ignored `.local/operations-evidence/checkout-trace.json`. This is a scoped privacy check, not a universal information-flow proof. |
+| Live metrics and dashboard | All four readiness series reached 1. Confirmed checkout counter observed; forty real product reads at concurrency eight changed request counts. All **13 actual queries for 12 panels** executed through Grafana without query errors; rate/p95/process/managed-memory panels returned data. The dashboard defaults to development and exposes an explicit test selector; permanent rules remain development-only. This is not the reference-load benchmark or a visual accessibility audit of Grafana. |
+| API outage alert | Stopped only the recorded Inventory test API. A temporary copy of the real provisioned availability rule reached Firing for Inventory and its SMTP message arrived at Mailpit. Owned restart restored telemetry; Resolved state and a separate resolved email were verified. |
+| Database outage alert | Verified the exact `CZoneInventoryTestDb` name and Inventory ownership marker, then temporarily took only that test database offline. API liveness remained 200, readiness returned 503, the copied database rule fired and mail arrived. `finally` brought the database online; resolution and mail were verified. The shared SQL service and development databases were not stopped. |
+| Identity SMTP | Created a unique synthetic test cashier, requested recovery, observed the existing generic **202 Accepted** acknowledgement with no reset link, and found exactly one addressed reset message in Mailpit. User fixture cleanup passed. Token expiry/reuse are covered by the earlier account suite; they were not rerun over SMTP here. |
+| Recovery and cleanup | Temporary test-profile alert copies and their folder were removed; only four permanent rules remained. Synthetic SQL fixtures were cleaned. All three restricted SQL connections again passed strict TLS/isolation after recovery. Native app state files were removed and all five owned containers stopped; volumes and local password preserved. |
+| Build/static preservation | Debug/Release builds and updated instrumentation checks passed without compiler warnings/errors. MVC host readiness now has a real registered host check so its publisher runs; the automatic-publisher regression passed. All 203 legacy hashes matched. No migration/package/signing/phone-key change, private-secret commit or public deployment. |
+| Final locked restore / publish | Native fresh-metadata locked restore and publish/static-asset verification passed without warnings. The preceding sandboxed publish included all assets but emitted NU1900 for inaccessible vulnerability metadata; audit was not disabled. |
+
+The ignored final summary `.local/operations-evidence/last-result.json` records trace ID, span/log/query counts and the four firing/resolved message IDs, with no mail body or credential. A snapshot during synthetic traffic measured roughly 406 MiB across the five containers; this is one resource observation, not peak/benchmark evidence.
+
+Corrections retained: Grafana 13.3 rejected a five-second minimum evaluation interval; ten seconds fixed startup while metric collection/refresh stay five seconds. The Collector's deprecated exporter alias became `otlp_grpc`. Jaeger's older internal route returned 404; the harness uses documented v3 JSON. Optional empty span attributes/Grafana alert arrays caused reader failures; they are handled explicitly. Live log reading initially conflicted with Windows file sharing, fixed with read/write sharing. A cold checkout sometimes advanced through background recovery instead of the initial trace; acceptance now warms one real fixture and verifies an actual initial HTTP chain. Live proof exposed MVC readiness stuck at -1 because no check was registered; the added host check matches its existing readiness meaning and is regression-tested. Grafana's rule state is `firing` while its instance state is `Alerting`; the reader now checks both correctly. The SMTP assertion initially expected 200 although the existing API contract is 202; corrected to match the controller and prior account tests. Failed runs were not counted as passes; controlled dependencies/rules were restored/removed in their cleanup paths. The final complete run passed all selected checks.
+
+Remaining: force and prove the sustained 5xx/latency rules, exported background recovery links, reference-dataset p50/p95/acceptance-versus-completion measurements, complete backup/all-key/fresh-Windows recovery, clean setup/hosted CI evidence, remaining API/screenshots/handover and editable OOAD models. Full milestone 2/3/4 business suites were not rerun in this post-reboot slice; their earlier results remain scoped historical evidence.
+
+### Milestone 5 first-slice verification — 31 October 2026
+
+| Check actually run | Result |
+| --- | --- |
+| Debug and final Release solution builds | Passed, zero warnings/errors; no package, migration or database-server setting change. |
+| Local HTTP instrumentation command | Passed in Debug and Release: actual ASP.NET spans, SQL text/parameter/query redaction, status-group histograms, 409 distinct from 500, health-probe exclusion, exception-handler re-execution counted once, readiness failure/recovery, heartbeat and backlog collection. Custom in-process exporters test instrumentation, not OTLP network delivery. |
+| Existing test SQL verification | All three service connections passed trusted encrypted TCP, own-schema DML, no DDL/db_owner/sysadmin and denial of other service databases. |
+| Corrected full milestone 3 regression | Passed rules/crypto, reservation/RBAC/multi-line/terminal races, authoritative totals/ownership, actual Inventory outage, duplicate/restart replay, cancellation, disposable backup/key restore and browser checkout. Final 100-order/concurrency-50 run: exactly 10 Confirmed/90 stock Failed, OnHand=0/Reserved=0 in 4.3 seconds including reconciliation. Restart points recovered in 7.0/7.9/7.9 seconds. Correctness observations, not the reference-dataset benchmark. |
+| Browser regression | 18 baseline page/viewport cases plus retry, pending at 390/768/1366 and confirmed at 390/1366 passed; actual MVC cart/antiforgery submit, masked phone, polling and paid/due checked. Existing test fixtures were cleaned; owned app processes stopped by the runner. No visual redesign occurred. |
+| Opt-in telemetry startup/restart | Passed with existing test databases: all four apps ready=200 after export intervals; recorded mode preserved and owned Inventory restart ready=200. No successful export or SMTP delivery is inferred. Temporary ignored helper `.local/Verify-M5Mode.ps1` then stopped its app set. |
+| Locked restore and publish | Final native `--locked-mode --force --no-http-cache` restore passed without warnings. Publish/static-asset verification passed, including JS/fonts/licenses. |
+| Preservation/static checks | All 203 legacy SHA-256 hashes unchanged. PowerShell scripts/VS Code tasks/infrastructure JSON parse; JSON saved without UTF-8 BOM for Go-based readers. Git diff whitespace check passed. No private key, mail or password file added to versioned source. |
+| Docker/Compose/dashboard/SMTP/alerts | Not run. Startup validation stopped correctly at the initial missing-Docker check. The owner now reports installing WSL/Docker and will reboot; post-reboot readiness is unverified. Image pulls, Collector/Jaeger/Grafana schema compatibility, PromQL behavior and firing/delivery/resolution are still pending. |
+| CI / broader suites | Workflow prepared, not run on GitHub. Full milestone 2 and milestone 4 suites were not rerun in this slice. SMTP reset delivery, reference-load benchmark, full disaster recovery, clean-machine setup and OOAD acceptance remain pending. |
+
+Failures retained: the first checkout run passed SQL/restarts but a browser crash-test barrier left a worker waiting; cleanup retained unresolved synthetic fixtures and the run failed. Deleting its marker does not resume an already waiting worker. Browser cleanup now invokes the owned restart/clear helper in `finally`. A second run passed SQL/restarts but its five-second outage ended before browser submission; the test now uses a test-only owned `-StopOnly` operation and restarts after inspecting the retry page, also in `finally`. The corrected third full run passed and cleaned those fixtures. Production checkout state rules were not changed by these harness fixes. An initial local dashboard-generation command found its output directory missing; created that directory and regenerated. A sandboxed restore emitted NU1900 when it could not fetch vulnerability metadata; native fresh-metadata retry passed without disabling audit.
+
+All recorded normal/test app sets are stopped at handoff; SQL is left running. No commit/push, public deployment, Windows feature installation, firewall opening, certificate replacement or development business mutation was performed. Resume with Docker verification and operational acceptance using the current handoff, not the older milestone 4 pause.
+
+## Post-demo catalog creation fix — 1 November 2026
+
+Final state: Debug and Release builds passed with zero warnings/errors. The normal development app set was restarted successfully with its original WithObservability mode; all four live/ready probes returned 200. Dedicated test apps are stopped. Monitoring tools were not stopped or reconfigured by this fix. This supersedes the earlier stopped-app checkpoint.
+
+The owner reported "The Version field is required" when creating a brand/category. MVC implicitly validated the non-nullable Version strings even though a new record has no database rowversion. Changed only ProductForm.Version and LookupForm.Version to nullable strings; global validation and API concurrency checks are unchanged. [ASP.NET validation documentation](https://learn.microsoft.com/en-us/aspnet/core/mvc/models/validation?view=aspnetcore-10.0) describes the implicit non-nullable requirement.
+
+`scripts/Test-CatalogForms.ps1 -NoBuild` passed real MVC sign-in and antiforgery-protected POSTs: brand/category/product creation with empty or omitted Version, successful versioned edits, stale and missing edit-token rejection, required lookup-name validation, and persisted API results. Fixture cleanup targets only a unique generated prefix in CZoneInventoryTestDb. Test apps were stopped by the runner. All three test SQL connections passed strict TLS/isolation first. Debug build passed without warnings/errors. No migration, API schema, legacy file, normal business record or credential was changed.
+
+Earlier catalog mutation checks used the APIs and browser layout review; they did not catch this actual MVC create-form binding path. The new executable `--catalog-forms` regression closes that gap. The owner's recorded development app set was stopped for rebuilding; restart uses its original WithObservability mode. A Web restart invalidates the old in-memory login session; sign in again.
+
+## Open information (unchanged)
 
 No missing answer blocks the next implementation milestone. Deadline, task allocation, P&DC cover roster and detailed OOAD rubric remain unspecified. The original database is confirmed missing; fresh synthetic data is the chosen baseline. Do not infer historical data or unspecified academic details. No public deployment is authorized.

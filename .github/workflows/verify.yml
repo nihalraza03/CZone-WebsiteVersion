@@ -1,0 +1,42 @@
+name: Verify source and published assets
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - name: Restore pinned dependencies
+        run: dotnet restore CZone.sln --locked-mode
+      - name: Build Release
+        run: dotnet build CZone.sln --configuration Release --no-restore
+      - name: Run actual instrumentation checks without SQL
+        run: dotnet tests/CZone.IntegrationChecks/bin/Release/net10.0/CZone.IntegrationChecks.dll --operations-unit
+      - name: Verify published local frontend assets
+        shell: powershell
+        run: .\scripts\Test-PublishAssets.ps1
+      - name: Record integration scope
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          This job builds the solution, runs the explicit local-host instrumentation checks and verifies published assets.
+
+          **Not run:** SQL accounts/catalog/checkout/payment/report races, browser business flows, disposable backup/restore,
+          Docker tracing/metrics/Grafana/SMTP and fired/resolved notification acceptance, reference-load benchmarks.
+          This hosted runner does not provision the project's Windows SQL/TLS/key environment or operations stack.
+          Run the versioned local integration scripts for those checks; a green job is not full acceptance.
+          '@ | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
