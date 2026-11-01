@@ -12,5 +12,8 @@ artifacts/
 *.p12
 *.pem
 *.key
+*.czonekeys
+.czone-key-stage-*/
+.czone-key-write-*
 # Preserve the supplied reference on disk; never publish its binaries/configuration.
 /CZone 2nd cleaned for gpt upload \[LEGACY PROJECT\]/

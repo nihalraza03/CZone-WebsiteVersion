@@ -1,6 +1,6 @@
 # Data and key recovery — M4 first slice
 
-The same-Windows-user snapshot check passed on **1 November 2026**. It extends the earlier Orders-only phone restore to Identity, Inventory and Orders, their required local configuration, signing material, protection-key rings and a product image. **M4 remains in progress:** this is not recovery after losing Windows/DPAPI credentials, a restored four-app deployment, or a clean friend's setup.
+The same-Windows-user snapshot and restored four-app runtime checks passed on **1 November 2026**. They cover Identity, Inventory and Orders, their required local configuration, signing material, protection-key rings and a product image. The [password-protected recovery preview](portable-key-recovery.md) also passes synthetic checks and now supplies V2-staged settings/phone/protection keys to the restored runtime. **M4 remains in progress:** this does not prove recovery after losing Windows/DPAPI credentials or a clean friend's setup; the runtime still uses the original signing certificate in the same Windows certificate store.
 
 ## What was actually demonstrated
 
@@ -33,14 +33,39 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test-Rec
 
 SQL writes `.bak` files under its configured default backup directory. Private proof files are in ignored `.local/recovery-proof/<run-id>/`, including a safe `result.json`, protected settings/PFX password, encrypted key-ring copies, PFX/public certificate and synthetic image. **Keep the complete directory private and out of friend/source archives.** The proof deliberately retains protected material for inspection; it is not a general-purpose production backup/export command. Do not use its SQL restore statements to replace a development database.
 
+## Restored application runtime — verified same-user extension
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test-RecoverySnapshot.ps1 -WithRuntime
+```
+
+This opt-in mode repeats the complete quiescent snapshot/restore, exports the actual isolated test material into V2, restores it to a new private stage and starts four owned hosts on **7120–7123**. It refuses occupied recovery ports and non-generated restore database names. It copies staged phone/protection keys, public validator and the saved image into a separate data directory. Settings are decrypted in memory and supplied through child-process environment variables, with database names, service URLs and storage paths explicitly redirected to the disposable environment. No secrets appear in process arguments; no user-secrets or active key files are replaced. Docker is not needed.
+
+The complete corrected run passed:
+
+- All four readiness probes, restored Admin/Cashier sign-in, authorized HTTP order detail with decrypted phone/totals, and byte-for-byte image retrieval.
+- Real MVC cookie/antiforgery sign-in and a detail page rendering the restored order number.
+- A new account created only in the restored Identity database; pickup reset mail, followed by Identity/Web restart. The pre-restart reset token still worked once, reuse failed, the new password signed in and the old password failed.
+- Replaying the old MVC session after restart redirected to sign-in because its server-side cache was lost. A fresh antiforgery-protected sign-in worked with the recovered Web ring.
+- A new checkout through restored Orders → Identity → Inventory reached Confirmed; the expected one-unit stock change committed with Reserved=0. Source fixture OnHand remained 2 before source cleanup.
+- Owned restore hosts stopped before all three generated, physical-file-verified restore databases were dropped; source fixtures were cleaned by the existing guarded cleanup.
+
+Safe evidence: ignored `.local/recovery-proof/d3204cb48507472d84b0c46ce32fdb07/result.json` and `runtime/result.json`. The latter records workflow results; the outer summary also records completed database cleanup. Backups/private proof material remain retained, including failed attempts, and must not enter a friend archive.
+
+Limits: **same Windows identity and SQL instance**. Existing restricted login SIDs still match restored users. Live JWT issuance uses the original signing certificate store entry; the recovered encrypted PFX is verified/exported ephemerally, not installed. Recovery hosts use the ordinary Development profile with a 15-minute reset lifetime; dedicated TestDb host guards/5-second token lifetime are not used for the generated restore names. Paths/URLs/databases are deliberately remapped only for this proof. This is not an interactive owner export, cross-user recovery, full machine loss, monitoring restore, recipient archive test or performance benchmark. No runtime timeout was increased.
+
+Failures retained honestly: the initial build caught an asynchronous span lifetime error. Early runs exposed a real UTF-8 BOM compatibility bug in the key exporter, then harness issues with ephemeral PFX re-export permission, absolute cookie-auth redirect URLs, incomplete MIME quoted-printable decoding and stopping checkout polling at Confirming. The exporter now accepts the existing PowerShell-written BOM; the focused synthetic regression passed. Harness corrections reuse the existing expected behavior. Each failed restore attempt cleaned its three generated databases; only the final corrected complete run is counted as passed. The ephemeral PFX flags follow [.NET's documented key-storage options](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.x509certificates.x509keystorageflags?view=net-10.0).
+
 ## Recovery procedure and remaining work
+
+The new [setup doctor/wrapper](../START-HERE.md) refuses initialization when local configuration/keys are partial or existing SQL lacks matching private material. This protects the recovery boundary; it is not a replacement for restoring that material. Two repeat setups preserved the sampled existing TestDb data/configuration/key files, and simulated missing-state refusals passed. No genuine fresh-user initialization or cross-profile key recovery is claimed.
 
 For a real incident, stop writers before backing up/restoring a coordinated set. Keep all three SQL databases, all required local settings, the matching signing private certificate/public validator, every old phone key ID needed by the stored envelopes, Identity/Web protection keys and referenced images together. SQL backups alone cannot decrypt customer phones. Reset mail contains secrets and is not needed as recovery input. Monitoring configuration/password/volumes are a separate operational set.
 
 Restoring to the same Windows identity can reuse the protected material demonstrated here. On a replacement SQL instance, recreate restricted service logins and map restored database users to their intended login SIDs; a database backup does not preserve server logins. Establish trusted SQL TLS separately; the current SQL TLS certificate is nonexportable and distinct from the JWT signer and HTTPS development certificate. Verify ownership, migrations, restricted permissions and encrypted connectivity before starting any apps. Do not silently generate new phone keys when an existing key is missing.
 
-**Copying these DPAPI files to a different Windows user or machine is insufficient.** The current PFX password snapshot also uses DPAPI, so the proof directory is not a portable disaster-recovery package. A protected portable key-export/recovery design and an actual second-user/fresh-Windows exercise remain open. Fresh friend installs are a different workflow: generate their own local keys/configuration and synthetic databases, without copying this owner's private state.
+**Copying these DPAPI files to a different Windows user or machine is insufficient.** The PFX password in this snapshot also uses DPAPI, so that proof directory is not a portable disaster-recovery package. The separate `.czonekeys` V2 preview password-protects phone/signing material, four-app settings and Identity/Web master keys, then stages newly receiving-user-DPAPI-protected files, with synthetic checks passing. It does not promote active storage, rewrite original machine paths or remap SQL users. A genuine second-user/fresh-Windows exercise remains open. Fresh friend installs are a different workflow: generate their own local keys/configuration and synthetic databases, without copying this owner's private state.
 
-Identity/Web protection keys have different purposes from phone keys. Restoring their cryptographic ability does not restore the MVC server's in-memory ticket cache: existing sessions are lost on restart and staff sign in again. Actual reset-token/cookie behavior, restored app readiness/API access, full cross-profile recovery and monitoring-state recovery still need explicit evidence before M4 closes.
+Identity/Web protection keys have different purposes from phone keys. Restoring their cryptographic ability does not restore the MVC server's in-memory ticket cache: existing sessions are lost on restart and staff sign in again. The same-user runtime extension now verifies reset-token continuity across a recovered Identity restart, fresh MVC sign-in, lost-session rejection, readiness and API workflows. Cross-profile/machine recovery, certificate installation, SQL-user remapping and monitoring-state recovery remain separate gates. The owner currently has neither another Windows account nor a friend's PC available; that prerequisite is pending without modifying Windows accounts to simulate a result.
 
 Microsoft documents the [data-protection persistence and encryption options](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview?view=aspnetcore-10.0). This implementation continues to use the existing Windows DPAPI design; the test does not change production protection settings.

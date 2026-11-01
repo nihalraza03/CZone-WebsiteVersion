@@ -322,6 +322,12 @@
       "czone.contracts": {
         "type": "Project"
       },
+      "czone.keyrecovery": {
+        "type": "Project",
+        "dependencies": {
+          "System.Security.Cryptography.ProtectedData": "[10.0.14, )"
+        }
+      },
       "czone.orders.api": {
         "type": "Project",
         "dependencies": {

@@ -19,6 +19,8 @@ The four existing `https` project profiles use Development and explicitly set `C
 
 ## First setup
 
+Use [START-HERE.md](../START-HERE.md) for the guarded setup entry point and its current acceptance limits. `Setup-CZone.ps1 -ForVisualStudio` inspects by default; `-Initialize` is explicit and refuses incomplete recovery state. The existing owner setup does not need reinitialization just to test the IDE.
+
 Use compatible Visual Studio 2026 with the **ASP.NET and web development** workload, the exact SDK selected by `global.json` (currently 10.0.403), trusted development HTTPS, and the configured local SQL Server. The current tested SQL path is the default native instance on IPv4 loopback port 1433 with strict certificate validation. A named-instance/fresh-machine setup is not yet promised.
 
 The owner's environment is already initialized; do not reinitialize it to try this profile. Before IDE startup, stop script-owned apps using the normal `Stop-CZone.ps1` path. Do not run script and IDE instances on the same ports. A fresh friend will need the documented bootstrap/setup prerequisites first; the new shared profile alone does not create their databases or private configuration.

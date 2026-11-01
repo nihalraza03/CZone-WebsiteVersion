@@ -1,8 +1,14 @@
 # CZone web migration
 
+**Friend archive prepared:** minimal source RAR/ZIP packages now contain six required Visual Studio projects, setup dependencies/assets/licences and a self-contained guide. Both extracted contents matched; the exact ZIP passed Debug/Release and Visual Studio MSBuild builds, packaged SQL/configuration inspection and four-app MVC sign-in smoke on this machine. See [archive scope and artifact location](docs/archive-scope.md). The friend should extract either archive and follow its `START-HERE.md`; genuine fresh-PC/IDE acceptance remains pending. No Docker/WSL/Git is required for the minimal package.
+
 **Version 1.2 improvement plan adopted.** [Read the active roadmap](docs/roadmap-v1.2.md): inventory/catalog comes first, including safe deletion of unreferenced brands/categories, followed by workflow polish, remaining operational proof, Visual Studio support and a tested source RAR/ZIP for friends. This is a release plan, not a completed release. Historical milestone results below remain valid within their recorded scope.
 
 The planned owner/friend handover is **Visual Studio IDE first**: extract the archive, complete local setup, open `CZone.sln`, then build/run/debug the four apps through a shared startup profile. This exact recipient workflow must be tested before release. Existing VS Code/PowerShell instructions remain supported; initial database/certificate setup still needs its documented prerequisites.
+
+**After friend handover:** the roadmap now includes deferred **M6 hosting/deployment beyond localhost**, including a current student-benefit/domain/hosting assessment. **M7 UI redesign/polish is optional and starts only when requested.** M4/M5 recovery, setup and the exact friend-IDE archive test remain first; no hosting or redesign is started by this plan.
+
+**Setup preview:** [START-HERE.md](START-HERE.md) now provides the Visual Studio-first path. `scripts/Setup-CZone.ps1 -ForVisualStudio` inspects prerequisites/local keys/SQL without initializing; add `-Initialize` only for explicit setup. Simulated missing-state refusals and two repeat test-profile setups passed. The owner's existing setup needs no reinitialization for this slice. Fresh-Windows/portable recovery and exact friend archive acceptance remain pending.
 
 **V1.2-M1 complete:** Brands and Categories offer **Delete**, **Deactivate** and **Reactivate** with confirmation, plus name/status filters retained across catalog actions. Product references protect deletion; version checks and retained audits protect concurrent/repeated requests. The actual MVC daily stock journey, 16 SQL create/reassignment races and 22 catalog browser layouts passed. See [inventory workflow](docs/inventory-workflow.md) and [progress](docs/progress.md). Next is V1.2-M2 usability refinement; the full release and Visual Studio handover remain pending.
 

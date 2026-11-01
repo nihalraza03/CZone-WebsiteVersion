@@ -2,10 +2,22 @@ using CZone.IntegrationChecks;
 
 try
 {
-    if (args.Contains("--recovery-snapshot"))
+    if (args.Contains("--portable-keys"))
+    {
+        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Portable key reprotection proof requires Windows.");
+        await PortableKeyChecks.RunAsync();
+        return 0;
+    }
+    if (args.Contains("--setup-repeat"))
+    {
+        using var setup = new Milestone3Checks();
+        await setup.RunSetupRepeatAsync();
+        return 0;
+    }
+    if (args.Contains("--recovery-snapshot") || args.Contains("--recovery-runtime"))
     {
         using var recovery = new Milestone3Checks();
-        await recovery.RunRecoverySnapshotAsync();
+        await recovery.RunRecoverySnapshotAsync(args.Contains("--recovery-runtime"));
         return 0;
     }
     if (args.Contains("--verify-reference-cleanup"))

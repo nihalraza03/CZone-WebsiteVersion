@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
+using System.Text.Json;
 
 // Administrator-only setup tool. It is not referenced by any running application.
 var testProfile = args.Length == 1 && args[0].EndsWith("-tests", StringComparison.Ordinal);
@@ -9,13 +10,48 @@ var services = new[]
     new ServiceDatabase("Inventory", "inventory", testProfile),
     new ServiceDatabase("Orders", "orders", testProfile)
 };
-if (args.Length != 1 || args[0] is not ("provision" or "verify" or "check-tls" or "provision-tests" or "verify-tests"))
+if (args.Length != 1 || args[0] is not ("provision" or "verify" or "check-tls" or "provision-tests" or "verify-tests" or "inspect" or "inspect-tests"))
 {
-    Console.Error.WriteLine("Usage: dotnet run --project tools/CZone.DatabaseSetup -- provision|verify|check-tls|provision-tests|verify-tests");
+    Console.Error.WriteLine("Usage: dotnet run --project tools/CZone.DatabaseSetup -- provision|verify|check-tls|provision-tests|verify-tests|inspect|inspect-tests");
     return 2;
 }
 try
 {
+    if (args[0] is "inspect" or "inspect-tests")
+    {
+        await using var connection = new SqlConnection(AdminConnection("master"));
+        await connection.OpenAsync();
+        await RequireEncryptedTcp(connection);
+        await using (var permission = connection.CreateCommand())
+        {
+            permission.CommandText = "SELECT COALESCE(IS_SRVROLEMEMBER('sysadmin'),0)";
+            if (Convert.ToInt32(await permission.ExecuteScalarAsync()) != 1)
+                throw new InvalidOperationException("SQL inspection requires the Windows SQL setup administrator so existing databases/logins cannot be hidden by limited metadata visibility.");
+        }
+        var inventory = new List<object>();
+        foreach (var service in services)
+        {
+            await using var query = connection.CreateCommand();
+            query.CommandText = "SELECT CASE WHEN DB_ID(@database) IS NULL THEN 0 ELSE 1 END, CASE WHEN EXISTS (SELECT 1 FROM sys.server_principals WHERE name=@login) THEN 1 ELSE 0 END";
+            query.Parameters.AddWithValue("@database", service.Database);
+            query.Parameters.AddWithValue("@login", service.Login);
+            bool exists, loginExists;
+            await using (var reader = await query.ExecuteReaderAsync())
+            { await reader.ReadAsync(); exists = reader.GetInt32(0) == 1; loginExists = reader.GetInt32(1) == 1; }
+            var owned = false;
+            if (exists)
+            {
+                await using var database = new SqlConnection(AdminConnection(service.Database));
+                await database.OpenAsync();
+                await using var marker = database.CreateCommand();
+                marker.CommandText = "SELECT CAST(value AS nvarchar(100)) FROM sys.extended_properties WHERE class=0 AND name=N'CZone.Service'";
+                owned = string.Equals(Convert.ToString(await marker.ExecuteScalarAsync()), service.Name, StringComparison.Ordinal);
+            }
+            inventory.Add(new { service.Database, Exists = exists, Owned = owned, LoginExists = loginExists });
+        }
+        Console.WriteLine(JsonSerializer.Serialize(new { TrustedEncryptedTcp = true, Databases = inventory }));
+        return 0;
+    }
     if (args[0] == "check-tls")
     {
         await using var connection = new SqlConnection(AdminConnection("master"));

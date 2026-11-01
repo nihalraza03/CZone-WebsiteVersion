@@ -20,7 +20,7 @@ namespace CZone.IntegrationChecks;
 
 public sealed partial class Milestone3Checks
 {
-    public async Task RunRecoverySnapshotAsync()
+    public async Task RunRecoverySnapshotAsync(bool withRuntime = false)
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("The recovery snapshot uses Windows DPAPI.");
         var runId = Guid.NewGuid().ToString("N");
@@ -212,6 +212,12 @@ public sealed partial class Milestone3Checks
                     Require(await database.Payments.CountAsync(payment => payment.OrderId == saved.Id && payment.Amount == 1) == 1, "Restored initial payment missing/duplicated.");
                 }
                 Pass("restored account/hash/role, stock/catalog/image, encrypted order/item and payment verified through restricted SQL logins");
+                if (withRuntime)
+                {
+                    await RecoveryRuntimeChecks.RunAsync(check, proof, restoredConfiguration, restored, order.Id, product.Id, imageKey);
+                    Require(Convert.ToInt32(await ScalarAsync(check.Inventory, "CZoneInventoryTestDb", "SELECT [OnHand] FROM [inventory].[Products] WHERE [Id]=@id", product.Id)) == 2,
+                        "Restored runtime modified source stock.");
+                }
                 completed = true;
             }
             finally
@@ -226,7 +232,9 @@ public sealed partial class Milestone3Checks
                 }
                 await File.WriteAllTextAsync(Path.Combine(proof, "result.json"), JsonSerializer.Serialize(new
                 {
-                    VerifiedAtUtc = DateTimeOffset.UtcNow, Passed = completed, Scope = "same Windows user/machine and SQL instance; not fresh-Windows disaster recovery or restored app startup",
+                    VerifiedAtUtc = DateTimeOffset.UtcNow, Passed = completed,
+                    Scope = withRuntime ? "same Windows user/SQL instance; V2-staged settings/keys and restored four-app runtime; original signing certificate store retained; not cross-user recovery" : "same Windows user/machine and SQL instance; not fresh-Windows disaster recovery or restored app startup",
+                    RestoredRuntimeVerified = withRuntime && completed,
                     Restores = owned.Select(item => new { item.Name, item.Backup }), DataProtectionRings = ringProofs,
                     ConfigurationSnapshots = 4, SigningPfxVerified = true, ImageVerified = true,
                     DisposedRestoreDatabases = owned.Count

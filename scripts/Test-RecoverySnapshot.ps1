@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$NoBuild)
+param([switch]$NoBuild, [switch]$WithRuntime)
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = Split-Path $PSScriptRoot -Parent
 New-Item -ItemType Directory -Path (Join-Path $repositoryRoot '.local') -Force | Out-Null
@@ -16,7 +16,8 @@ try {
     $startedApps = $true
     Push-Location $repositoryRoot
     try {
-        dotnet (Join-Path $repositoryRoot 'tests/CZone.IntegrationChecks/bin/Debug/net10.0/CZone.IntegrationChecks.dll') --recovery-snapshot
+        $mode = if ($WithRuntime) { '--recovery-runtime' } else { '--recovery-snapshot' }
+        dotnet (Join-Path $repositoryRoot 'tests/CZone.IntegrationChecks/bin/Debug/net10.0/CZone.IntegrationChecks.dll') $mode
         if ($LASTEXITCODE -ne 0) { throw 'Recovery snapshot checks failed; see the safe assertion and retained private proof directory.' }
     } finally { Pop-Location }
 } finally {
