@@ -56,7 +56,7 @@ Product deletion is not automatically added by this request. Existing product de
 - [x] Add bounded catalog name/status filtering and retained catalog action return context. Preserve product-selector API contracts; existing product pagination remains. Lookup pagination is unnecessary for the current small lookup lists.
 - [x] Reuse existing Bootstrap components/styles and review populated catalog pages at 390/768/1366 with keyboard/focus checks and selected screenshot inspection.
 
-Scope/evidence: [inventory-workflow.md](inventory-workflow.md) and progress.md. V1.2-M2 retains the broader error/loading/contrast/assistive-technology review, product detail/edit return context and mobile long-name row refinement. These catalog checks do not certify complete application accessibility.
+Scope/evidence: [inventory-workflow.md](inventory-workflow.md), [usability-review-v1.2.md](usability-review-v1.2.md) and progress.md. V1.2-M2 now includes inventory context/availability, checkout/cart/pending/cancel, payment/report/account feedback and keyboard/error-focus/contrast review. Evidence and accessibility limits are recorded; these scoped checks do not certify complete application accessibility.
 
 Avoid adding features solely to make a checklist longer. Record concrete usability findings and finish them before moving to another module.
 
@@ -95,13 +95,13 @@ RAR creation requires an available RAR-capable writer, normally WinRAR/rar.exe. 
 
 ## Revised milestones
 
-V1.2-M1 is complete within the recorded inventory/catalog scope; M2–M5 remain planned. Work in runnable slices and update progress/evidence after each slice. No release tag or package version is changed until the release gate passes.
+V1.2-M1 and M2 are complete within their recorded scopes; M3–M5 remain. Work in runnable slices and update progress/evidence after each slice. No release tag or package version is changed until the release gate passes.
 
 | ID | Focus and deliverable | Exit check |
 | --- | --- | --- |
 | **V1.2-M1 — complete** | Inventory/catalog completeness: workflow matrix, safe brand/category Delete, clear lifecycle actions and MVC regression coverage. | Passed scoped MVC/API/SQL daily stock journey, permissions/versions/references/audit, 16 creation/reassignment races and 22 catalog browser layouts. See progress.md. |
-| **V1.2-M2 — next** | Usability refinement across inventory, checkout, payments, reports and account/admin pages, based on recorded findings. | Role-specific happy/error/empty/pending journeys, keyboard use and three viewports pass; screenshots come from the real app. |
-| **V1.2-M3** | Finish operational correctness evidence: sustained 5xx/latency alert tests, exported recovery links, reference-data performance and dependency recovery. | Actual measurements with hardware/dataset/load/errors, accepted versus completed latency, alert delivery/resolution and unmet targets reported. Retain all existing proofs. |
+| **V1.2-M2 — complete** | Inventory context/mobile rows; checkout/cart/pending/cancel; payment/report/account feedback; measured contrast and keyboard/error-focus review. | Final usability suite passed 57 browser screen/state/viewport cases and payment/report SQL checks; inventory/catalog regression passed separately. Exact scope/limits are recorded in progress.md and usability-review-v1.2.md. |
+| **V1.2-M3 — in progress** | Exported background-recovery link and sustained error/latency Firing/delivery/Resolved proof verified. Reference-data benchmark remains. Existing actual dependency-outage/recovery evidence is retained. | Actual hardware/dataset/load measurements, accepted versus completed latency, throughput/errors and unmet targets reported. Controlled alert-probe timings are not benchmark results. |
 | **V1.2-M4** | Repeatable setup/recovery and Visual Studio-first owner/friend workflow. | Full backup/key restoration, clean Windows setup, IDE multi-project run/debug/stop and existing VS Code/CLI path verified without copying this owner's private state. |
 | **V1.2-M5** | Release handover and course artifacts: source RAR/ZIP, Visual Studio-first start guide, API examples, accurate README/demo, executed CI, OOAD models/traceability. | Exact archives restore/build/run/debug/stop in Visual Studio on a clean recipient environment; secret/file-manifest checks and course evidence matrix are complete; limitations listed honestly. |
 
@@ -127,7 +127,11 @@ Version 1.2 is complete only when original baseline requirements, these targeted
 - [x] Map completed and remaining work without resetting historical evidence.
 - [x] Implement the first V1.2-M1 slice: safe brand/category Delete, confirmation UI, version/permission/reference/audit checks and focused regression.
 - [x] Finish V1.2-M1: workflow matrix, explicit lifecycle actions/filtering, complete stock journey and reassignment-race coverage.
-- [ ] Begin V1.2-M2 from recorded inventory findings, then review the remaining role-specific workflows.
+- [x] V1.2-M2 inventory first slice: retain product navigation/filter context, fix All products, explain availability and improve mobile catalog names/status.
+- [x] Complete V1.2-M2 checkout/payment/report/account workflows and the recorded keyboard/error/contrast review in usability-review-v1.2.md.
+- [x] V1.2-M3 first slice: verify an actual restarted Orders recovery trace in Jaeger, its exact persisted acceptance-span link, downstream SQL/HTTP chain and one stock/payment effect.
+- [x] V1.2-M3: prove sustained 5xx and p95 alert Firing/delivered/Resolved cycles with adequate actual HTTP samples and unchanged two-minute pending periods; expected 409 recovery stays outside 5xx.
+- [ ] V1.2-M3: benchmark warmed services with 1,000 synthetic products, 10,000 orders and 20 clients; report actual p50/p95, throughput/errors and checkout acceptance versus completion latency against NFR-02/03.
 - [ ] Verify IDE execution, clean-recipient setup and create the release archives.
 
 V1.2-M1 changes catalog deletion/lifecycle behavior; it does not create an archive or complete the release. Test apps are started only for scoped verification and stopped afterward. Keep the owner's normal apps and monitoring containers stopped at handoff; preserve data/volumes, leave SQL Server running and leave Docker Desktop/WSL stopped until needed for operational work. Exact results and stop verification are in progress.md.

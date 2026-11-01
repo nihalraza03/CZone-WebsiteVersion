@@ -5,6 +5,7 @@ namespace CZone.Web.Models;
 
 public sealed class ProductListViewModel
 {
+    public string ReturnUrl { get; set; } = "/Products";
     public PageResult<ProductDto>? Products { get; set; }
     public IReadOnlyList<LookupDto> Brands { get; set; } = [];
     public IReadOnlyList<LookupDto> Categories { get; set; } = [];
@@ -18,8 +19,27 @@ public sealed class ProductListViewModel
 }
 public sealed record PaginationViewModel(int Page, int Pages, string? PreviousUrl, string? NextUrl);
 
+public sealed class ProductDetailsViewModel
+{
+    public ProductDto? Product { get; set; }
+    public string ReturnUrl { get; set; } = "/Products";
+}
+
+public static class ProductAvailability
+{
+    public static IEnumerable<string> Reasons(ProductDto product)
+    {
+        if (!product.IsActive) yield return "Product is inactive.";
+        if (!product.BrandIsActive) yield return "Brand is inactive.";
+        if (!product.CategoryIsActive) yield return "Category is inactive.";
+        if (product.Available <= 0)
+            yield return product.OnHand == 0 ? "Out of stock." : "All stock is currently reserved.";
+    }
+}
+
 public sealed class ProductForm
 {
+    [StringLength(2048)] public string? ReturnUrl { get; set; }
     public Guid? Id { get; set; }
     public string? Version { get; set; }
     [Required, StringLength(50)] public string Sku { get; set; } = "";
@@ -36,6 +56,7 @@ public sealed class ProductForm
 }
 public sealed class StockAdjustmentForm
 {
+    [StringLength(2048)] public string? ReturnUrl { get; set; }
     public Guid ProductId { get; set; }
     public Guid Key { get; set; } = Guid.NewGuid();
     public string? ProductName { get; set; }

@@ -14,6 +14,8 @@ public sealed class ReportsViewModel
     public int Page { get; set; }=1;
     public SalesReport? Sales { get; set; }
     public StockReport? Stock { get; set; }
+    public IReadOnlyList<LookupDto> Brands { get; set; } = [];
+    public IReadOnlyList<LookupDto> Categories { get; set; } = [];
     public string Query(string path, int? page=null) => QueryHelpers.AddQueryString(path,new Dictionary<string,string?>
     { ["from"]=From?.ToString("yyyy-MM-dd"),["to"]=To?.ToString("yyyy-MM-dd"),["creator"]=Creator?.ToString(),["search"]=Search,
         ["brand"]=Brand?.ToString(),["category"]=Category?.ToString(),["low"]=Low.ToString().ToLowerInvariant(),["page"]=(page??Page).ToString() });

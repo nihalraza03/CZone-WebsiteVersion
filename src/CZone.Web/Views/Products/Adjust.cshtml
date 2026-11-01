@@ -1,9 +1,9 @@
 @model StockAdjustmentForm
 @{ ViewData["Title"] = "Adjust stock"; }
-<div class="page-heading"><div><p class="eyebrow">AUDITED STOCK CHANGE</p><h1>Adjust stock</h1><p class="text-secondary mb-0">@Model.ProductName</p></div><a asp-action="Details" asp-route-id="@Model.ProductId" class="btn btn-outline-secondary">Back to product</a></div>
+<div class="page-heading"><div><h1>Adjust stock</h1><p class="text-secondary mb-0">@Model.ProductName</p></div><a asp-action="Details" asp-route-id="@Model.ProductId" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-outline-secondary">Back to product</a></div>
 <section class="panel account-panel">
     <form asp-action="Adjust" method="post" data-prevent-double-submit>
-        <input asp-for="ProductId" type="hidden" /><input asp-for="Key" type="hidden" /><input asp-for="ProductName" type="hidden" />
+        <input asp-for="ProductId" type="hidden" /><input asp-for="Key" type="hidden" /><input asp-for="ProductName" type="hidden" /><input asp-for="ReturnUrl" type="hidden" />
         <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
         <label asp-for="Delta" class="form-label">Quantity change</label><input asp-for="Delta" class="form-control mb-3" type="number" required /><p class="form-text">Use a positive number to add physical stock, or a negative number to remove it. Reserved stock cannot be removed.</p>
         <label asp-for="Reason" class="form-label"></label><textarea asp-for="Reason" class="form-control mb-3" rows="3" required minlength="5" maxlength="500"></textarea>

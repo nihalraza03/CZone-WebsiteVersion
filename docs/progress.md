@@ -13,12 +13,105 @@ Owner clarification: Visual Studio IDE is the intended application run/debug pat
 - [x] Inspect IDE metadata: Visual Studio Community 2026 18.11.12324.101 with ASP.NET workload found through a filtered vswhere query. Actual IDE solution build/debug/run remains untested.
 - [x] V1.2-M1: inventory/catalog completeness, safe Delete, explicit lifecycle/filter actions and actual MVC/race/permission/version tests.
 - [x] V1.2-M1 first slice: safe brand/category Delete with confirmation, retained audit, version/role/reference protection and scoped MVC/API/SQL/browser regression.
-- [ ] V1.2-M2: end-to-end usability and interface refinement from recorded findings.
+- [x] V1.2-M2: end-to-end usability and interface refinement from recorded findings.
+- [x] V1.2-M2 inventory slice: safe product return context, All-products filter fix, availability explanations and mobile long-name catalog rows.
 - [ ] V1.2-M3: remaining alert/recovery-link/performance evidence.
+- [x] V1.2-M3 first slice: exported background-recovery trace links the persisted acceptance span after an actual owned Orders restart.
+- [x] V1.2-M3 sustained alerts: unchanged two-minute error/latency rules fired, delivered local notifications and resolved under actual isolated HTTP traffic.
 - [ ] V1.2-M4: fresh setup/full key recovery and verified Visual Studio plus existing CLI/VS Code workflow.
 - [ ] V1.2-M5: tested source RAR/ZIP, API/demo/CI and OOAD handover.
 
-V1.2-M1 is complete within the inventory/catalog scope recorded below. Next is V1.2-M2. No archive or IDE runtime success is claimed. The owner's stop request remains in effect: keep normal/test apps and monitoring stopped, preserve volumes/keys/data and leave SQL Server running. Docker/WSL are unnecessary for this catalog suite. The final shutdown check for this slice is recorded below; it supersedes earlier running-demo checkpoints.
+V1.2-M1 and M2 are complete within the recorded scopes. V1.2-M3 is in progress: recovery linkage and sustained alert proof passed; the reference-load benchmark remains open. No archive or IDE runtime success is claimed. Keep normal/test apps and monitoring stopped at handoff, preserve volumes/keys/data and leave SQL Server running. The newest checkpoint below supersedes earlier pending-alert/running-demo statements.
+
+## V1.2-M3 sustained-alert slice — 1 November 2026
+
+Added `scripts/Test-SustainedAlerts.ps1`, integration mode `--sustained-alerts` and a disposable, dynamically bound loopback HTTP host using the shared CZone instrumentation. No production fault route, database access or business data mutation was introduced. The host has its own unique test-profile service name. Temporary Grafana copies retain the source >5% 5xx / >2-second p95 expressions, >=20 completed requests per rolling minute and unchanged two-minute pending period; only test selection/identifiers change. Permanent development rules remain unmodified.
+
+| Verification actually run | Result |
+| --- | --- |
+| Debug solution build, script parse, whitespace | Final build passed with zero warnings/errors; PowerShell parsing and `git diff --check` passed. An initial progress-log method-group compile error was corrected before the live run. |
+| `scripts/Test-SustainedAlerts.ps1 -NoBuild` | First full live run passed after the compile fix. Existing pinned Collector/Prometheus config checks and all operations health endpoints passed. No SQL connectivity claim is needed for this standalone probe. |
+| Real traffic / unchanged wait | Eight clients established healthy 200 traffic, then actual HTTP 500 responses delayed by 2.5 seconds. Both genuine service-labelled rules reached Firing 147.69 seconds after starting the fault phase, exceeding the configured 120-second pending period. |
+| Firing metric evidence | Prometheus rolling-minute increase estimate 161.47 completed requests (minimum 20), 5xx fraction 1.00, histogram p95 estimate 4.85 seconds. Client-observed mean 500 response time was 2508.03 ms; the histogram estimate is not that client timing. |
+| Delivery and resolution | Both Firing notifications reached the local Mailpit sink. Switching to fast actual 409 responses resolved both rules and delivered both Resolved notifications. Recovery rolling-minute estimate 951.32 requests, all in 4xx, 5xx fraction 0 and histogram p95 estimate 0.00475 seconds. Expected conflicts did not enter the 5xx numerator. |
+| HTTP counts at proof snapshot | 184 healthy 200, 400 slow 500 and 1110 fast 409 responses. These are controlled rule-pipeline samples, not the NFR reference load. |
+| Cleanup/preservation | Probe stopped, both owned temporary rules and folder deleted successfully; all five CZone containers stopped with volumes/private password/mail preserved. Source permanent rules matched Git; all 203 legacy hashes unchanged. Final native check: zero CZone app/probe processes, no normal/test app state files, zero Docker Desktop/backend processes, no running WSL distributions and MSSQLSERVER Running. No business app set or database was started/reset/modified. |
+
+Safe metrics/state/mail-ID evidence is ignored under `.local/operations-evidence/sustained-alert-result.json`. The Grafana credential is used only in memory; no mail body, reset link or credential is exported. The run uses the actual instrumentation, Collector, Prometheus, Grafana evaluation and SMTP path with controlled HTTP faults. It does not measure a business endpoint's real slow/error behavior or replace AT-24. Earlier actual API/database availability-alert evidence and the exported recovery-link proof remain carried forward.
+
+**Next / why M3 remains unchecked:** run the warmed 1,000-product/10,000-order/20-client benchmark. Record hardware, actual p50/p95, throughput/failures and separate checkout acceptance/completion timing against NFR-02/03; report unmet targets rather than relabeling these probe numbers as performance results. M4/M5 recovery/Visual Studio/archive/CI/OOAD work is unchanged. No commit was made; prior uncommitted work was preserved.
+
+## V1.2-M3 recovery-trace slice — 1 November 2026
+
+Added `scripts/Test-RecoveryTracing.ps1` / integration mode `--recovery-tracing` and `RecoveryTraceChecks`. This is focused acceptance coverage: production tracing/business code was already emitting the persisted-context link and was not changed in this slice. The harness reuses the existing isolated fault barrier, ownership-checked restart and cleanup helpers. It does not read the Grafana password, generate reset mail or change permanent alert rules.
+
+| Verification actually run | Result |
+| --- | --- |
+| Debug solution build / script parse / diff whitespace | Passed; zero build warnings/errors, PowerShell parse passed and `git diff --check` clean. |
+| Docker / operations stack | Installed Engine 29.9.2 and Compose 5.6.1 responded. Collector/Prometheus configuration checks and all four tool health endpoints passed using existing pinned images/volumes. |
+| Trusted SQL connectivity/isolation | Identity, Inventory and Orders test logins passed trusted encrypted TCP, own-schema DML, denied DDL/admin and denied cross-service databases before the test. |
+| `scripts/Test-RecoveryTracing.ps1 -NoBuild` | Passed on the first full run. Accepted a traced authenticated checkout; Pending was held at the test-only reserve barrier. The actual persisted acceptance context matched the incoming trace. |
+| Actual Orders restart/exported link | Waited for the exact acceptance span in Jaeger, restarted the owned Orders test process, recovered confirmation and read the confirmation audit's trace ID. A separate 21-span background trace linked the exact persisted acceptance trace/span and preserved Orders-to-Inventory HTTP ancestry plus both owned SQL paths. |
+| Persistence invariants/privacy | Stock 3 to 2, reserved 0, Paid 1.00 and exactly one payment row. Both trace bodies excluded checked customer/phone/token/password/client-secret values and prohibited SQL statement/query/parameter fields. Checked trace bodies and safe summary are ignored under `.local/operations-evidence/recovery-*.json`. |
+| Preservation and cleanup | Synthetic fixtures cleaned up, durable work settled, audit retained and all 203 legacy hashes unchanged. Harness stopped all four owned test apps and all five CZone containers with volumes/password preserved. Final native check found zero CZone app processes, zero Docker Desktop/backend processes, no running WSL distributions and MSSQLSERVER Running. SQL Server was not reconfigured. |
+
+Coverage limit: acceptance export is awaited before terminating Orders so its in-memory span buffer is not intentionally lost. This proves durable origin context and actual exported recovery linkage; it does not promise lossless telemetry for a process killed before export. This slice used direct authenticated Orders acceptance; the earlier actual MVC-to-Orders-to-Inventory checkout/log proof remains carried forward separately. No broad UI/business rerun, sustained error/latency alert result or reference-load benchmark is claimed.
+
+**Resume next in M3:** sustained 5xx >5% and p95 >2 seconds for two minutes with adequate samples, actual alert delivery/resolution, then the warmed 1,000-product/10,000-order/20-client benchmark. Record hardware, p50/p95, throughput/failures, read target p95 <=1 second and separate checkout acceptance/completion timing against NFR-02/03. M3 remains unchecked until those exit checks have evidence. Full recovery, Visual Studio and exact friend archives remain M4/M5. No commit was made; earlier uncommitted M2 changes were preserved.
+
+## V1.2-M2 completion — 1 November 2026
+
+The main M2 checkbox stayed open after the inventory slice because checkout, payment, reports/accounts and the broader keyboard/error/contrast review were still pending. Those review cases now pass; the checkbox is checked on evidence, not merely because work moved forward. The current findings/register is [usability-review-v1.2.md](usability-review-v1.2.md).
+
+Changes in this completion slice:
+
+- Cart Add/Remove now moves focus to the next useful control and announces changes. Validation identifies the actual quantity/discount/payment/unavailable-line problem. Searches cancel superseded requests and reject older responses; outages retain cart/results.
+- Missing/empty checkout and payment references are rejected rather than silently replaced with model-generated keys. Error pages disable unsafe retries and direct users to history/cash entries. Valid uncertain-response retries retain the original amount/cart/reference.
+- Server errors focus the validation summary and mark invalid inputs. Payments show the current due and a normal-entry maximum; uncertain retries keep the original readonly amount/reference. Cancellation guidance uses ordinary Pending/confirmation language. The API still enforces authoritative financial/stock rules.
+- Stock reports use named brand/category selectors, with existing API/export contracts unchanged. Report/payment header actions wrap on small screens. Account recovery feedback stays generic and directs staff to email/administrator help.
+- The review measured secondary text at 4.37:1 on the page background. Shared secondary/link/outline colors were darkened and the sampled rendered main-content text checks passed across the reviewed viewports.
+
+| Verification actually run | Result |
+| --- | --- |
+| Debug solution build | Final build passed, zero warnings/errors. No package or database migration was added. |
+| `scripts/Test-Usability.ps1 -NoBuild` | Final complete run passed. It first verified trusted encrypted SQL/service isolation, reused the real payment/history/report correctness fixtures, then ran the browser review. No Docker was needed. |
+| Checkout/cart | Real delayed search responses could not overwrite newer results; search outage retained cart/results. Add/Remove focus and live announcements, specific discount/payment feedback, missing-key rejection and retained cart/customer/total/reference passed. Actual Orders outage produced the same-request retry page; pending polling outage/recovery and Pending cancellation passed. |
+| Live reserved/compound availability | An actual checkout reserved the fixture's only unit: on hand 1, reserved 1, available 0. Reserved-stock UI passed at three widths. Temporarily inactive product/brand plus the reservation displayed all three causes; original fixture states were restored before worker recovery. |
+| History/payment/receipt | Actual masked receipt/print and role checks passed; browser/native balance limit and server overpayment rejection retained amount/key and focused errors. Missing payment key was rejected. An actual Orders outage preserved the original payment; retry after recovery recorded the intended 12.50 cash effect and displayed 87.50 remaining, without an extra payment. Existing concurrent duplicate/overpayment/ledger tests passed. |
+| Reports/accounts | Named stock selectors, filtered empty state/export context, retained invalid dates/error focus, actual masked MVC CSV, Inventory outage/recovery and role restrictions passed. Existing Karachi sales/cash semantics, ownership, protected CSV and real 5001-row rejection passed. Failed sign-in/staff validation preserved useful input, cleared secrets and focused errors; recovery remained generic. |
+| Browser scope | 57 actual screen/state/viewport captures in `.local/usability-browser`: 18 baseline, 9 checkout/reserved, 9 history/detail/receipt, 9 report/audit and 12 account/staff. Reviewed at 390/768/1366 as appropriate; confirmed page additionally checked at 390/1366. Keyboard/skip/mobile navigation, local assets, no page overflow and sampled main-text contrast passed. Selected screenshots reviewed visually. |
+| Prior inventory/catalog regression | Final `scripts/Test-CatalogForms.ps1 -NoBuild` passed the prior MVC inventory journey, 12 product and 22 catalog layout cases, role/antiforgery/version/audit cases, eight create/delete plus eight reassignment/delete SQL races and deterministic wrapped-SQL retry regression with the shared styles/focus changes. |
+| Release frontend publish/assets | `scripts/Test-PublishAssets.ps1` passed; required local CSS/JS/fonts/licenses matched source in the Release publish. No public deployment, full operations benchmark or Visual Studio run was claimed. |
+| Preservation/cleanup/shutdown | All 203 legacy hashes unchanged. Dedicated test fixtures were cleaned up, audit retained and temporarily stopped services restored. Final native check: zero CZone app processes, no normal/test process state files, zero Docker Desktop/backend processes, no running WSL distributions; MSSQLSERVER Running. |
+
+Intermediate failures were preserved honestly: the first run exposed the real 4.37:1 contrast defect. Later test assertions needed to wait for complete error-page loading and account for the newly intentional error-summary focus. The new cancellation scenario also needed its own sign-in after the previous scenario signed out. These test-setup issues were corrected; the final complete usability run and inventory regression both passed. No intermediate partial run is presented as a full pass.
+
+Accessibility scope is explicit in the review: rendered main-content text is sampled against resolved solid backgrounds (up to 200 matching elements/page), with keyboard, focus, labels and live-region wiring checked. This is not a manual screen-reader audit, every-hover/image contrast proof or WCAG certification. Preserve that distinction for final handover. No agent commit was made; the preceding owner checkpoint remains `b4759c7`, and these changes include the earlier uncommitted inventory slice.
+
+**Next: V1.2-M3.** Resume remaining sustained 5xx/latency alert proof, exported background-recovery links and reference-data/load measurements. Existing tracing/outage-alert evidence remains valid within its recorded scope. Visual Studio/fresh setup/full key recovery and exact friend archives remain M4/M5.
+
+## V1.2-M2 inventory usability slice — 1 November 2026
+
+Product list/detail/create/edit/stock/image journeys now carry a validated inventory return URL, preserving search, brand, category, status, sort/direction and page. Cancel/reload, validation errors and successful redirects keep that context. Only local inventory-list destinations up to 2048 characters are accepted; other destinations fall back to `/Products`. Rejected attempted model-state values are cleared so Razor does not echo an unsafe navigation field.
+
+Unavailable products now explain inactive product/brand/category and stock causes; editors can review the inactive lookup. Edit pages explain the effect of choosing an inactive lookup. Inventory returns two additive lookup-status fields used by these messages; the owning API still decides `CanOrder` and enforces Cashier visibility. No database migration or package was added. Mobile brand/category tables put status below the name and allocate more room to long names while keeping actions visible.
+
+Browser verification also uncovered a pre-existing **All products** bug: empty `active` input was replaced by the optional parameter's true default. MVC and the Inventory API now explicitly preserve the empty query value as all products. Omitting it retains the active-only default. A real inactive fixture was verified in both MVC/API All products; editor/role guards remain unchanged.
+
+| Verification actually run | Result |
+| --- | --- |
+| Debug solution build | Passed, zero warnings/errors. |
+| Final `scripts/Test-CatalogForms.ps1 -NoBuild` | Complete focused suite passed after the corrections below. All three service logins first verified trusted encrypted SQL and database isolation. |
+| Real MVC product return context | Passed create/edit/detail, validation errors, save, image upload and stock adjustments/retries; unsafe external/protocol-relative/backslash/unrelated-local/traversal-shaped destinations rejected. Actual return links retained all filter values. |
+| Availability and status | Real inactive product/brand/category fixtures showed the correct reasons and recovery links; zero-stock product showed Out of stock. Actual inactive product appeared under MVC/API All products. Cashier exclusion checks remained green. The fully reserved message is implemented but its dedicated live UI case is still pending. |
+| Headless Edge product workflow | Twelve new list/detail/edit/stock page-and-viewport cases passed at 390/768/1366. Followed real View/Edit/Cancel/Adjust/Back links, restored the filter form, checked availability/lookup guidance, keyboard/mobile navigation, local assets and no page overflow. |
+| Existing catalog browser/race regression | Twenty-two catalog layout cases passed using long synthetic lookup names, including a computed mobile name-cell width/status check. Prior lifecycle/antiforgery/version/role/audit checks, eight create/delete and eight reassignment/delete SQL races, and nested SQL retry-error regression passed. |
+| Release frontend publish/assets | `scripts/Test-PublishAssets.ps1` passed; required local CSS/JS/fonts/licenses were published and matched source hashes. This is not a full Release business suite or IDE run. |
+| Preservation/cleanup | All 203 legacy reference hashes unchanged; synthetic SQL/image fixtures removed and audit retained. Native verification found zero CZone app processes, no normal/test process state files, zero Docker Desktop/backend processes, no running WSL distributions, and MSSQLSERVER Running. |
+
+Intermediate failures: first the unsafe-URL check caught Razor preferring original attempted input over the sanitized model field; removing that navigation field's model-state value fixed the rendered form. The browser then found the All-products value becoming True. Safe query-field diagnostics isolated that default-binding problem; explicit empty-status handling in both controllers fixed it. Earlier attempts stopped their test apps and are not reported as full passes. The final complete suite and asset publish passed. Selected screenshots were reviewed under ignored `.local/inventory-usability-browser` and `.local/catalog-delete-browser`.
+
+**Next:** continue V1.2-M2 using [usability-review-v1.2.md](usability-review-v1.2.md): checkout/cart/pending/error/cancel, payment/history, reports/accounts and broader accessibility/error-state review. The fully reserved stock UI case and compound blockers remain recorded follow-ups. Full M2, operations/recovery, Visual Studio and archive handover are not complete. No agent commit was created; the owner's previous checkpoint is `b4759c7`.
 
 ## V1.2-M1 completion — 1 November 2026
 

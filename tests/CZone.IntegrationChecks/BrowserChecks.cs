@@ -1,6 +1,8 @@
 using System.Diagnostics;
+using System.Net.Http.Json;
 using System.Net.WebSockets;
 using System.Text.Json;
+using CZone.Contracts;
 using Microsoft.Extensions.Configuration;
 using static CZone.IntegrationChecks.CheckSupport;
 
@@ -9,7 +11,7 @@ namespace CZone.IntegrationChecks;
 public static class BrowserChecks
 {
     public static async Task RunAsync(IConfiguration credentials, string outputDirectory, Guid xssProductId, CZone.Contracts.ProductDto? checkoutProduct = null, Guid? historyOrderId = null, bool reports=false,
-        CZone.Contracts.LookupDto[]? catalogEntries = null)
+        CZone.Contracts.LookupDto[]? catalogEntries = null, CZone.Contracts.ProductDto? inventoryProduct = null, bool usability = false)
     {
         var executable = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft", "Edge", "Application", "msedge.exe");
         if (!File.Exists(executable)) throw new CheckFailure("Installed Edge is required for the documented browser verification.");
@@ -19,7 +21,7 @@ public static class BrowserChecks
         var start = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden };
         foreach (var argument in new[] { "--headless=new", "--disable-gpu", "--no-first-run", "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank" }) start.ArgumentList.Add(argument);
         using var browser = Process.Start(start) ?? throw new CheckFailure("Could not launch installed Edge.");
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(usability ? 8 : 5));
         try
         {
             var portFile = Path.Combine(profile, "DevToolsActivePort");
@@ -45,6 +47,11 @@ public static class BrowserChecks
                 await CheckPage(client, outputDirectory, "sign-in", width);
             }
             await SignIn(client, "admin", credentials["Seed:AdminPassword"]!);
+            if (inventoryProduct is not null)
+            {
+                await InventoryUsabilityScenarioAsync(client, outputDirectory, inventoryProduct);
+                return;
+            }
             if (catalogEntries is not null)
             {
                 await CatalogDeletionScenarioAsync(client, credentials, outputDirectory, catalogEntries);
@@ -87,8 +94,52 @@ public static class BrowserChecks
             if (checkoutProduct is not null) await CheckoutScenarioAsync(client, credentials, outputDirectory, checkoutProduct);
             if (historyOrderId.HasValue) await HistoryScenarioAsync(client, credentials, outputDirectory, historyOrderId.Value);
             if(reports) await ReportScenarioAsync(client,credentials,outputDirectory);
+            if(usability) await AccountReviewAsync(client,credentials,outputDirectory);
         }
         finally { if (!browser.HasExited) browser.Kill(entireProcessTree: true); }
+    }
+
+    private static async Task InventoryUsabilityScenarioAsync(BrowserProtocol browser, string output, CZone.Contracts.ProductDto product)
+    {
+        var browse = $"/Products?page=1&search={Uri.EscapeDataString(product.Sku)}&brand={product.BrandId}&category={product.CategoryId}&sort=price&descending=true&active=";
+        async Task Follow(string selector)
+        {
+            var href = (await browser.Evaluate($"document.querySelector({JsonSerializer.Serialize(selector)}).href")).GetString()!;
+            await browser.Evaluate($"document.querySelector({JsonSerializer.Serialize(selector)}).click(); true");
+            await browser.WaitForPath(new Uri(href).AbsolutePath);
+        }
+        async Task CheckReturn()
+        {
+            var href = (await browser.Evaluate("[...document.querySelectorAll('main a')].find(a=>a.textContent.trim()==='Back to results').href")).GetString()!;
+            var uri = new Uri(href); var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+            Require(uri.AbsolutePath == "/Products" && query["search"] == product.Sku && query["brand"] == product.BrandId.ToString() &&
+                query["category"] == product.CategoryId.ToString() && query["sort"] == "price" &&
+                query["descending"].ToString().Equals("true", StringComparison.OrdinalIgnoreCase) && query["page"] == "1" && query.ContainsKey("active") && query["active"] == "",
+                "Browser product journey lost inventory context: path=" + uri.AbsolutePath + "; keys=" + string.Join(',', query.Keys) +
+                "; all-status=" + (query.ContainsKey("active") && query["active"].ToString() == "") + "; descending=" + query["descending"] + ".");
+        }
+        foreach (var width in new[] { 390, 768, 1366 })
+        {
+            await browser.Viewport(width); await browser.Navigate(browse);
+            await CheckPage(browser, output, "filtered-inventory", width);
+            Require((await browser.Evaluate("document.querySelectorAll('tbody tr').length === 1 && document.querySelector('tbody').textContent.includes('Out of stock.')")).GetBoolean(), "Filtered list did not explain the actual zero-stock fixture.");
+            await Follow("tbody a");
+            await CheckPage(browser, output, "product-detail", width); await CheckReturn();
+            Require((await browser.Evaluate("document.querySelector('main').textContent.includes('Out of stock.')")).GetBoolean(), "Detail omitted the stock explanation.");
+            await Follow("a[href*='/Products/Edit/']");
+            await CheckPage(browser, output, "edit-product", width); await CheckReturn();
+            Require((await browser.Evaluate("document.querySelector('main').textContent.includes('Choosing an inactive brand or category') && document.querySelector('input[name=\"ReturnUrl\"]').value.startsWith('/Products?')")).GetBoolean(), "Edit omitted lookup guidance or return context.");
+            await Follow("a[href*='/Products/Details/']");
+            await CheckReturn();
+            await Follow("a[href*='/Products/Adjust/']");
+            await CheckPage(browser, output, "adjust-stock", width);
+            Require((await browser.Evaluate("document.querySelector('input[name=\"ReturnUrl\"]').value.includes('active=')")).GetBoolean(), "Stock form lost all-status return context.");
+            await Follow("a[href*='/Products/Details/']"); await CheckReturn();
+            await browser.Evaluate("[...document.querySelectorAll('main a')].find(a=>a.textContent.trim()==='Back to results').click(); true");
+            await browser.WaitForPath("/Products");
+            Require((await browser.Evaluate("document.querySelector('#Search').value === " + JsonSerializer.Serialize(product.Sku) + " && document.querySelector('#Sort').value === 'price' && document.querySelector('#Active').value === ''")).GetBoolean(), "Back to results did not restore the filtered inventory form.");
+        }
+        Pass("browser: 12 inventory list/detail/edit/stock layouts at 390/768/1366; actual View/Edit/Cancel/Adjust/Back links retain all filters, sort/page and all-status context; availability and lookup guidance");
     }
 
     private static async Task CatalogDeletionScenarioAsync(BrowserProtocol browser, IConfiguration credentials, string output, CZone.Contracts.LookupDto[] entries)
@@ -105,6 +156,8 @@ public static class BrowserChecks
                 await CheckPage(browser, output, kind, width);
                 Require((await browser.Evaluate("!!document.querySelector('a[aria-label=" + JsonSerializer.Serialize("Delete " + item.Name) + "]')")).GetBoolean(), "Catalog delete control missing an accessible name.");
                 Require((await browser.Evaluate("document.querySelector('#catalog-status').value === 'active' && document.querySelector('#catalog-search').value === " + JsonSerializer.Serialize(item.Name.ToLowerInvariant()) + " && document.querySelectorAll('tbody tr').length === 1")).GetBoolean(), "Catalog filters did not retain values or isolate the matching row.");
+                if (width == 390)
+                    Require((await browser.Evaluate("document.querySelector('tbody td').getBoundingClientRect().width >= 150 && getComputedStyle(document.querySelector('tbody td:nth-child(2)')).display === 'none' && getComputedStyle(document.querySelector('tbody td:first-child .badge')).display !== 'none'")).GetBoolean(), "Mobile lookup row did not give long names readable space/status.");
                 await browser.Navigate(confirmation);
                 await CheckPage(browser, output, "delete-" + kind, width);
                 Require((await browser.Evaluate("document.querySelector('main h2').textContent.trim() === " + JsonSerializer.Serialize(item.Name) + " && document.querySelector('form[action=\"/Catalog/Delete\"] button').type === 'submit'")).GetBoolean(), "Delete confirmation did not identify the entry/action.");
@@ -146,14 +199,31 @@ public static class BrowserChecks
         foreach(var page in new[]{("sales-report","/Reports/Sales?from=2027-01-10&to=2027-01-10"),("stock-report","/Reports/Stock"),("audit-records","/Audit")})
         foreach(var width in new[]{390,768,1366}) { await browser.Viewport(width); await browser.Navigate(page.Item2); await CheckPage(browser,output,page.Item1,width); }
         foreach(var service in new[]{"Orders","Identity","Inventory"}) { await browser.Navigate("/Audit?service="+service); Require((await browser.Evaluate("document.body.textContent.includes('Audit records') && !!document.querySelector('tbody tr') && document.querySelector('#EventAction').value === ''")).GetBoolean(),"Owned service audit UI did not show persisted events with an empty action filter."); }
+        await browser.Navigate("/Reports/Stock");
+        Require((await browser.Evaluate("document.querySelector('#Brand').tagName==='SELECT' && document.querySelector('#Category').tagName==='SELECT' && document.querySelector('#Brand').options.length>1")).GetBoolean(),"Stock report still requires typed lookup identifiers.");
+        await browser.Evaluate("document.querySelector('#Search').value='usability-definitely-no-match';document.querySelector('main form').requestSubmit();true");
+        await WaitFor(browser,"document.querySelector('main').textContent.includes('No matching active products')","Filtered report empty state missing.");
+        Require((await browser.Evaluate("new URL(document.querySelector('a[href*=\"StockCsv\"]').href).searchParams.get('search')==='usability-definitely-no-match'")).GetBoolean(),"Stock export lost visible report filters.");
+        await browser.Navigate("/Reports/Sales?from=2027-02-01&to=2027-01-01");
+        Require((await browser.Evaluate("document.activeElement.classList.contains('validation-summary-errors') && document.querySelector('#From').value==='2027-02-01' && document.querySelector('#To').value==='2027-01-01'")).GetBoolean(),"Invalid report period lost error focus or filters.");
+        await browser.Navigate("/Reports/Sales?from=2027-01-10&to=2027-01-10");
+        Require((await browser.Evaluate("fetch(document.querySelector('a[href*=\"SalesCsv\"]').href).then(async r=>r.ok && r.headers.get('content-type').includes('text/csv') && !(await r.text()).includes('+923001234567'))")).GetBoolean(),"MVC sales export did not deliver a masked CSV.");
         await SignOut(browser);
         await SignIn(browser,"cashier",credentials["Seed:CashierPassword"]!);
         await browser.Navigate("/Reports/Sales?from=2027-01-10&to=2027-01-10");
         Require((await browser.Evaluate("document.body.textContent.includes('120.00') && document.body.textContent.includes('80.00')")).GetBoolean(),"Cashier report did not show owned sales/cash figures.");
         await browser.Navigate("/Audit","/Account/AccessDenied"); await SignOut(browser);
         await SignIn(browser,"inventory",credentials["Seed:InventoryPassword"]!);
+        await browser.Navigate("/Reports/Stock");
+        await Milestone3Checks.RestartOrdersAsync(service:"Inventory.Api",stopOnly:true);
+        try
+        {
+            await browser.Navigate("/Reports/Stock");
+            Require((await browser.Evaluate("document.querySelector('main').textContent.includes('Stock report unavailable') && document.activeElement.classList.contains('validation-summary-errors')")).GetBoolean(),"Report outage did not show focused recovery feedback.");
+        }
+        finally { await Milestone3Checks.RestartOrdersAsync(service:"Inventory.Api"); }
         await browser.Navigate("/Reports/Stock"); await browser.Navigate("/Reports/Sales","/Account/AccessDenied"); await SignOut(browser);
-        Pass("browser: sales/stock/audit at 390/768/1366, all service audit views, real Cashier sales/cash figures and role denials");
+        Pass("browser: sales/stock/audit at three widths, lookup selectors/empty filters/export context, invalid dates/error focus, masked MVC CSV, report dependency outage/recovery, Cashier figures and role denials");
     }
 
     private static async Task HistoryScenarioAsync(BrowserProtocol browser, IConfiguration credentials, string output, Guid id)
@@ -166,7 +236,28 @@ public static class BrowserChecks
         Require((await browser.Evaluate("getComputedStyle(document.querySelector('.topbar')).display === 'none' && getComputedStyle(document.querySelector('#print-receipt')).display === 'none'")).GetBoolean(),"Receipt print stylesheet did not hide controls/navigation.");
         await browser.Call("Emulation.setEmulatedMedia",new { media="screen" });
         await browser.Navigate("/Orders/Details/"+id);
-        await browser.Evaluate("document.querySelector('#Amount').value='12.50'; document.querySelector('#cash-payment-form').requestSubmit(); true");
+        await browser.Evaluate("document.querySelector('#Amount').value='101.00';true");
+        Require((await browser.Evaluate("document.querySelector('#Amount').validity.rangeOverflow && document.querySelector('#payment-guidance').textContent.includes('100.00')")).GetBoolean(),"Payment form omitted its current balance limit.");
+        var paymentKey=(await browser.Evaluate("document.querySelector('#Key').value")).GetString();
+        await browser.Evaluate("document.querySelector('#cash-payment-form').submit();true");
+        await WaitFor(browser,"document.readyState==='complete' && !!document.querySelector('.validation-summary-errors')","Server overpayment feedback missing.");
+        Require((await browser.Evaluate("document.activeElement.classList.contains('validation-summary-errors') && document.querySelector('#Amount').value==='101.00' && document.querySelector('#Key').value==="+JsonSerializer.Serialize(paymentKey))).GetBoolean(),"Overpayment feedback lost focus, amount or retry reference.");
+        await browser.Navigate("/Orders/Details/"+id);
+        await browser.Evaluate("document.querySelector('#Amount').value='12.50';document.querySelector('#Key').remove();document.querySelector('#cash-payment-form').submit();true");
+        await WaitFor(browser,"document.readyState==='complete' && document.body.textContent.includes('payment reference is missing')","Missing payment reference was not rejected.");
+        Require((await browser.Evaluate("document.querySelector('#Key').value==='00000000-0000-0000-0000-000000000000' && document.querySelector('#cash-payment-form button').disabled")).GetBoolean(),"Missing payment reference was silently replaced.");
+        await browser.Navigate("/Orders/Details/"+id);
+        paymentKey=(await browser.Evaluate("document.querySelector('#Key').value")).GetString();
+        await Milestone3Checks.RestartOrdersAsync(stopOnly:true);
+        try
+        {
+            var action=(await browser.Evaluate("document.querySelector('#cash-payment-form').action")).GetString()!;
+            await browser.Evaluate("document.querySelector('#Amount').value='12.50';document.querySelector('#cash-payment-form').requestSubmit();true");
+            await browser.WaitForPath(new Uri(action).AbsolutePath);
+            Require((await browser.Evaluate("document.querySelector('h1').textContent==='Order unavailable' && document.querySelector('#Key').value==="+JsonSerializer.Serialize(paymentKey)+" && document.querySelector('#Amount').value==='12.50' && document.body.textContent.includes('Retry same payment')")).GetBoolean(),"Uncertain payment lost its original amount/reference.");
+        }
+        finally { await Milestone3Checks.RestartOrdersAsync(); }
+        await browser.Evaluate("document.querySelector('main form').requestSubmit();true");
         var recorded=false;
         for(var attempt=0;attempt<100;attempt++) { await Task.Delay(100); try { recorded=(await browser.Evaluate("document.readyState==='complete' && document.body.textContent.includes('Cash payment recorded') && document.body.textContent.includes('87.50')")).GetBoolean(); } catch(CheckFailure) { } if(recorded) break; }
         Require(recorded,"MVC cash payment/redirect did not display the persisted balance.");
@@ -174,7 +265,7 @@ public static class BrowserChecks
         await SignIn(browser,"inventory",credentials["Seed:InventoryPassword"]!);
         await browser.Navigate("/Orders","/Account/AccessDenied");
         await SignOut(browser);
-        Pass("browser: history/detail/receipt at 390/768/1366, masked receipt HTML, print CSS, real antiforgery cash payment and InventoryManager denial");
+        Pass("browser: history/detail/receipt at 390/768/1366, masked receipt/print, balance guidance, server overpayment and error focus, missing key rejection, API-outage same-payment retry, real cash effect and InventoryManager denial");
     }
 
     private static async Task CheckoutScenarioAsync(BrowserProtocol browser, IConfiguration credentials, string output, CZone.Contracts.ProductDto product)
@@ -187,6 +278,29 @@ public static class BrowserChecks
             if ((await browser.Evaluate("!!document.querySelector('.add-cart[data-id=\"" + product.Id + "\"]')")).GetBoolean()) break;
             await Task.Delay(100);
         }
+        await browser.Evaluate("document.querySelector('.add-cart[data-id=\""+product.Id+"\"]').click();true");
+        Require((await browser.Evaluate("document.activeElement.classList.contains('cart-quantity') && document.querySelector('#cart-announcement').textContent.includes('Added')")).GetBoolean(),"Add-to-cart focus/announcement failed.");
+        await browser.Evaluate("document.querySelector('.remove-cart').click();true");
+        Require((await browser.Evaluate("document.activeElement.id==='checkout-search' && document.querySelector('#cart-announcement').textContent.includes('Removed')")).GetBoolean(),"Remove-cart focus/announcement failed.");
+        await browser.Evaluate("document.querySelector('.add-cart[data-id=\""+product.Id+"\"]').click();document.querySelector('#DiscountAmount').value='11';document.querySelector('#DiscountAmount').dispatchEvent(new Event('input',{bubbles:true}));true");
+        Require((await browser.Evaluate("document.querySelector('#confirm-checkout').disabled && document.querySelector('#cart-feedback').textContent.includes('discount cannot exceed')")).GetBoolean(),"Discount feedback was not specific.");
+        await browser.Evaluate("document.querySelector('#DiscountAmount').value='0';document.querySelector('#InitialPaidAmount').value='11';document.querySelector('#InitialPaidAmount').dispatchEvent(new Event('input',{bubbles:true}));true");
+        Require((await browser.Evaluate("document.querySelector('#confirm-checkout').disabled && document.querySelector('#cart-feedback').textContent.includes('payment cannot exceed')")).GetBoolean(),"Payment feedback was not specific.");
+        await browser.Evaluate("document.querySelector('#InitialPaidAmount').value='0';window.czoneRealFetch=window.fetch;window.czoneOldReady=false;window.fetch=async(...args)=>{const response=await window.czoneRealFetch(...args);if(String(args[0]).includes('no-match')){const body=await response.text();window.czoneOldReady=true;await new Promise(r=>setTimeout(r,500));return new Response(body,{status:response.status,headers:response.headers});}return response;};document.querySelector('#checkout-search').value='no-match';document.querySelector('#checkout-search-button').click();true");
+        await WaitFor(browser,"window.czoneOldReady","Delayed real search fixture did not start.");
+        await browser.Evaluate("document.querySelector('#checkout-search').value="+JsonSerializer.Serialize(product.Sku)+";document.querySelector('#checkout-search-button').click();true");
+        await WaitFor(browser,"!!document.querySelector('.add-cart[data-id=\""+product.Id+"\"]') && document.querySelector('#checkout-results').getAttribute('aria-busy')==='false'","Latest search did not complete.");
+        await Task.Delay(600);
+        Require((await browser.Evaluate("!!document.querySelector('.add-cart[data-id=\""+product.Id+"\"]')")).GetBoolean(),"Older search replaced the latest real results.");
+        await browser.Evaluate("window.fetch=()=>Promise.reject(new TypeError('Synthetic network outage'));document.querySelector('#checkout-search-button').click();true");
+        await WaitFor(browser,"document.querySelector('#search-feedback').textContent.includes('unavailable')","Search outage feedback missing.");
+        Require((await browser.Evaluate("document.querySelector('#checkout-cart').rows.length===1")).GetBoolean(),"Search outage discarded the cart.");
+        await browser.Evaluate("window.fetch=window.czoneRealFetch;document.querySelector('#CustomerName').value='M3-MissingReference';document.querySelector('#CustomerPhone').value='03001234567';document.querySelector('#IdempotencyKey').remove();document.querySelector('#checkout-form').submit();true");
+        await WaitFor(browser,"document.readyState==='complete' && document.body.textContent.includes('checkout reference is missing')","Missing checkout reference was not rejected.");
+        Require((await browser.Evaluate("document.activeElement.classList.contains('validation-summary-errors') && document.querySelector('#IdempotencyKey').value==='00000000-0000-0000-0000-000000000000' && document.querySelector('#confirm-checkout').disabled")).GetBoolean(),"Missing checkout reference was silently replaced or errors were unfocused.");
+        await browser.Navigate("/Checkout");
+        await browser.Evaluate("document.querySelector('#checkout-search').value="+JsonSerializer.Serialize(product.Sku)+";document.querySelector('#checkout-search-button').click();true");
+        await WaitFor(browser,"!!document.querySelector('.add-cart[data-id=\""+product.Id+"\"]')","Fresh checkout fixture not found.");
         await browser.Evaluate("document.querySelector('.add-cart[data-id=\"" + product.Id + "\"]').click(); document.querySelector('#CustomerName').value='M3-Browser Customer'; document.querySelector('#CustomerPhone').value='03001234567'; document.querySelector('#DiscountAmount').value='1.00'; document.querySelector('#InitialPaidAmount').value='5.00'; document.querySelector('#InitialPaidAmount').dispatchEvent(new Event('input',{bubbles:true})); true");
         Require((await browser.Evaluate("document.querySelector('#ExpectedGrandTotal').value === '9.00' && !document.querySelector('#confirm-checkout').disabled")).GetBoolean(), "Browser cart total/confirmation feedback failed.");
         var originalKey = (await browser.Evaluate("document.querySelector('#IdempotencyKey').value")).GetString();
@@ -221,6 +335,14 @@ public static class BrowserChecks
                 await CheckPage(browser, output, "checkout-pending", width);
             }
             Require((await browser.Evaluate("document.querySelector('#processing-state').textContent.trim() === 'Pending' && !document.body.textContent.includes('03001234567') && !document.body.textContent.includes('+923001234567')")).GetBoolean(), "Pending page exposed full phone or invented confirmation.");
+            if (product.OnHand==1)
+            {
+                await ReservedAvailabilityAsync(browser,credentials,output,product);
+                await browser.Navigate(path);
+                await browser.Evaluate("window.czonePollFetch=window.fetch;window.fetch=()=>Promise.reject(new TypeError('Synthetic poll outage'));true");
+                await WaitFor(browser,"document.querySelector('#processing-message').textContent.includes('temporarily unavailable')","Polling outage did not explain recovery.");
+                await browser.Evaluate("window.fetch=window.czonePollFetch;true");
+            }
         }
         // A worker already at this crash-test barrier waits until process cancellation, not file deletion.
         // Restart in finally as well, so a failed page assertion cannot leave cleanup behind a paused worker.
@@ -241,6 +363,74 @@ public static class BrowserChecks
         }
         await SignOut(browser);
         Pass("browser checkout: search/add cart, exact displayed total, authenticated antiforgery submit, durable pending page, masked phone and polling to actual confirmation with correct paid/due");
+        if(product.OnHand==1) await CancellationReviewAsync(browser,credentials,product);
+    }
+
+    private static async Task ReservedAvailabilityAsync(BrowserProtocol browser,IConfiguration credentials,string output,ProductDto product)
+    {
+        using var check=new CheckSupport();
+        var admin=(await check.Login("admin",credentials["Seed:AdminPassword"]!)).AccessToken;
+        async Task<ProductDto> Read()
+        {
+            using var response=await check.Call(CheckSupport.InventoryUrl,HttpMethod.Get,"/api/v1/products/"+product.Id,token:admin);
+            await Expect(response,200,"reserved availability fixture");return (await response.Content.ReadFromJsonAsync<ProductDto>())!;
+        }
+        var current=await Read();
+        for(var attempt=0;attempt<60 && current.Reserved!=1;attempt++){await Task.Delay(100);current=await Read();}
+        Require(current.OnHand==1 && current.Reserved==1 && current.Available==0,"Live checkout did not reserve all fixture stock.");
+        await SignIn(browser,"admin",credentials["Seed:AdminPassword"]!);
+        foreach(var width in new[]{390,768,1366})
+        {
+            await browser.Viewport(width);await browser.Navigate("/Products/Details/"+product.Id);
+            await CheckPage(browser,output,"fully-reserved-stock",width);
+            Require((await browser.Evaluate("document.querySelector('main').textContent.includes('All stock is currently reserved.')")).GetBoolean(),"Fully reserved stock explanation missing.");
+        }
+        async Task SetProduct(bool active)
+        {
+            var item=await Read();using var response=await check.Call(CheckSupport.InventoryUrl,HttpMethod.Put,"/api/v1/products/"+item.Id,
+                new UpdateProductRequest(item.Name,item.Description,item.BrandId,item.CategoryId,item.UnitPrice,item.ReorderThreshold,active),admin,item.Version);
+            await Expect(response,200,"compound availability product status");
+        }
+        async Task SetBrand(bool active)
+        {
+            using var response=await check.Call(CheckSupport.InventoryUrl,HttpMethod.Get,"/api/v1/brands",token:admin);
+            await Expect(response,200,"compound availability brand read");var brand=(await response.Content.ReadFromJsonAsync<LookupDto[]>())!.Single(item=>item.Id==product.BrandId);
+            using var changed=await check.Call(CheckSupport.InventoryUrl,HttpMethod.Put,"/api/v1/brands/"+brand.Id,new LookupInput(brand.Name,active),admin,brand.Version);
+            await Expect(changed,200,"compound availability brand status");
+        }
+        try
+        {
+            await SetProduct(false);await SetBrand(false);await browser.Navigate("/Products/Details/"+product.Id);
+            Require((await browser.Evaluate("['Product is inactive.','Brand is inactive.','All stock is currently reserved.'].every(t=>document.querySelector('main').textContent.includes(t))")).GetBoolean(),"Compound availability omitted a blocking reason.");
+        }
+        finally { await SetBrand(true);await SetProduct(true); }
+        await SignOut(browser);await SignIn(browser,"cashier",credentials["Seed:CashierPassword"]!);
+        Pass("live checkout reservation: fully reserved stock at three viewports and compound product/brand/reservation reasons, with original fixture states restored");
+    }
+
+    private static async Task CancellationReviewAsync(BrowserProtocol browser,IConfiguration credentials,ProductDto product)
+    {
+        await SignIn(browser,"cashier",credentials["Seed:CashierPassword"]!);
+        using var check=new CheckSupport();var admin=(await check.Login("admin",credentials["Seed:AdminPassword"]!)).AccessToken;
+        using(var stock=await check.Call(CheckSupport.InventoryUrl,HttpMethod.Post,"/api/v1/products/"+product.Id+"/stock-adjustments",new AdjustStockRequest(1,"Synthetic cancellation review receipt"),admin,key:Guid.NewGuid()))
+            await Expect(stock,200,"cancellation fixture receipt");
+        await browser.Navigate("/Checkout");
+        await browser.Evaluate("document.querySelector('#checkout-search').value="+JsonSerializer.Serialize(product.Sku)+";document.querySelector('#checkout-search-button').click();true");
+        await WaitFor(browser,"!!document.querySelector('.add-cart[data-id=\""+product.Id+"\"]')","Cancellation product not found.");
+        await browser.Evaluate("document.querySelector('.add-cart[data-id=\""+product.Id+"\"]').click();document.querySelector('#CustomerName').value='M3-Cancel Review';document.querySelector('#CustomerPhone').value='03001234567';true");
+        var root=Path.Combine(credentials["LocalProfile:DataRoot"]!,"fault-barriers");Directory.CreateDirectory(root);
+        await File.WriteAllTextAsync(Path.Combine(root,"after-reserve.pause"),"armed");
+        try
+        {
+            await browser.Evaluate("document.querySelector('#checkout-form').requestSubmit();true");
+            await WaitFor(browser,"!!document.querySelector('#order-status[data-pending=\"true\"]')","Cancellation order did not reach Pending.");
+            await browser.Evaluate("document.querySelector('form[action*=\"/Checkout/Cancel\"]').requestSubmit();true");
+            await WaitFor(browser,"document.querySelector('#processing-state')?.textContent.trim()==='Cancelled'","Pending order cancellation was not reflected.");
+            Require((await browser.Evaluate("!document.querySelector('#cash-payment-form') && document.body.textContent.includes('Cancellation recorded')")).GetBoolean(),"Cancelled order showed incorrect next action.");
+        }
+        finally { await Milestone3Checks.RestartOrdersAsync("after-reserve"); }
+        await SignOut(browser);
+        Pass("cart focus/specific validation, real delayed-search ordering/search outage, missing checkout key, pending polling outage and actual pending cancellation");
     }
 
     private static async Task SignIn(BrowserProtocol browser, string username, string password)
@@ -256,13 +446,19 @@ public static class BrowserChecks
     }
     private static async Task CheckPage(BrowserProtocol browser, string output, string label, int width)
     {
+        await CheckContrast(browser, label);
         var layout = await browser.Evaluate("document.fonts.ready.then(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,bootstrap:typeof bootstrap,icons:getComputedStyle(document.querySelector('.brand-mark i'),'::before').fontFamily,external:performance.getEntriesByType('resource').filter(r=>!r.name.startsWith(location.origin)).length}))");
         var screenshot = await browser.Call("Page.captureScreenshot", new { format = "png", captureBeyondViewport = true });
         await File.WriteAllBytesAsync(Path.Combine(output, $"{label}-{width}.png"), Convert.FromBase64String(screenshot.GetProperty("data").GetString()!));
         Require(layout.GetProperty("scroll").GetInt32() <= width && layout.GetProperty("bootstrap").GetString() == "object" &&
             layout.GetProperty("icons").GetString()!.Contains("bootstrap-icons", StringComparison.Ordinal) && layout.GetProperty("external").GetInt32() == 0,
             $"{label} {width}px: overflow or local asset failure (scroll={layout.GetProperty("scroll")}, bundle={layout.GetProperty("bootstrap")}, external={layout.GetProperty("external")}).");
-        await browser.Key("Tab", 9);
+        if ((await browser.Evaluate("!!document.querySelector('.validation-summary-errors')")).GetBoolean())
+        {
+            Require((await browser.Evaluate("document.activeElement.classList.contains('validation-summary-errors')")).GetBoolean(),label+": error summary did not receive focus.");
+            await browser.Evaluate("document.querySelector('.skip-link').focus();true");
+        }
+        else await browser.Key("Tab", 9);
         Require((await browser.Evaluate("document.activeElement.classList.contains('skip-link')")).GetBoolean(), $"{label} {width}px: skip-link focus failed.");
         if (width < 992)
         {
@@ -272,6 +468,60 @@ public static class BrowserChecks
             await browser.Key("Escape", 27); await Task.Delay(400);
             Require((await browser.Evaluate("!document.querySelector('#navigation').classList.contains('show') && document.activeElement.getAttribute('aria-label') === 'Open navigation'")).GetBoolean(), "Mobile navigation did not close/restore focus.");
         }
+    }
+
+    private static async Task WaitFor(BrowserProtocol browser, string expression, string label)
+    {
+        for (var attempt=0;attempt<100;attempt++)
+        {
+            try { if ((await browser.Evaluate(expression)).GetBoolean()) return; } catch (CheckFailure) { }
+            await Task.Delay(100);
+        }
+        throw new CheckFailure(label);
+    }
+
+    private static async Task CheckContrast(BrowserProtocol browser, string label)
+    {
+        var failures=await browser.Evaluate("""
+            (()=>{
+                const rgb=s=>(s.match(/[\d.]+/g)||[]).map(Number);
+                const over=(a,b)=>{const t=a[3]??1;return [0,1,2].map(i=>a[i]*t+b[i]*(1-t));};
+                const lum=c=>c.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
+                return [...document.querySelectorAll('main h1,main h2,main h3,main p,main label,main a,main button,main th,main td,main dt,main dd')]
+                    .filter(e=>e.getClientRects().length && e.textContent.trim() && !e.closest('[disabled],[aria-hidden="true"]') && getComputedStyle(e).visibility==='visible')
+                    .slice(0,200).flatMap(e=>{
+                        const style=getComputedStyle(e), parents=[];for(let p=e;p;p=p.parentElement) parents.unshift(p);
+                        let bg=[255,255,255];for(const p of parents) bg=over(rgb(getComputedStyle(p).backgroundColor),bg);
+                        const fg=over(rgb(style.color),bg),a=lum(fg),b=lum(bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+                        const large=parseFloat(style.fontSize)>=24 || (parseFloat(style.fontSize)>=18.66 && parseInt(style.fontWeight)>=700);
+                        return ratio+.01>=(large?3:4.5)?[]:[{tag:e.tagName,classes:e.className,ratio:Math.round(ratio*100)/100}];
+                    });
+            })()
+            """);
+        Require(failures.GetArrayLength()==0,label+": sampled main-content text contrast failed: "+failures.GetRawText());
+    }
+
+    private static async Task AccountReviewAsync(BrowserProtocol browser, IConfiguration credentials, string output)
+    {
+        await SignIn(browser,"admin",credentials["Seed:AdminPassword"]!);
+        foreach(var page in new[]{("account-change","/Account/ChangePassword"),("staff-create","/Staff/Create")})
+        foreach(var width in new[]{390,768,1366}) { await browser.Viewport(width);await browser.Navigate(page.Item2);await CheckPage(browser,output,page.Item1,width); }
+        await browser.Navigate("/Staff/Create");
+        await browser.Evaluate("document.querySelector('form[action=\"/Staff/Save\"]').submit(); true");
+        await WaitFor(browser,"document.readyState==='complete' && !!document.querySelector('.validation-summary-errors')","Staff invalid form feedback missing.");
+        Require((await browser.Evaluate("document.activeElement.classList.contains('validation-summary-errors') && document.querySelector('input[type=password]').value === ''")).GetBoolean(),"Staff validation focus/password clearing failed.");
+        await SignOut(browser);
+        foreach(var page in new[]{("account-recovery","/Account/ForgotPassword"),("account-reset","/Account/ResetPassword")})
+        foreach(var width in new[]{390,768,1366}) { await browser.Viewport(width);await browser.Navigate(page.Item2);await CheckPage(browser,output,page.Item1,width); }
+        await browser.Navigate("/Account/SignIn");
+        await browser.Evaluate("document.querySelector('#Username').value='usability-no-such-user';document.querySelector('#Password').value='synthetic-wrong-password';document.querySelector('form[action=\"/Account/SignIn\"]').requestSubmit();true");
+        await WaitFor(browser,"document.readyState==='complete' && !!document.querySelector('.validation-summary-errors')","Sign-in failure feedback missing.");
+        Require((await browser.Evaluate("document.activeElement.classList.contains('validation-summary-errors') && document.querySelector('#Username').value==='usability-no-such-user' && document.querySelector('#Password').value===''")).GetBoolean(),"Sign-in errors lost focus/input or retained password.");
+        await browser.Navigate("/Account/ForgotPassword");
+        await browser.Evaluate("document.querySelector('#Email').value='usability-missing@czone.example.invalid';document.querySelector('form').requestSubmit();true");
+        await WaitFor(browser,"document.body.textContent.includes('If the account is eligible')","Generic recovery feedback missing.");
+        Require((await browser.Evaluate("document.body.textContent.includes('administrator') && !document.body.textContent.includes('does not exist')")).GetBoolean(),"Recovery revealed account existence or omitted next action.");
+        Pass("account/staff review: 12 layouts, failed sign-in/staff validation focus and secret clearing, generic recovery feedback; sampled text contrast on reviewed pages");
     }
 }
 

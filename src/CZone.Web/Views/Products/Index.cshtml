@@ -2,7 +2,7 @@
 @using CZone.Contracts
 @{ ViewData["Title"] = "Inventory"; var editor = User.IsInRole(StaffRoles.Admin) || User.IsInRole(StaffRoles.InventoryManager); }
 <div class="page-heading"><div><p class="eyebrow">CATALOG &amp; STOCK</p><h1>Inventory</h1><p class="text-secondary mb-0">Live catalog from the Inventory API. DEMO SKUs are synthetic development fixtures.</p></div>
-@if (editor) { <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Add product</a> }</div>
+@if (editor) { <a asp-action="Create" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-primary"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Add product</a> }</div>
 <div asp-validation-summary="All" class="alert-validation" role="alert"></div>
 <section class="panel">
     <form asp-action="Index" method="get" class="filter-bar">
@@ -21,7 +21,7 @@
         <div class="table-responsive"><table class="table align-middle catalog-table"><caption class="visually-hidden">Filtered inventory products</caption><thead><tr><th scope="col">Product</th><th scope="col">Brand / category</th><th scope="col">Price · PKR</th><th scope="col">Available</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead><tbody>
         @foreach (var item in Model.Products.Items)
         {
-            <tr><td><strong>@item.Name</strong><small class="d-block text-secondary">@item.Sku</small></td><td>@item.Brand<small class="d-block text-secondary">@item.Category</small></td><td class="money">@item.UnitPrice.ToString("N2")</td><td><strong>@item.Available</strong>@if (editor && item.Available <= item.ReorderThreshold) { <span class="badge text-bg-warning ms-2">Low stock</span> }</td><td><span class="badge @(item.CanOrder ? "text-bg-success" : "text-bg-secondary")">@(item.CanOrder ? "Available" : "Not orderable")</span></td><td><a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">View</a></td></tr>
+            <tr><td><strong>@item.Name</strong><small class="d-block text-secondary">@item.Sku</small></td><td>@item.Brand<small class="d-block text-secondary">@item.Category</small></td><td class="money">@item.UnitPrice.ToString("N2")</td><td><strong>@item.Available</strong>@if (editor && item.Available <= item.ReorderThreshold) { <span class="badge text-bg-warning ms-2">Low stock</span> }</td><td><span class="badge @(item.CanOrder ? "text-bg-success" : "text-bg-secondary")">@(item.CanOrder ? "Available" : "Not orderable")</span>@if (!item.CanOrder) { @foreach (var reason in ProductAvailability.Reasons(item)) { <small class="d-block">@reason</small> } }</td><td><a asp-action="Details" asp-route-id="@item.Id" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-sm btn-outline-primary" aria-label="View @item.Name">View</a></td></tr>
         }
         </tbody></table></div>
     }

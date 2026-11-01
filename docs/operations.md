@@ -1,10 +1,10 @@
-# Local tracing, metrics and alert setup — milestone 5 in progress
+# Local tracing, metrics and alert setup — V1.2-M3 in progress
 
 The digest-pinned stack and final live operations suite passed after reboot: real MVC/API/SQL checkout tracing, private-value checks, live metrics/Grafana queries, API/database outage alerts with Firing/Resolved SMTP delivery and Identity reset mail. See progress.md for exact scope and corrected failures. Milestone 5 remains open for benchmarks, full recovery, remaining alert/trace assertions and handover/OOAD work.
 
 ## One-time Docker setup
 
-The initial 31 October check found neither Docker Desktop nor an installed WSL runtime. The owner subsequently reported installing them and needing a reboot; post-reboot readiness is still unverified. For a fresh machine, follow [Docker's Windows instructions](https://docs.docker.com/desktop/setup/install/windows-install/) and [WSL backend requirements](https://docs.docker.com/desktop/features/wsl/). Use the WSL 2 backend and Linux containers. Docker currently requires WSL 2.1.5 or later; prefer the current WSL update. A separate Ubuntu distribution is unnecessary. Keep the repository in Windows.
+The initial 31 October check found neither Docker Desktop nor an installed WSL runtime; installation and post-reboot readiness were subsequently verified. The recovery-trace run on 1 November used the installed Engine 29.9.2 and Compose 5.6.1 successfully. For a fresh machine, follow [Docker's Windows instructions](https://docs.docker.com/desktop/setup/install/windows-install/) and [WSL backend requirements](https://docs.docker.com/desktop/features/wsl/) for current prerequisites. Use the WSL 2 backend and Linux containers; a separate Ubuntu distribution is unnecessary. Keep the repository in Windows.
 
 In **Administrator PowerShell**:
 
@@ -85,4 +85,30 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test-Liv
 
 It uses separate test data/profile/rules, restores dependencies in `finally`, removes its temporary rules and stops its native apps. It leaves the operations containers available for historical evidence inspection; use `Stop-Observability.ps1` afterward. At the current handoff all apps and these containers were stopped, with volumes/password preserved. The final summary and checked trace are ignored under `.local/operations-evidence`. See [demo-operations.md](demo-operations.md) for exact behavior and limitations.
 
-Remaining acceptance work: sustained 5xx/latency rules with adequate samples, exported background-recovery link assertions, the reference-data benchmark, complete all-key/fresh-Windows recovery, clean setup/hosted CI, remaining API/screenshots/demo evidence and editable OOAD artifacts. SMTP delivery is now proven; reset token expiry/reuse remain earlier account-suite evidence and were not repeated over SMTP in this slice.
+## Focused background-recovery tracing proof
+
+With Docker Desktop running:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test-RecoveryTracing.ps1
+```
+
+This verifies the dedicated test SQL profile, starts the existing pinned operations stack and isolated apps, and submits an authenticated checkout with a known W3C trace context. The existing test-only after-reserve barrier keeps it Pending. The check reads the owning database's persisted acceptance context, waits for that acceptance span to export, restarts the owned Orders test process and clears the barrier. It uses the confirmation audit's trace ID to retrieve the actual background trace from Jaeger.
+
+The final run passed: a separate **21-span** recovery trace linked the exact persisted acceptance trace/span, preserved the Orders-to-Inventory HTTP parent chain and both services' SQL spans, and produced one stock/payment effect (3 units to 2, reserved 0, one initial payment). Both trace bodies passed the scoped private-value and prohibited SQL/query-field checks. The source already emitted the correct link; this slice adds verification rather than changing business behavior.
+
+Evidence is ignored under `.local/operations-evidence`: `recovery-acceptance-trace.json`, `recovery-background-trace.json` and `recovery-result.json`. These are local checked artifacts, not files to publish automatically. No Grafana credential or reset-mail body is read/exported by this focused harness. It stops its native apps and this project's containers in `finally`, preserving volumes; Docker Desktop itself is left to the caller. The agent also shut Desktop/WSL down at handoff.
+
+Limit: the test deliberately waits for the acceptance span to reach Jaeger before killing the process. It proves persisted context and exported recovery linkage, not lossless in-memory telemetry delivery if a process is killed before its exporter flushes. Previous MVC checkout/log evidence remains separate. This is not a performance benchmark or an error/latency alert test.
+
+## Sustained error-rate and latency rule check
+
+With Docker Desktop running, `scripts/Test-SustainedAlerts.ps1` runs a disposable HTTP host on a dynamically assigned loopback port. It uses the same CZone request histogram/export path and a unique test-profile service name. No business app, database, production fault endpoint or sales/inventory mutation is needed.
+
+The harness copies the source error/latency rules into an owned temporary Grafana folder. It changes only their test/service selection and identifiers; the >5% unexpected 5xx threshold, >2-second p95 threshold, >=20 completed requests per rolling minute and two-minute pending duration remain. Eight clients first establish a healthy baseline, then receive actual 500 responses delayed by 2.5 seconds. The test checks matching service-labelled Firing states, adequate Prometheus samples and local Mailpit firing delivery for both rules. It then serves fast 409 responses and checks metric recovery, inactive rules and both resolved notifications. Source development rules are not edited.
+
+The final live run passed: both alerts fired after **147.69 seconds**, with about **161.47** completed requests in the rolling minute, 5xx fraction **1.00** and histogram p95 **4.85 seconds**. The observed mean 500 response took **2508.03 ms**. Fast 409 recovery produced 5xx fraction **0**, histogram p95 **0.00475 seconds** and about **951.32** 4xx samples in the rolling minute; both rules resolved and both resolved notifications arrived. Both firing notifications had also arrived. Fractional rolling counts are Prometheus increase estimates; actual HTTP proof-snapshot counts are 184/400/1110 for 200/500/409.
+
+The safe result summary is ignored under `.local/operations-evidence/sustained-alert-result.json`. The script stopped the probe, deleted its owned rules/folder and stopped the CZone containers while preserving volumes. It leaves Docker Desktop shutdown to the caller; the agent shut Desktop/WSL down at handoff. This proves the real rule/export/notification pipeline with controlled HTTP faults, not actual business endpoint latency or the reference-load benchmark. Prometheus p95 is a bucket-based estimate, distinct from client response timing.
+
+Remaining acceptance work is tracked in progress.md: the reference-data benchmark, complete all-key/fresh-Windows recovery, clean setup/hosted CI, remaining API/screenshots/demo evidence and editable OOAD artifacts. SMTP delivery is proven; reset token expiry/reuse remain earlier account-suite evidence and are not repeated by this rule probe.

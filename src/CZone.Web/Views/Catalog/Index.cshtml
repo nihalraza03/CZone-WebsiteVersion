@@ -34,12 +34,12 @@ else if (Model.Items.Count == 0)
 else
 {
     <div class="panel-footnote" role="status">@Model.Items.Count of @Model.TotalCount entries. Filters remain applied when you return from an action.</div>
-    <div class="table-responsive"><table class="table align-middle catalog-table"><caption class="visually-hidden">@ViewData["Title"] matching the selected filters</caption>
-    <thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>
+    <div class="table-responsive"><table class="table align-middle catalog-table lookup-table"><caption class="visually-hidden">@ViewData["Title"] matching the selected filters</caption>
+    <thead><tr><th scope="col">Name</th><th scope="col" class="d-none d-md-table-cell">Status</th><th scope="col">Actions</th></tr></thead><tbody>
     @foreach (var item in Model.Items)
     {
         var change = item.IsActive ? "Deactivate" : "Reactivate";
-        <tr><td class="text-break">@item.Name</td><td><span class="badge @(item.IsActive ? "text-bg-success" : "text-bg-secondary")">@(item.IsActive ? "Active" : "Inactive")</span></td><td>
+        <tr><td class="text-break">@item.Name<span class="d-block d-md-none mt-2"><span class="badge @(item.IsActive ? "text-bg-success" : "text-bg-secondary")">@(item.IsActive ? "Active" : "Inactive")</span></span></td><td class="d-none d-md-table-cell"><span class="badge @(item.IsActive ? "text-bg-success" : "text-bg-secondary")">@(item.IsActive ? "Active" : "Inactive")</span></td><td>
         <div class="d-flex flex-wrap gap-2">
             <a asp-action="Index" asp-route-kind="@Model.Kind" asp-route-id="@item.Id" asp-route-search="@Model.Search" asp-route-status="@Model.Status" class="btn btn-sm btn-outline-primary" aria-label="Edit @item.Name">Edit</a>
             <a asp-action="Status" asp-route-kind="@Model.Kind" asp-route-id="@item.Id" asp-route-isActive="@(!item.IsActive)" asp-route-search="@Model.Search" asp-route-status="@Model.Status" class="btn btn-sm btn-outline-secondary" aria-label="@change @item.Name">@change</a>

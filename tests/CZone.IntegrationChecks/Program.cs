@@ -2,6 +2,23 @@ using CZone.IntegrationChecks;
 
 try
 {
+    if (args.Contains("--sustained-alerts"))
+    {
+        await SustainedAlertChecks.RunAsync();
+        return 0;
+    }
+    if (args.Contains("--recovery-tracing"))
+    {
+        using var recovery = new Milestone3Checks();
+        await recovery.RunRecoveryTraceAsync();
+        return 0;
+    }
+    if (args.Contains("--usability"))
+    {
+        using var usability = new Milestone3Checks();
+        await usability.RunPart4Async(reports: true, usability: true);
+        return 0;
+    }
     if (args.Contains("--catalog-forms"))
     {
         await CatalogFormChecks.RunAsync();

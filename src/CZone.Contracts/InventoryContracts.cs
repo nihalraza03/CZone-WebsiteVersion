@@ -7,7 +7,8 @@ public sealed record LookupDto(Guid Id, string Name, bool IsActive, string Versi
 public sealed record LookupInput([Required, StringLength(150, MinimumLength = 1)] string Name, bool IsActive = true);
 public sealed record ProductDto(Guid Id, string Sku, string Name, string? Description,
     Guid BrandId, string Brand, Guid CategoryId, string Category, decimal UnitPrice,
-    int OnHand, int Reserved, int Available, int ReorderThreshold, bool IsActive, bool CanOrder, bool HasImage, string Version);
+    int OnHand, int Reserved, int Available, int ReorderThreshold, bool IsActive, bool CanOrder, bool HasImage, string Version,
+    bool BrandIsActive = true, bool CategoryIsActive = true);
 public sealed record CreateProductRequest(
     [Required, StringLength(50, MinimumLength = 1)] string Sku,
     [Required, StringLength(150, MinimumLength = 1)] string Name,

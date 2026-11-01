@@ -22,6 +22,12 @@ public sealed class ReportsController(CZoneApiClient api) : WorkspaceController
     [HttpGet,Authorize(Roles="Admin,InventoryManager")]
     public async Task<IActionResult> Stock(ReportsViewModel model,CancellationToken cancellationToken)
     {
+        var brands=await api.SendAsync<LookupDto[]>("Inventory",HttpMethod.Get,"/api/v1/brands",cancellationToken:cancellationToken);
+        var categories=await api.SendAsync<LookupDto[]>("Inventory",HttpMethod.Get,"/api/v1/categories",cancellationToken:cancellationToken);
+        var lookupAccess=await CheckAccessAsync(brands.Status); if(lookupAccess is not null) return lookupAccess;
+        lookupAccess=await CheckAccessAsync(categories.Status); if(lookupAccess is not null) return lookupAccess;
+        model.Brands=brands.Value??[]; model.Categories=categories.Value??[];
+        if(!brands.Success) ShowError(brands); if(!categories.Success) ShowError(categories);
         if(!ModelState.IsValid) return View(model);
         var result=await api.SendAsync<StockReport>("Inventory",HttpMethod.Get,model.Query("/api/v1/reports/stock"),cancellationToken:cancellationToken);
         var access=await CheckAccessAsync(result.Status); if(access is not null) return access;

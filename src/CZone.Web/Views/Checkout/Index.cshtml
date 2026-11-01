@@ -4,6 +4,7 @@
 <div class="page-heading"><div><h1>Create an order</h1><p class="text-secondary mb-0">Choose products, review PKR totals and confirm the sale.</p></div><a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary">Browse inventory</a></div>
 <div asp-validation-summary="All" class="alert-validation" role="alert"></div>
 <noscript><div class="alert alert-warning">Enable JavaScript to build the cart and follow checkout progress.</div></noscript>
+<p id="cart-announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
 <div class="row g-4" id="checkout-workspace">
     <div class="col-xl-7">
         <section class="panel mb-4">
@@ -22,7 +23,7 @@
                 <div class="table-responsive"><table class="table catalog-table mb-0"><thead><tr><th>Product</th><th>Quantity</th><th><span class="visually-hidden">Remove</span></th></tr></thead><tbody id="checkout-cart">
                 @for (var i = 0; i < Model.Items.Count; i++)
                 { var line = Model.Items[i]; var product = Model.Products.FirstOrDefault(item => item.Id == line.ProductId);
-                    <tr data-id="@line.ProductId" data-price="@((product?.UnitPrice ?? 0).ToString("F2", CultureInfo.InvariantCulture))"><td>@(product?.Name ?? "Unavailable product")<input name="Items[@i].ProductId" type="hidden" value="@line.ProductId" /></td><td><input name="Items[@i].Quantity" type="number" min="1" max="2147483647" value="@line.Quantity" class="form-control cart-quantity" aria-label="Quantity for @(product?.Name ?? "product")" required /></td><td><button type="button" class="btn btn-outline-secondary remove-cart" aria-label="Remove @(product?.Name ?? "product")">Remove</button></td></tr>
+                    <tr data-id="@line.ProductId" data-unavailable="@((product is null || !product.CanOrder).ToString().ToLowerInvariant())" data-price="@((product?.UnitPrice ?? 0).ToString("F2", CultureInfo.InvariantCulture))"><td>@(product?.Name ?? "Unavailable product")<input name="Items[@i].ProductId" type="hidden" value="@line.ProductId" /></td><td><input name="Items[@i].Quantity" type="number" min="1" max="2147483647" value="@line.Quantity" class="form-control cart-quantity" aria-label="Quantity for @(product?.Name ?? "product")" required /></td><td><button type="button" class="btn btn-outline-secondary remove-cart" aria-label="Remove @(product?.Name ?? "product")">Remove</button></td></tr>
                 }
                 </tbody></table></div><p id="cart-empty" class="text-secondary p-4 mb-0">Your cart is empty. Add a product to begin.</p>
             </section>
@@ -32,7 +33,8 @@
                 <div class="row g-3"><div class="col-sm-6"><label asp-for="DiscountAmount" class="form-label">Discount · PKR</label><input asp-for="DiscountAmount" type="number" min="0" step="0.01" class="form-control" required /></div><div class="col-sm-6"><label asp-for="InitialPaidAmount" class="form-label">Paid · PKR</label><input asp-for="InitialPaidAmount" type="number" min="0" step="0.01" class="form-control" required /></div></div>
                 <dl class="order-totals mt-4"><div><dt>Subtotal</dt><dd id="cart-subtotal">PKR 0.00</dd></div><div class="grand-total"><dt>Grand total</dt><dd id="cart-grand">PKR 0.00</dd></div><div><dt>Balance due</dt><dd id="cart-due">PKR 0.00</dd></div></dl>
                 <p id="cart-feedback" class="form-text" role="status"></p><button type="submit" id="confirm-checkout" class="btn btn-primary w-100" disabled>Confirm order</button><div class="form-status form-text" aria-live="polite"></div>
-                <p class="form-text mb-0 mt-3">Prices and stock are verified by the APIs. If a response is uncertain, keep the same cart and retry; this request key prevents a duplicate sale.</p>
+                <p class="form-text mb-0 mt-3">Prices and stock are checked when confirming. If a response is uncertain, keep the same cart and retry the same request to avoid a duplicate sale.</p>
+                <a asp-controller="Orders" asp-action="Index" class="d-inline-block mt-3">Check order history</a>
             </section>
         </form>
     </div>

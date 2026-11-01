@@ -18,7 +18,7 @@ public sealed class CatalogService(InventoryDbContext database)
         product.CategoryId, product.Category.Name, product.UnitPrice, product.OnHand, product.Reserved,
         product.OnHand - product.Reserved, product.ReorderThreshold, product.IsActive,
         product.IsActive && product.Brand.IsActive && product.Category.IsActive && product.OnHand > product.Reserved,
-        product.ImageKey != null, Convert.ToBase64String(product.Version));
+        product.ImageKey != null, Convert.ToBase64String(product.Version), product.Brand.IsActive, product.Category.IsActive);
 
     public async Task<PageResult<ProductDto>> ListAsync(bool editor, int page, int pageSize, string? search,
         Guid? brand, Guid? category, bool? active, string sort, bool descending, CancellationToken cancellationToken)

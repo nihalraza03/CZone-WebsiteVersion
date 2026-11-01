@@ -1,19 +1,34 @@
-@model CZone.Contracts.ProductDto
+@model ProductDetailsViewModel
 @using CZone.Contracts
-@{ ViewData["Title"] = Model?.Name ?? "Product unavailable"; var editor = User.IsInRole(StaffRoles.Admin) || User.IsInRole(StaffRoles.InventoryManager); }
+@{ var product = Model.Product; ViewData["Title"] = product?.Name ?? "Product unavailable"; var editor = User.IsInRole(StaffRoles.Admin) || User.IsInRole(StaffRoles.InventoryManager); }
 <div asp-validation-summary="All" class="alert-validation" role="alert"></div>
-@if (Model is null) { <section class="panel p-4"><h1>Product unavailable</h1><p>Check the service and try again.</p><a asp-action="Index" class="btn btn-primary">Back to inventory</a></section> }
+@if (product is null) { <section class="panel p-4"><h1>Product unavailable</h1><p>Check the service and try again.</p><a href="@Model.ReturnUrl" class="btn btn-primary">Back to results</a></section> }
 else
 {
-    <div class="page-heading"><div><p class="eyebrow">@Model.Sku</p><h1>@Model.Name</h1><p class="text-secondary mb-0">@Model.Brand · @Model.Category</p></div><div class="d-flex gap-2 flex-wrap"><a asp-action="Index" class="btn btn-outline-secondary">Inventory</a>@if (editor) { <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit product</a><a asp-action="Adjust" asp-route-id="@Model.Id" class="btn btn-outline-primary">Adjust stock</a> }</div></div>
-    <div class="row g-4"><div class="col-lg-4"><section class="panel p-4"><img src="@Url.Action("Image", new { id = Model.Id })" class="product-image" alt="Product image for @Model.Name" />
+    <div class="page-heading"><div><h1 class="text-break">@product.Name</h1><p class="text-secondary mb-1">SKU: @product.Sku</p><p class="text-secondary mb-0">@product.Brand · @product.Category</p></div><div class="d-flex gap-2 flex-wrap"><a href="@Model.ReturnUrl" class="btn btn-outline-secondary">Back to results</a>@if (editor) { <a asp-action="Edit" asp-route-id="@product.Id" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-primary">Edit product</a><a asp-action="Adjust" asp-route-id="@product.Id" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-outline-primary">Adjust stock</a> }</div></div>
+    <div class="row g-4"><div class="col-lg-4"><section class="panel p-4"><img src="@Url.Action("Image", new { id = product.Id })" class="product-image" alt="Product image for @product.Name" />
     @if (editor)
     {
         <form asp-action="Upload" method="post" enctype="multipart/form-data" data-prevent-double-submit>
-            <input name="id" type="hidden" value="@Model.Id" /><input name="version" type="hidden" value="@Model.Version" />
+            <input name="id" type="hidden" value="@product.Id" /><input name="version" type="hidden" value="@product.Version" /><input asp-for="ReturnUrl" type="hidden" />
             <label for="product-image" class="form-label mt-3">Replace image</label><input id="product-image" name="file" type="file" accept="image/jpeg,image/png,image/webp" class="form-control" required />
             <p class="form-text">JPEG, PNG or WebP · up to 5 MiB and 16 MP. Stored as a clean PNG, up to 1600 px.</p><button type="submit" class="btn btn-outline-primary">Upload image</button><div class="form-status form-text" aria-live="polite"></div>
         </form>
     }
-    </section></div><div class="col-lg-8"><section class="panel p-4"><div class="d-flex gap-3 align-items-center mb-4"><strong class="fs-3">PKR @Model.UnitPrice.ToString("N2")</strong><span class="badge @(Model.CanOrder ? "text-bg-success" : "text-bg-secondary")">@(Model.CanOrder ? "Available" : "Not orderable")</span></div><p>@Model.Description</p><dl class="product-facts"><div><dt>Available stock</dt><dd>@Model.Available units</dd></div>@if (editor) { <div><dt>On hand</dt><dd>@Model.OnHand</dd></div><div><dt>Reserved</dt><dd>@Model.Reserved</dd></div><div><dt>Reorder threshold</dt><dd>@Model.ReorderThreshold</dd></div> }</dl></section></div></div>
+    </section></div><div class="col-lg-8"><section class="panel p-4">
+        <div class="d-flex flex-wrap gap-3 align-items-center mb-4"><strong class="fs-3">PKR @product.UnitPrice.ToString("N2")</strong><span class="badge @(product.CanOrder ? "text-bg-success" : "text-bg-secondary")">@(product.CanOrder ? "Available" : "Not orderable")</span></div>
+        @if (!product.CanOrder)
+        {
+            <h2 class="h5">Unavailable for new orders</h2>
+            <ul class="mb-3">@foreach (var reason in ProductAvailability.Reasons(product)) { <li>@reason</li> }</ul>
+            @if (editor && (!product.BrandIsActive || !product.CategoryIsActive))
+            {
+                <div class="d-flex flex-wrap gap-3 mb-3">
+                    @if (!product.BrandIsActive) { <a asp-controller="Catalog" asp-action="Index" asp-route-kind="brands" asp-route-id="@product.BrandId">Review brand</a> }
+                    @if (!product.CategoryIsActive) { <a asp-controller="Catalog" asp-action="Index" asp-route-kind="categories" asp-route-id="@product.CategoryId">Review category</a> }
+                </div>
+            }
+        }
+        <p>@product.Description</p><dl class="product-facts"><div><dt>Available stock</dt><dd>@product.Available units</dd></div>@if (editor) { <div><dt>On hand</dt><dd>@product.OnHand</dd></div><div><dt>Reserved</dt><dd>@product.Reserved</dd></div><div><dt>Reorder threshold</dt><dd>@product.ReorderThreshold</dd></div> }</dl>
+    </section></div></div>
 }

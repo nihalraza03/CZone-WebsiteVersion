@@ -38,4 +38,6 @@ The browser subset covers populated filtered lists and delete/status confirmatio
 
 ## Follow-up in V1.2-M2
 
-Preserve inventory product filters across detail/edit journeys, review product availability explanations and lookup choices, and perform the broader role-specific checkout/payment/report/account usability review. Full assistive-technology/contrast/error-state coverage remains broader work; a no-overflow browser check does not establish complete accessibility. Operational benchmarks/alerts and Visual Studio/archive handover stay in V1.2-M3–M5.
+The first V1.2-M2 slice now preserves product filters across detail/edit/stock/image/error journeys, rejects non-inventory return destinations, explains unavailable product/brand/category/stock states and improves mobile catalog name/status layout. It also fixes All products silently becoming Active products in MVC/API. See [usability-review-v1.2.md](usability-review-v1.2.md) and the latest progress.md entry for actual run results.
+
+V1.2-M2 subsequently passed the role-specific checkout/payment/report/account review, real fully reserved and compound-blocker UI cases, error/focus/keyboard paths and sampled text contrast. See usability-review-v1.2.md for the exact scope and manual assistive-technology limits; a no-overflow browser check alone does not establish complete accessibility. Operational benchmarks/alerts and Visual Studio/archive handover stay in V1.2-M3–M5.

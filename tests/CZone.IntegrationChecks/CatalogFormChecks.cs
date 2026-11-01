@@ -138,17 +138,27 @@ public static class CatalogFormChecks
             }
             var brand = lookups["brands"];
             var category = lookups["categories"];
-            var productHtml = await mvc.GetStringAsync("/Products/Create");
+            var browse = $"/Products?page=1&search={prefix}&brand={brand.Id}&category={category.Id}&sort=price&descending=True&active=";
+            void ReturnedProductFilters(HttpResponseMessage response, string expected)
+            {
+                var destination = new Uri(new Uri(WebUrl), response.Headers.Location!);
+                Require(destination.Host == "localhost" && destination.AbsolutePath.StartsWith("/Products/Details/", StringComparison.Ordinal) &&
+                    QueryHelpers.ParseQuery(destination.Query)["ReturnUrl"] == expected, "Product mutation lost or escaped its inventory return context.");
+            }
+            var productHtml = await mvc.GetStringAsync("/Products/Create?returnUrl=" + Uri.EscapeDataString(browse));
+            Require(Hidden(productHtml, "ReturnUrl") == browse, "Create lost its inventory return context.");
             var productFields = new Dictionary<string, string> { ["Version"] = "", ["Sku"] = prefix, ["Name"] = prefix,
-                ["BrandId"] = brand.Id.ToString(), ["CategoryId"] = category.Id.ToString(), ["UnitPrice"] = "10.00", ["InitialStock"] = "2", ["ReorderThreshold"] = "0", ["IsActive"] = "true" };
+                ["BrandId"] = brand.Id.ToString(), ["CategoryId"] = category.Id.ToString(), ["UnitPrice"] = "10.00", ["InitialStock"] = "2", ["ReorderThreshold"] = "0", ["IsActive"] = "true", ["ReturnUrl"] = browse };
             Guid productId;
             using (var response = await Post("/Products/Save", productHtml, productFields))
-            { await Expect(response, 302, "MVC product create without version"); productId = Guid.Parse(response.Headers.Location!.OriginalString.Split('/').Last()); }
+            { await Expect(response, 302, "MVC product create without version"); ReturnedProductFilters(response, browse); productId = Guid.Parse(new Uri(new Uri(WebUrl), response.Headers.Location!).AbsolutePath.Split('/').Last()); }
             var product = await Product(productId);
-            productHtml = await mvc.GetStringAsync("/Products/Edit/" + productId);
+            productHtml = await mvc.GetStringAsync("/Products/Edit/" + productId + "?returnUrl=" + Uri.EscapeDataString(browse));
+            Require(Hidden(productHtml, "ReturnUrl") == browse, "Edit lost its inventory return context.");
             Require(Hidden(productHtml, "Version") == product.Version, "Product edit did not retain its real version.");
             productFields["Id"] = productId.ToString(); productFields["Version"] = product.Version; productFields["Name"] += "-edited";
-            using (var response = await Post("/Products/Save", productHtml, productFields)) await Expect(response, 302, "MVC product edit with version");
+            using (var response = await Post("/Products/Save", productHtml, productFields))
+            { await Expect(response, 302, "MVC product edit with version"); ReturnedProductFilters(response, browse); }
             foreach (var missing in new[] { false, true })
             {
                 if (missing) productFields.Remove("Version");
@@ -156,8 +166,19 @@ public static class CatalogFormChecks
                 await Expect(response, 200, "MVC product rejects stale/missing version");
                 Require((await response.Content.ReadAsStringAsync()).Contains(missing ? "If-Match version is required" : "record changed", StringComparison.Ordinal), "Product edit lost its concurrency protection.");
                 Require((await Product(productId)).Name == prefix + "-edited", "Stale product form overwrote saved data.");
+                Require(Hidden(await response.Content.ReadAsStringAsync(), "ReturnUrl") == browse, "Validation error lost the inventory return context.");
             }
-            var details = await mvc.GetStringAsync("/Products/Details/" + productId);
+            foreach (var unsafeReturn in new[] { "https://example.invalid/", "//example.invalid/", "/\\example.invalid/", "/Account/SignIn", "/Products/../Account/SignIn" })
+            {
+                var html = await mvc.GetStringAsync("/Products/Edit/" + productId + "?returnUrl=" + Uri.EscapeDataString(unsafeReturn));
+                Require(Hidden(html, "ReturnUrl") == "/Products", "Unsafe/non-inventory return URL was accepted.");
+            }
+            productFields["Version"] = (await Product(productId)).Version; productFields["ReturnUrl"] = "https://example.invalid/";
+            using (var response = await Post("/Products/Save", productHtml, productFields))
+            { await Expect(response, 302, "tampered return URL on save"); ReturnedProductFilters(response, "/Products"); }
+            productFields["ReturnUrl"] = browse;
+            var details = await mvc.GetStringAsync("/Products/Details/" + productId + "?returnUrl=" + Uri.EscapeDataString(browse));
+            Require(Hidden(details, "ReturnUrl") == browse, "Detail/image form lost inventory return context.");
             using (var bitmap = new SKBitmap(2, 2))
             using (var image = SKImage.FromBitmap(bitmap))
             using (var png = image.Encode(SKEncodedImageFormat.Png, 100))
@@ -167,19 +188,23 @@ public static class CatalogFormChecks
                 upload.Add(file, "file", "catalog-check.png");
                 upload.Add(new StringContent(productId.ToString()), "id");
                 upload.Add(new StringContent((await Product(productId)).Version), "version");
+                upload.Add(new StringContent(browse), "ReturnUrl");
                 upload.Add(new StringContent(Hidden(details, "__RequestVerificationToken")), "__RequestVerificationToken");
                 using var response = await mvc.PostAsync("/Products/Upload", upload);
                 await Expect(response, 302, "MVC product image upload");
+                ReturnedProductFilters(response, browse);
             }
             Require((await Product(productId)).HasImage, "MVC upload did not persist product image metadata.");
             using (var response = await mvc.GetAsync("/Products/Image/" + productId))
             { await Expect(response, 200, "MVC product image read"); Require(response.Content.Headers.ContentType?.MediaType == "image/png", "Uploaded image was not served as clean PNG."); }
-            var adjustment = await mvc.GetStringAsync("/Products/Adjust/" + productId);
-            var stockFields = new Dictionary<string, string> { ["ProductId"] = productId.ToString(), ["Key"] = Hidden(adjustment, "Key"), ["Delta"] = "5", ["Reason"] = "Synthetic inventory receipt" };
+            var adjustment = await mvc.GetStringAsync("/Products/Adjust/" + productId + "?returnUrl=" + Uri.EscapeDataString(browse));
+            Require(Hidden(adjustment, "ReturnUrl") == browse, "Stock form lost inventory return context.");
+            var stockFields = new Dictionary<string, string> { ["ProductId"] = productId.ToString(), ["Key"] = Hidden(adjustment, "Key"), ["Delta"] = "5", ["Reason"] = "Synthetic inventory receipt", ["ReturnUrl"] = browse };
             for (var attempt = 0; attempt < 2; attempt++)
             {
                 using var response = await Post("/Products/Adjust", adjustment, stockFields);
                 await Expect(response, 302, "MVC stock adjustment and retry");
+                ReturnedProductFilters(response, browse);
             }
             Require((await Product(productId)).OnHand == 7, "Repeated MVC stock adjustment applied twice.");
             adjustment = await mvc.GetStringAsync("/Products/Adjust/" + productId);
@@ -192,7 +217,13 @@ public static class CatalogFormChecks
             productFields["Version"] = product.Version; productFields["IsActive"] = "false";
             using (var response = await Post("/Products/Save", productHtml, productFields)) await Expect(response, 302, "MVC product deactivation");
             inventoryHtml = await mvc.GetStringAsync($"/Products?search={prefix}&active=false");
-            Require(inventoryHtml.Contains(productId.ToString(), StringComparison.Ordinal) && !(await Product(productId)).CanOrder, "Inactive product status/search failed.");
+            Require(inventoryHtml.Contains(productId.ToString(), StringComparison.Ordinal) && inventoryHtml.Contains("Product is inactive.", StringComparison.Ordinal) && !(await Product(productId)).CanOrder, "Inactive product status/search explanation failed.");
+            Require((await mvc.GetStringAsync($"/Products?search={prefix}&active=")).Contains(productId.ToString(), StringComparison.Ordinal), "MVC All products omitted the inactive fixture.");
+            using (var response = await check.Call(InventoryUrl, HttpMethod.Get, $"/api/v1/products?search={prefix}&active=", token: token))
+            {
+                await Expect(response, 200, "API All products filter");
+                Require((await response.Content.ReadFromJsonAsync<PageResult<ProductDto>>())!.Items.Any(item => item.Id == productId), "API All products omitted the inactive fixture.");
+            }
             productFields["Version"] = (await Product(productId)).Version; productFields["IsActive"] = "true";
             using (var response = await Post("/Products/Save", productHtml, productFields)) await Expect(response, 302, "MVC product reactivation");
             var cashier = (await check.Login("cashier", check.Identity["Seed:CashierPassword"]!)).AccessToken;
@@ -202,6 +233,11 @@ public static class CatalogFormChecks
                 await ChangeStatus(kind, item, false);
                 product = await Product(productId);
                 Require(product.IsActive && !product.CanOrder && product.OnHand == 7, "Lookup deactivation changed stock/product status or allowed ordering.");
+                Require(kind == "brands" ? !product.BrandIsActive && product.CategoryIsActive : product.BrandIsActive && !product.CategoryIsActive,
+                    "Availability response did not include actual lookup states.");
+                var unavailable = await mvc.GetStringAsync("/Products/Details/" + productId);
+                Require(unavailable.Contains(kind == "brands" ? "Brand is inactive." : "Category is inactive.", StringComparison.Ordinal) &&
+                    unavailable.Contains(kind == "brands" ? "Review brand" : "Review category", StringComparison.Ordinal), "Unavailable detail omitted the reason/recovery action.");
                 using (var response = await check.Call(InventoryUrl, HttpMethod.Get, "/api/v1/products/" + productId, token: cashier))
                     await Expect(response, 404, "Cashier cannot select deactivated lookup products");
                 await ChangeStatus(kind, await Lookup(kind, item.Id), true);
@@ -211,6 +247,13 @@ public static class CatalogFormChecks
                 using var deleted = await Post("/Catalog/Delete", confirmation, new() { ["Kind"] = kind, ["Id"] = entry.Id.ToString(), ["Version"] = entry.Version, ["Search"] = prefix, ["Status"] = "inactive" });
                 await Expect(deleted, 302, "MVC unused inactive lookup deletion"); ReturnedFilters(deleted, kind, prefix, "inactive");
             }
+            adjustment = await mvc.GetStringAsync("/Products/Adjust/" + productId);
+            stockFields["Key"] = Hidden(adjustment, "Key"); stockFields["Delta"] = "-7";
+            using (var response = await Post("/Products/Adjust", adjustment, stockFields)) await Expect(response, 302, "zero-stock availability fixture");
+            Require((await Product(productId)).Available == 0 && (await mvc.GetStringAsync("/Products/Details/" + productId)).Contains("Out of stock.", StringComparison.Ordinal),
+                "Zero-stock product did not explain its availability.");
+            await BrowserChecks.RunAsync(check.Identity, Path.GetFullPath(".local/inventory-usability-browser"), Guid.Empty, inventoryProduct: await Product(productId));
+            Pass("inventory usability: return filters through create/detail/edit/errors/save/image/stock, unsafe destination rejection, actual inactive product/brand/category and zero-stock explanations");
             Pass("InventoryManager real MVC daily stock journey: lookup/product create/edit, required/duplicate names, search/status filters, confirmed deactivate/reactivate, missing/stale versions and antiforgery; product image; idempotent stock receipt and blocked negative stock; product/lookup availability and Cashier selection; unused deletion with return filters");
         }
         finally

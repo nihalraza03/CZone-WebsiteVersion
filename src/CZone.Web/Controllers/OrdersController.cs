@@ -27,6 +27,12 @@ public sealed class OrdersController(CZoneApiClient api) : WorkspaceController
     [HttpPost]
     public async Task<IActionResult> Pay(CashPaymentForm form, CancellationToken cancellationToken)
     {
+        if (!Request.HasFormContentType || !Request.Form.ContainsKey(nameof(form.Key)) || form.Key == Guid.Empty)
+        {
+            form.Key = Guid.Empty;
+            ModelState.Remove(nameof(form.Key));
+            ModelState.AddModelError("", "The payment reference is missing. Check cash entries, then reopen the order before recording another payment.");
+        }
         if (ModelState.IsValid)
         {
             var result = await api.SendAsync<PaymentDto>("Orders", HttpMethod.Post, $"/api/v1/orders/{form.Id}/payments", new CashPaymentRequest(form.Amount), key: form.Key, cancellationToken: cancellationToken);

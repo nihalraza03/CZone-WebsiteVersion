@@ -27,6 +27,12 @@ public sealed class CheckoutController(CZoneApiClient api) : WorkspaceController
     [HttpPost]
     public async Task<IActionResult> Submit(CheckoutForm form, CancellationToken cancellationToken)
     {
+        if (!Request.HasFormContentType || !Request.Form.ContainsKey(nameof(form.IdempotencyKey)) || form.IdempotencyKey == Guid.Empty)
+        {
+            form.IdempotencyKey = Guid.Empty;
+            ModelState.Remove(nameof(form.IdempotencyKey));
+            ModelState.AddModelError("", "The checkout reference is missing. Check order history before starting a new order.");
+        }
         if (ModelState.IsValid)
         {
             var request = new CheckoutRequest(form.CustomerName, form.CustomerPhone,

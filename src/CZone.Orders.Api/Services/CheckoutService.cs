@@ -58,7 +58,7 @@ public sealed class CheckoutService(OrdersDbContext database, PhoneCipher phones
                 .SetProperty(order => order.NextAttemptAtUtc, now).SetProperty(order => order.LeaseToken, (Guid?)null)
                 .SetProperty(order => order.LeaseUntilUtc, (DateTimeOffset?)null), cancellationToken);
         var result = await StatusAsync(id, actor, admin, cancellationToken);
-        if (changed == 0 && result.State != "Cancelled") throw new ApiFault(409, "INVALID_ORDER_STATE", "Only a Pending order can be cancelled before commit intent wins.");
+        if (changed == 0 && result.State != "Cancelled") throw new ApiFault(409, "INVALID_ORDER_STATE", "Only a Pending order can be cancelled. Refresh its status before taking payment.");
         if (changed == 1) database.AuditEvents.Add(new AuditEvent { ActorId = actor.ToString(), Action = "OrderCancelled", EntityId = id.ToString(), Outcome = "Cancelled",
             TraceId = Activity.Current?.TraceId.ToString() ?? "" });
         await database.SaveChangesAsync(cancellationToken);

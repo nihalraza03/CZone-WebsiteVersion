@@ -7,7 +7,7 @@ namespace CZone.IntegrationChecks;
 
 public sealed partial class Milestone3Checks
 {
-    public async Task RunPart4Async(bool reports=false)
+    public async Task RunPart4Async(bool reports=false, bool usability=false)
     {
         await CleanupAsync();
         try
@@ -63,7 +63,9 @@ public sealed partial class Milestone3Checks
             var browserOrder=await TerminalAsync((await SubmitAsync(Request(product))).Id);
             var xss=await ProductAsync("part4-encoded");
             using(var edited=await check.Call(InventoryUrl,HttpMethod.Put,"/api/v1/products/"+xss.Id,new UpdateProductRequest("<script>window.czoneXssWasExecuted=true;</script>",null,brand,category,100m,0,true),admin,xss.Version)) await Expect(edited,200,"encoded fixture");
-            await BrowserChecks.RunAsync(check.Identity,Path.GetFullPath(reports?".local/milestone4-browser":".local/milestone4-part1-browser"),xss.Id,historyOrderId:browserOrder.Id,reports:reports);
+            var checkoutProduct=usability?await ProductAsync("usability-cart",1):null;
+            await BrowserChecks.RunAsync(check.Identity,Path.GetFullPath(usability?".local/usability-browser":reports?".local/milestone4-browser":".local/milestone4-part1-browser"),xss.Id,
+                checkoutProduct:checkoutProduct,historyOrderId:browserOrder.Id,reports:reports,usability:usability);
         }
         finally { await CleanupAsync(); }
     }

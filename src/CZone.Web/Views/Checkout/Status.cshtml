@@ -22,7 +22,7 @@ else
             @if (Model.State == "Confirmed") { <div><dt>Grand total</dt><dd>PKR @Model.GrandTotal.ToString("N2")</dd></div><div><dt>Paid</dt><dd>PKR @Model.PaidAmount.ToString("N2")</dd></div><div><dt>Due</dt><dd>PKR @Model.DueAmount.ToString("N2")</dd></div> }
         </dl>
         @if (pending) { <p class="form-text mt-3">Final totals appear when processing finishes. Initial payment is recorded only with confirmation.</p> }
-        @if (Model.State == "Pending") { <form asp-action="Cancel" method="post" class="mt-4" data-prevent-double-submit><input name="id" type="hidden" value="@Model.Id" /><button type="submit" class="btn btn-outline-danger">Cancel pending order</button><p class="form-text">Cancellation is allowed only before commit intent wins.</p></form> }
+        @if (Model.State == "Pending") { <form asp-action="Cancel" method="post" class="mt-4" data-prevent-double-submit><input name="id" type="hidden" value="@Model.Id" /><button type="submit" class="btn btn-outline-danger">Cancel pending order</button><p class="form-text">Cancel while this order is Pending. If confirmation has already started, check the final status before taking payment.</p></form> }
         <button type="button" class="btn btn-outline-primary mt-3" id="reload-order">Check again</button>
     </section>
 }

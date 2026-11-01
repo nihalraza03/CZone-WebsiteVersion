@@ -1,3 +1,9 @@
+const errorSummary = document.querySelector('.validation-summary-errors');
+if (errorSummary) {
+    errorSummary.tabIndex = -1;
+    errorSummary.focus();
+}
+document.querySelectorAll('.input-validation-error').forEach(input => input.setAttribute('aria-invalid', 'true'));
 document.querySelectorAll('form[data-prevent-double-submit]').forEach(form => {
     form.addEventListener('submit', () => {
         form.querySelectorAll('button[type="submit"]').forEach(button => {

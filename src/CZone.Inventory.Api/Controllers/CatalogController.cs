@@ -14,7 +14,11 @@ public sealed class ProductsController(CatalogService catalog) : ControllerBase
     [HttpGet]
     public async Task<ActionResult<PageResult<ProductDto>>> List(CancellationToken cancellationToken, int page = 1, int pageSize = 20,
         string? search = null, Guid? brand = null, Guid? category = null, bool? active = true, string sort = "name", bool descending = false)
-        => Ok(await catalog.ListAsync(Editor, page, pageSize, search, brand, category, active, sort, descending, cancellationToken));
+    {
+        // Preserve the documented empty status for all products instead of the optional parameter default.
+        if (Request.Query.ContainsKey("active") && Request.Query["active"].ToString().Length == 0) active = null;
+        return Ok(await catalog.ListAsync(Editor, page, pageSize, search, brand, category, active, sort, descending, cancellationToken));
+    }
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ProductDto>> Get(Guid id, CancellationToken cancellationToken)

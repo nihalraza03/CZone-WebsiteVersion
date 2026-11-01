@@ -68,8 +68,8 @@ public static class CatalogDeletionChecks
             var login = await mvc.GetStringAsync("/Account/SignIn");
             using (var response = await Post("/Account/SignIn", login, new() { ["Username"] = "admin", ["Password"] = check.Identity["Seed:AdminPassword"]! }))
                 await Expect(response, 302, "delete MVC sign-in");
-            var usedBrand = await Create("brands", "-used-brand");
-            var usedCategory = await Create("categories", "-used-category");
+            var usedBrand = await Create("brands", "-used-brand-" + new string('B', 100));
+            var usedCategory = await Create("categories", "-used-category-" + new string('C', 100));
             await BrowserChecks.RunAsync(check.Identity, Path.GetFullPath(".local/catalog-delete-browser"), Guid.Empty,
                 catalogEntries: [usedBrand, usedCategory]);
             foreach (var kind in new[] { "brands", "categories" })
