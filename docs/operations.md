@@ -1,6 +1,6 @@
-# Local tracing, metrics and alert setup — V1.2-M3 in progress
+# Local tracing, metrics and alert setup — V1.2-M3 scoped proof complete
 
-The digest-pinned stack and final live operations suite passed after reboot: real MVC/API/SQL checkout tracing, private-value checks, live metrics/Grafana queries, API/database outage alerts with Firing/Resolved SMTP delivery and Identity reset mail. See progress.md for exact scope and corrected failures. Milestone 5 remains open for benchmarks, full recovery, remaining alert/trace assertions and handover/OOAD work.
+The digest-pinned stack and final live operations suite passed after reboot: real MVC/API/SQL checkout tracing, private-value checks, live metrics/Grafana queries, API/database outage alerts with Firing/Resolved SMTP delivery and Identity reset mail. Exported recovery links, sustained 5xx/latency alerts and the [reference-data API benchmark](reference-benchmark.md) subsequently passed within their documented profiles, completing V1.2-M3. See progress.md for exact scope and corrected failures. Full recovery, fresh setup, Visual Studio/friend handover, hosted CI and OOAD remain M4/M5.
 
 ## One-time Docker setup
 
@@ -111,4 +111,4 @@ The final live run passed: both alerts fired after **147.69 seconds**, with abou
 
 The safe result summary is ignored under `.local/operations-evidence/sustained-alert-result.json`. The script stopped the probe, deleted its owned rules/folder and stopped the CZone containers while preserving volumes. It leaves Docker Desktop shutdown to the caller; the agent shut Desktop/WSL down at handoff. This proves the real rule/export/notification pipeline with controlled HTTP faults, not actual business endpoint latency or the reference-load benchmark. Prometheus p95 is a bucket-based estimate, distinct from client response timing.
 
-Remaining acceptance work is tracked in progress.md: the reference-data benchmark, complete all-key/fresh-Windows recovery, clean setup/hosted CI, remaining API/screenshots/demo evidence and editable OOAD artifacts. SMTP delivery is proven; reset token expiry/reuse remain earlier account-suite evidence and are not repeated by this rule probe.
+The reference-data benchmark now has its own [report and reproduction command](reference-benchmark.md); it runs with Docker/WSL off and is separate from this alert probe. Remaining acceptance work is tracked in progress.md: complete all-key/fresh-Windows recovery, clean setup/hosted CI, Visual Studio/friend handover, remaining API/screenshots/demo evidence and editable OOAD artifacts. SMTP delivery is proven; reset token expiry/reuse remain earlier account-suite evidence and are not repeated by this rule probe.

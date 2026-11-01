@@ -1,0 +1,11 @@
+[
+  {
+    "Name": "CZone local",
+    "Projects": [
+      { "Path": "src\\CZone.Identity.Api\\CZone.Identity.Api.csproj", "Action": "Start" },
+      { "Path": "src\\CZone.Inventory.Api\\CZone.Inventory.Api.csproj", "Action": "Start" },
+      { "Path": "src\\CZone.Orders.Api\\CZone.Orders.Api.csproj", "Action": "Start" },
+      { "Path": "src\\CZone.Web\\CZone.Web.csproj", "Action": "Start" }
+    ]
+  }
+]

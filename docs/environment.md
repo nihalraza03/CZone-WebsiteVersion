@@ -1,5 +1,9 @@
 # Verified development environment
 
+## M4 toolchain/recovery checkpoint — 1 November 2026
+
+Visual Studio Community 2026 **18.11.12324.101**, ASP.NET workload, detected through product-filtered vswhere. Its **MSBuild 18.11.1.51303** passed locked NuGet restore and a Debug solution build. Shared `CZone local` launch-profile JSON/ports were checked; actual IDE open/F5/breakpoint/Ctrl+F5/stop remains unverified because computer-use app discovery could not connect to its native pipe. See visual-studio.md. Both development and test SQL connections passed strict TLS/isolation again; the expanded same-user three-database/key/image recovery check passed. This is configured-machine evidence, not fresh Windows or friend setup. Apps/Docker/WSL were stopped at the agent's checkpoint; SQL remains Running. Any later owner-started IDE session has separate ownership.
+
 ## Post-reboot operations check — 1 November 2026
 
 Final complete live operations suite passed trace/privacy, actual Grafana metric queries, API and owned-test-database alert firing/resolution/delivery and reset SMTP capture. Dependencies and fixtures were recovered/cleaned; SQL TLS/isolation passed again. All native app sets and the five containers are stopped with data preserved; SQL remains running. Final native locked restore/publish passed without warnings after the sandboxed NU1900 retry.

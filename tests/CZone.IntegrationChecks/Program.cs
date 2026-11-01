@@ -2,6 +2,24 @@ using CZone.IntegrationChecks;
 
 try
 {
+    if (args.Contains("--recovery-snapshot"))
+    {
+        using var recovery = new Milestone3Checks();
+        await recovery.RunRecoverySnapshotAsync();
+        return 0;
+    }
+    if (args.Contains("--verify-reference-cleanup"))
+    {
+        using var benchmark = new Milestone3Checks();
+        await benchmark.VerifyReferenceCleanupAsync();
+        return 0;
+    }
+    if (args.Contains("--reference-benchmark"))
+    {
+        using var benchmark = new Milestone3Checks();
+        await benchmark.RunReferenceBenchmarkAsync();
+        return 0;
+    }
     if (args.Contains("--sustained-alerts"))
     {
         await SustainedAlertChecks.RunAsync();
