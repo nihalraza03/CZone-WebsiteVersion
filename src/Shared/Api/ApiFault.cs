@@ -22,7 +22,10 @@ public sealed class ApiExceptionFilter(ILogger<ApiExceptionFilter> logger) : IEx
             BusinessMetrics.VersionConflicts.Add(1);
             fault = new ApiFault(412, "VERSION_CONFLICT", "This record changed. Reload it before saving again.");
         }
-        var sql = context.Exception as SqlException ?? context.Exception.InnerException as SqlException;
+        // EF can wrap transient SQL errors in InvalidOperationException -> DbUpdateException -> SqlException.
+        SqlException? sql = null;
+        for (Exception? error = context.Exception; error is not null; error = error.InnerException)
+            if (error is SqlException found) { sql = found; break; }
         if (sql is not null)
         {
             fault = sql.Number switch

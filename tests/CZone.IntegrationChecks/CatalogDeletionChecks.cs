@@ -3,6 +3,15 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using CZone.Contracts;
+using CZone.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using static CZone.IntegrationChecks.CheckSupport;
 
 namespace CZone.IntegrationChecks;
@@ -55,6 +64,7 @@ public static class CatalogDeletionChecks
         }
         try
         {
+            await WrappedSqlConflictAsync(check);
             var login = await mvc.GetStringAsync("/Account/SignIn");
             using (var response = await Post("/Account/SignIn", login, new() { ["Username"] = "admin", ["Password"] = check.Identity["Seed:AdminPassword"]! }))
                 await Expect(response, 302, "delete MVC sign-in");
@@ -62,6 +72,13 @@ public static class CatalogDeletionChecks
             var usedCategory = await Create("categories", "-used-category");
             await BrowserChecks.RunAsync(check.Identity, Path.GetFullPath(".local/catalog-delete-browser"), Guid.Empty,
                 catalogEntries: [usedBrand, usedCategory]);
+            foreach (var kind in new[] { "brands", "categories" })
+            {
+                using var response = await check.Call(InventoryUrl, HttpMethod.Get, "/api/v1/" + kind, token: admin);
+                await Expect(response, 200, "post-browser lookup version");
+                var item = (await response.Content.ReadFromJsonAsync<LookupDto[]>())!.Single(item => item.Id == (kind == "brands" ? usedBrand.Id : usedCategory.Id));
+                if (kind == "brands") usedBrand = item; else usedCategory = item;
+            }
             foreach (var kind in new[] { "brands", "categories" })
             {
                 var item = await Create(kind, "-" + kind);
@@ -137,21 +154,37 @@ public static class CatalogDeletionChecks
                 {
                     await Expect(response, 200, "in-use MVC delete");
                     var error = await response.Content.ReadAsStringAsync();
-                    Require(error.Contains("Deactivate it instead", StringComparison.Ordinal) && error.Contains("clear Active", StringComparison.Ordinal), "In-use delete lacks recovery guidance.");
+                    Require(error.Contains("Deactivate it instead", StringComparison.Ordinal) && error.Contains("deactivate it</a>", StringComparison.Ordinal), "In-use delete lacks recovery guidance.");
                 }
                 Require(await Exists(kind, used.Id) && await DeletionAudit(used.Id) == 0, "In-use entry or audit changed.");
 
+                foreach (var reassign in new[] { false, true })
                 for (var round = 0; round < 4; round++)
                 {
-                    var raced = await Create(kind, "-race-" + kind + round);
+                    var raced = await Create(kind, "-race-" + kind + round + (reassign ? "-reassign" : "-create"));
                     var sku = prefix + "-race-" + kind + round;
-                    var create = check.Call(InventoryUrl, HttpMethod.Post, "/api/v1/products",
-                        new CreateProductRequest(sku, prefix, null, kind == "brands" ? raced.Id : usedBrand.Id,
-                            kind == "categories" ? raced.Id : usedCategory.Id, 10m, 0, 0), admin);
+                    if (reassign)
+                    {
+                        using var current = await check.Call(InventoryUrl, HttpMethod.Get, "/api/v1/products/" + product.Id, token: admin);
+                        await Expect(current, 200, "reassignment race product version");
+                        product = (await current.Content.ReadFromJsonAsync<ProductDto>())!;
+                        sku = product.Sku;
+                    }
+                    var create = reassign
+                        ? check.Call(InventoryUrl, HttpMethod.Put, "/api/v1/products/" + product.Id,
+                            new UpdateProductRequest(product.Name, null, kind == "brands" ? raced.Id : usedBrand.Id,
+                                kind == "categories" ? raced.Id : usedCategory.Id, 10m, 0, true), admin, product.Version)
+                        : check.Call(InventoryUrl, HttpMethod.Post, "/api/v1/products",
+                            new CreateProductRequest(sku, prefix, null, kind == "brands" ? raced.Id : usedBrand.Id,
+                                kind == "categories" ? raced.Id : usedCategory.Id, 10m, 0, 0), admin);
                     var delete = check.Call(InventoryUrl, HttpMethod.Delete, "/api/v1/" + kind + "/" + raced.Id, token: admin, version: raced.Version);
                     await Task.WhenAll(create, delete);
                     using var creation = await create; using var deletion = await delete;
-                    Require((int)creation.StatusCode is 201 or 400 or 409 && (int)deletion.StatusCode is 204 or 409, "Reference/delete race returned unexpected status.");
+                    var referenceSaved = (int)creation.StatusCode == (reassign ? 200 : 201);
+                    if (!referenceSaved && (int)creation.StatusCode is not (400 or 409))
+                        await Expect(creation, reassign ? 200 : 201, "reference/delete race " + (reassign ? "reassignment" : "creation"));
+                    if ((int)deletion.StatusCode is not (204 or 409))
+                        await Expect(deletion, 204, "reference/delete race deletion");
                     var retained = await Exists(kind, raced.Id);
                     Require(retained == (deletion.StatusCode != HttpStatusCode.NoContent) &&
                         await DeletionAudit(raced.Id) == (retained ? 0 : 1), "Race deletion/audit outcome disagrees with persisted data.");
@@ -159,10 +192,10 @@ public static class CatalogDeletionChecks
                     await using var command = connection.CreateCommand();
                     command.CommandText = "SELECT COUNT(*) FROM [inventory].[Products] p LEFT JOIN [inventory].[Brands] b ON b.[Id] = p.[BrandId] LEFT JOIN [inventory].[Categories] c ON c.[Id] = p.[CategoryId] WHERE p.[Sku] = @sku AND (b.[Id] IS NULL OR c.[Id] IS NULL)";
                     command.Parameters.AddWithValue("@sku", sku);
-                    Require((int)(await command.ExecuteScalarAsync())! == 0 && (creation.StatusCode != HttpStatusCode.Created || retained), "Race left a product without its lookup.");
+                    Require((int)(await command.ExecuteScalarAsync())! == 0 && (!referenceSaved || retained), "Race left a product without its lookup.");
                 }
             }
-            Pass("catalog delete: real MVC confirmation/cancel/antiforgery, unused and inactive entries, stale/missing/malformed versions, Admin/InventoryManager/Cashier, active/inactive product protection, repeat deletion, atomic retained audit; 8 real SQL reference/create races");
+            Pass("catalog delete: real MVC confirmation/cancel/antiforgery, unused and inactive entries, stale/missing/malformed versions, Admin/InventoryManager/Cashier, active/inactive product protection, repeat deletion, atomic retained audit; 8 real SQL reference/create and 8 reassignment/delete races");
         }
         finally
         {
@@ -172,5 +205,24 @@ public static class CatalogDeletionChecks
             cleanup.Parameters.AddWithValue("@prefix", prefix.ToUpperInvariant() + "%");
             await cleanup.ExecuteNonQueryAsync();
         }
+    }
+
+    private static async Task WrappedSqlConflictAsync(CheckSupport check)
+    {
+        await using var connection = await check.OpenDatabase(check.Inventory, "CZoneInventoryTestDb");
+        await using var command = connection.CreateCommand();
+        command.CommandText = "THROW 51001, 'Synthetic catalog retry conflict.', 1;";
+        try { await command.ExecuteNonQueryAsync(); throw new CheckFailure("Synthetic SQL conflict was not raised."); }
+        catch (SqlException sql) when (sql.Number == 51001)
+        {
+            // Match EF's observed transient-error wrapper without relying on a deadlock winning a particular race.
+            var context = new ExceptionContext(new ActionContext(new DefaultHttpContext(), new RouteData(), new ActionDescriptor()), [])
+            { Exception = new InvalidOperationException("EF transient wrapper", new DbUpdateException("EF update wrapper", sql)) };
+            new ApiExceptionFilter(NullLogger<ApiExceptionFilter>.Instance).OnException(context);
+            Require(context.ExceptionHandled && context.Result is ObjectResult { StatusCode: 409, Value: ProblemDetails details } &&
+                details.Extensions["code"]?.ToString() == "RETRY_REQUIRED" && !details.Title!.Contains("Synthetic", StringComparison.Ordinal),
+                "Deeply wrapped SQL retry conflict must return safe 409 ProblemDetails.");
+        }
+        Pass("deterministic real SQL retry error inside EF-style nested exceptions maps to safe 409 RETRY_REQUIRED");
     }
 }

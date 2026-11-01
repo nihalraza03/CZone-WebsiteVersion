@@ -41,20 +41,22 @@ Implementation requirements for V12-CAT:
 - [x] Use existing restrictive foreign keys plus transactional concurrency checks to protect delete-versus-product-create/reassignment races. Return a safe in-use conflict instead of a SQL exception. No cross-service database join.
 - [x] Distinguish unused/currently unreferenced from never used historically; do not invent brand/category history fields absent from the model. Any retained direct reference blocks deletion.
 - [x] Handle repeated deletion safely: no second effect; an already-removed response prompts reload rather than deleting another record. No new generic workflow framework is required.
-- [ ] Test actual MVC creation, rename, deactivate/reactivate, unused deletion, in-use rejection, cancel-confirmation, stale/missing version and API permissions. Include concurrent reference creation versus deletion on real SQL.
+- [x] Test actual MVC creation, rename, deactivate/reactivate, unused deletion, in-use rejection, cancel-confirmation, stale/missing version and API permissions. Include concurrent reference creation versus deletion on real SQL.
 
-Implemented API contract: `DELETE /api/v1/brands/{id}` and `/categories/{id}`, 204 success, 400 missing/malformed version, 403 wrong role, 404 absent entry, 409 `ENTRY_IN_USE` and 412 `VERSION_CONFLICT`. See [decision 0006](decisions/0006-catalog-deletion.md) for UI/error behavior and [progress.md](progress.md) for actual verification. The final test checkbox stays open for complete MVC lifecycle and reassignment-race coverage; concurrent creation/deletion is covered by the first slice.
+Implemented API contract: `DELETE /api/v1/brands/{id}` and `/categories/{id}`, 204 success, 400 missing/malformed version, 403 wrong role, 404 absent entry, 409 `ENTRY_IN_USE` and 412 `VERSION_CONFLICT`. See [decision 0006](decisions/0006-catalog-deletion.md) and [progress.md](progress.md) for actual verification. V1.2-M1 now includes the complete MVC inventory journey and both creation/deletion and reassignment/deletion SQL race checks. Wrapped SQL deadlocks are reported as 409 `RETRY_REQUIRED`, preserving the existing retry contract.
 
 Product deletion is not automatically added by this request. Existing product deactivation/history protection remains. Confirmed-order deletion/editing and refunds remain outside baseline; exposing unsafe legacy operations would be a regression.
 
 ### V12-UX — assess the complete inventory workflow
 
-- [ ] Create a small legacy-to-web workflow matrix: preserved, deliberately changed, missing or defective. Use reviewed source, not assumptions about the missing legacy database.
-- [ ] Walk through Admin/InventoryManager creating a brand, category and product, uploading an image, finding/filtering stock, editing, adjusting stock, deactivating/reactivating and deleting an unreferenced lookup.
-- [ ] Make the next action and the reason for a blocked action visible. Avoid forcing users to understand Version, SQL, JWT or service internals to complete ordinary work.
-- [ ] Review names, duplicate validation, field errors, confirmation feedback, cancel/reload, retained input, empty/loading/error states and double-submit behavior. Verify server effects, not just page rendering.
-- [ ] Improve catalog search/status filtering, navigation back to results and useful pagination/bounds where the actual workflow/data calls for it. Preserve query/filter contracts used by product selectors.
-- [ ] Reuse existing Bootstrap components/styles; review keyboard use, focus, contrast and 390/768/1366 layouts with real data before broad copying of changes.
+- [x] Create a small legacy-to-web workflow matrix: preserved, deliberately changed, missing or defective. Use reviewed source, not assumptions about the missing legacy database.
+- [x] Walk through Admin/InventoryManager creating a brand, category and product, uploading an image, finding/filtering stock, editing, adjusting stock, deactivating/reactivating and deleting an unreferenced lookup.
+- [x] Make the next action and the reason for a blocked action visible for catalog lifecycle/deletion. Ordinary actions use named controls, confirmation and recovery links.
+- [x] Review catalog names, duplicate validation, field errors, confirmation feedback, cancel/reload, retained input, filtered empty states and double-submit effects using real MVC/API/SQL checks.
+- [x] Add bounded catalog name/status filtering and retained catalog action return context. Preserve product-selector API contracts; existing product pagination remains. Lookup pagination is unnecessary for the current small lookup lists.
+- [x] Reuse existing Bootstrap components/styles and review populated catalog pages at 390/768/1366 with keyboard/focus checks and selected screenshot inspection.
+
+Scope/evidence: [inventory-workflow.md](inventory-workflow.md) and progress.md. V1.2-M2 retains the broader error/loading/contrast/assistive-technology review, product detail/edit return context and mobile long-name row refinement. These catalog checks do not certify complete application accessibility.
 
 Avoid adding features solely to make a checklist longer. Record concrete usability findings and finish them before moving to another module.
 
@@ -93,12 +95,12 @@ RAR creation requires an available RAR-capable writer, normally WinRAR/rar.exe. 
 
 ## Revised milestones
 
-All items below are **planned**, unless an existing result is explicitly carried forward. Work in runnable slices; update progress and evidence after each slice. No release tag or package version is changed until the release gate passes.
+V1.2-M1 is complete within the recorded inventory/catalog scope; M2–M5 remain planned. Work in runnable slices and update progress/evidence after each slice. No release tag or package version is changed until the release gate passes.
 
 | ID | Focus and deliverable | Exit check |
 | --- | --- | --- |
-| **V1.2-M1 — next** | Inventory/catalog completeness: workflow matrix, safe brand/category Delete, clear lifecycle actions and MVC regression coverage. | Unused/in-use/race/permission/version cases and the complete daily stock journey pass through real MVC/API/SQL. |
-| **V1.2-M2** | Usability refinement across inventory, checkout, payments, reports and account/admin pages, based on recorded findings. | Role-specific happy/error/empty/pending journeys, keyboard use and three viewports pass; screenshots come from the real app. |
+| **V1.2-M1 — complete** | Inventory/catalog completeness: workflow matrix, safe brand/category Delete, clear lifecycle actions and MVC regression coverage. | Passed scoped MVC/API/SQL daily stock journey, permissions/versions/references/audit, 16 creation/reassignment races and 22 catalog browser layouts. See progress.md. |
+| **V1.2-M2 — next** | Usability refinement across inventory, checkout, payments, reports and account/admin pages, based on recorded findings. | Role-specific happy/error/empty/pending journeys, keyboard use and three viewports pass; screenshots come from the real app. |
 | **V1.2-M3** | Finish operational correctness evidence: sustained 5xx/latency alert tests, exported recovery links, reference-data performance and dependency recovery. | Actual measurements with hardware/dataset/load/errors, accepted versus completed latency, alert delivery/resolution and unmet targets reported. Retain all existing proofs. |
 | **V1.2-M4** | Repeatable setup/recovery and Visual Studio-first owner/friend workflow. | Full backup/key restoration, clean Windows setup, IDE multi-project run/debug/stop and existing VS Code/CLI path verified without copying this owner's private state. |
 | **V1.2-M5** | Release handover and course artifacts: source RAR/ZIP, Visual Studio-first start guide, API examples, accurate README/demo, executed CI, OOAD models/traceability. | Exact archives restore/build/run/debug/stop in Visual Studio on a clean recipient environment; secret/file-manifest checks and course evidence matrix are complete; limitations listed honestly. |
@@ -124,7 +126,8 @@ Version 1.2 is complete only when original baseline requirements, these targeted
 - [x] Define deletion/history/concurrency behavior and portability/IDE requirements.
 - [x] Map completed and remaining work without resetting historical evidence.
 - [x] Implement the first V1.2-M1 slice: safe brand/category Delete, confirmation UI, version/permission/reference/audit checks and focused regression.
-- [ ] Finish V1.2-M1: workflow matrix, explicit lifecycle actions/filtering, complete stock journey and remaining race coverage.
+- [x] Finish V1.2-M1: workflow matrix, explicit lifecycle actions/filtering, complete stock journey and reassignment-race coverage.
+- [ ] Begin V1.2-M2 from recorded inventory findings, then review the remaining role-specific workflows.
 - [ ] Verify IDE execution, clean-recipient setup and create the release archives.
 
-The first implementation slice changes catalog deletion behavior; it does not create an archive or complete the release. Test apps are started only for scoped verification and stopped afterward. Keep the owner's normal apps and monitoring containers stopped at handoff; preserve data/volumes and leave SQL Server/Docker Desktop running. Exact run results and the latest stop verification are in progress.md.
+V1.2-M1 changes catalog deletion/lifecycle behavior; it does not create an archive or complete the release. Test apps are started only for scoped verification and stopped afterward. Keep the owner's normal apps and monitoring containers stopped at handoff; preserve data/volumes, leave SQL Server running and leave Docker Desktop/WSL stopped until needed for operational work. Exact results and stop verification are in progress.md.

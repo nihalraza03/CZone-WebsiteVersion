@@ -11,14 +11,38 @@ Owner clarification: Visual Studio IDE is the intended application run/debug pat
 - [x] Record safe brand/category deletion requirements, usability review, Visual Studio support and clean-recipient RAR/ZIP handover requirements.
 - [x] Define five revised milestones and explicit new acceptance cases; carry forward original security/concurrency/tracing/monitoring/OOAD obligations.
 - [x] Inspect IDE metadata: Visual Studio Community 2026 18.11.12324.101 with ASP.NET workload found through a filtered vswhere query. Actual IDE solution build/debug/run remains untested.
-- [ ] V1.2-M1: inventory/catalog completeness, safe Delete and actual MVC/race/permission/version tests.
+- [x] V1.2-M1: inventory/catalog completeness, safe Delete, explicit lifecycle/filter actions and actual MVC/race/permission/version tests.
 - [x] V1.2-M1 first slice: safe brand/category Delete with confirmation, retained audit, version/role/reference protection and scoped MVC/API/SQL/browser regression.
 - [ ] V1.2-M2: end-to-end usability and interface refinement from recorded findings.
 - [ ] V1.2-M3: remaining alert/recovery-link/performance evidence.
 - [ ] V1.2-M4: fresh setup/full key recovery and verified Visual Studio plus existing CLI/VS Code workflow.
 - [ ] V1.2-M5: tested source RAR/ZIP, API/demo/CI and OOAD handover.
 
-V1.2-M1 implementation has begun; the first slice is recorded below. No archive or IDE runtime success is claimed. The owner's stop request remains in effect: keep normal apps and monitoring containers stopped and preserve volumes/keys/data. On the subsequent pause request, Docker Desktop was stopped and `wsl --shutdown` completed; WSL reported no running distributions. SQL Server was not changed. Reopen Docker Desktop when resuming observability work. This supersedes earlier notes that left Docker Desktop running.
+V1.2-M1 is complete within the inventory/catalog scope recorded below. Next is V1.2-M2. No archive or IDE runtime success is claimed. The owner's stop request remains in effect: keep normal/test apps and monitoring stopped, preserve volumes/keys/data and leave SQL Server running. Docker/WSL are unnecessary for this catalog suite. The final shutdown check for this slice is recorded below; it supersedes earlier running-demo checkpoints.
+
+## V1.2-M1 completion — 1 November 2026
+
+Added explicit **Deactivate/Reactivate** confirmations for brands/categories, case-insensitive bounded name search, All/Active/Inactive filters, matching/total counts and filtered empty states. Catalog edit/save, status/delete, cancel/reload and return links carry the selected filters. A removed edit selection now produces an explanation. Blocked deletion links directly to Deactivate and to products using the entry, including inactive products.
+
+Status changes reuse Inventory's existing version-checked PUT and audit transaction. The server supplies the current name and the user's reviewed version; a status POST cannot rename from a submitted Name field or overwrite a concurrent edit. Missing target status is rejected. No new migration, package, service or selector API contract was introduced. [inventory-workflow.md](inventory-workflow.md) records the reviewed legacy-to-web task matrix, intentional changes and remaining UX findings.
+
+The expanded SQL races found a real error-handler defect: EF can wrap deadlock error 1205 inside InvalidOperationException and DbUpdateException. The shared API filter previously inspected only one inner level, so that conflict became 500. It now traverses the exception chain and preserves the intended safe **409 RETRY_REQUIRED** response. No automatic retry or in-memory lock was added.
+
+| Verification actually run | Result |
+| --- | --- |
+| Debug solution build, `dotnet build CZone.sln --no-restore` | Final build passed with zero warnings/errors; all apps compile the updated shared filter. |
+| `scripts/Test-CatalogForms.ps1 -NoBuild` | Final complete run passed; three separate service logins first verified trusted encrypted SQL connectivity and own-database restrictions. |
+| Actual InventoryManager MVC daily workflow | Passed lookup/product creation, lookup rename and required/duplicate names, search/status/empty/invalid filter cases, explicit deactivate/reactivate, GET safety, antiforgery and missing/stale version/target checks; hidden name tampering did not rename. |
+| Actual MVC product/stock workflow | Passed image upload and clean PNG read, product/brand/category search, metadata edits, idempotent stock receipt (2 + 5 = 7 after duplicate submit), invalid subtraction rejection, product deactivate/reactivate and lookup-driven availability. Cashier could not select products under inactive lookups. Unused inactive lookup deletion retained return filters. |
+| SQL deletion/concurrency regression | Passed prior unused/in-use/roles/versions/repeat/audit cases, eight product-create/delete and eight product-reassignment/delete rounds on real isolated SQL. No dangling references; retained/deleted data and success audits agreed. This is scoped contention evidence, not proof of every schedule. |
+| Deterministic SQL-wrapper regression | A real SQL 51001 retry error, wrapped in the same two EF-style exception layers as the observed deadlock, returned safe 409 RETRY_REQUIRED ProblemDetails through the shared filter. |
+| Headless Edge | Passed 22 catalog layout cases: filtered list, Delete and Deactivate at 390/768/1366 for both lookup types, plus each inactive list/Reactivate page at desktop. Also checked actual lifecycle form submissions, retained filters, keyboard Cancel/skip/mobile navigation, named controls, no page overflow/local assets and Cashier denial of both confirmations. Three existing sign-in layouts also ran. Selected screenshots reviewed under ignored `.local/catalog-delete-browser`. |
+| Preservation/cleanup | All 203 legacy reference hashes unchanged. Synthetic test catalog/product/stock rows and their uploaded image files cleaned up; audit retained. The final harness stopped all four test apps; no normal app set was started. |
+| Final shutdown | Native verification found zero workspace app processes and no normal/test process state files; MSSQLSERVER remained Running. WSL reported no running distributions. Docker still had Windows background processes despite its stopped engine; its installed `DockerCli.exe -Shutdown` command closed them, and the final count was zero. Containers/volumes were not deleted. |
+
+Two intermediate full-suite attempts failed honestly: the browser initially expected a query-string-only Status path rather than the ID path generated by MVC; the test now follows the observed link/form URL. The next attempt passed the browser/daily workflow but exposed the wrapped SQL deadlock above. After fixing that handler and adding deterministic coverage, the final complete suite passed. The earlier partial passes are not reported as full passes. No Release publish, broad checkout/payment/operations rerun or Visual Studio execution is claimed for this slice.
+
+**Next:** V1.2-M2 starts from recorded findings: retain inventory product filters across detail/edit, improve availability/lookup guidance and mobile long-name rows, then review checkout/payment/report/account journeys. Current mobile tables avoid page overflow, but long synthetic lookup names wrap heavily; broader responsiveness/accessibility/contrast review remains M2. Remaining old milestone 5 operational evidence, Visual Studio verification, recovery and friend archives remain V1.2-M3–M5. No commit was made by the agent; the owner's prior checkpoint is `9d66f61`.
 
 ## V1.2-M1 first slice — 1 November 2026
 

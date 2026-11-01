@@ -45,6 +45,9 @@ public sealed class StockAdjustmentForm
 public sealed class LookupForm
 {
     public string Kind { get; set; } = "brands";
+    [StringLength(150)] public string? Search { get; set; }
+    public string Status { get; set; } = "all";
+    public int TotalCount { get; set; }
     public Guid? Id { get; set; }
     [Required, StringLength(150)] public string Name { get; set; } = "";
     public bool IsActive { get; set; } = true;
@@ -55,8 +58,23 @@ public sealed class LookupForm
 public sealed class DeleteLookupForm
 {
     public string Kind { get; set; } = "brands";
+    [StringLength(150)] public string? Search { get; set; }
+    public string Status { get; set; } = "all";
     public Guid Id { get; set; }
     [Required(ErrorMessage = "Reload the confirmation page before deleting this entry.")]
     public string? Version { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever] public string? Name { get; set; }
+}
+
+public sealed class LookupStatusForm
+{
+    public string Kind { get; set; } = "brands";
+    [StringLength(150)] public string? Search { get; set; }
+    public string Status { get; set; } = "all";
+    public Guid Id { get; set; }
+    [Required(ErrorMessage = "Reload the confirmation page before changing this entry.")]
+    public string? Version { get; set; }
+    [Required(ErrorMessage = "Choose Deactivate or Reactivate from the catalog.")]
+    public bool? IsActive { get; set; }
     [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever] public string? Name { get; set; }
 }

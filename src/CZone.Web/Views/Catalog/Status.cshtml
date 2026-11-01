@@ -1,0 +1,25 @@
+@model LookupStatusForm
+@{ var label = Model.Kind == "brands" ? "brand" : "category"; var action = Model.IsActive == true ? "Reactivate" : "Deactivate"; ViewData["Title"] = action + " " + label; }
+<div class="page-heading"><h1>@action @label</h1></div>
+<div class="row"><div class="col-lg-7"><section class="panel p-4">
+    <h2 class="h4 text-break">@(Model.Name ?? "Catalog entry")</h2>
+    @if (Model.IsActive == true)
+    {
+        <p>Active products using this @label can become available for new orders again. Each product keeps its own status and stock.</p>
+    }
+    else
+    {
+        <p>Products using this @label will be blocked from new orders. Existing orders, stock and history are preserved.</p>
+    }
+    <form asp-action="Status" method="post" data-prevent-double-submit>
+        <input asp-for="Kind" type="hidden" /><input asp-for="Id" type="hidden" /><input asp-for="Version" type="hidden" /><input asp-for="IsActive" type="hidden" />
+        <input asp-for="Search" type="hidden" /><input asp-for="Status" type="hidden" />
+        <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary">@action @label</button>
+            <a asp-action="Index" asp-route-kind="@Model.Kind" asp-route-search="@Model.Search" asp-route-status="@Model.Status" class="btn btn-outline-secondary">Cancel</a>
+            <a asp-action="Status" asp-route-kind="@Model.Kind" asp-route-id="@Model.Id" asp-route-isActive="@Model.IsActive" asp-route-search="@Model.Search" asp-route-status="@Model.Status" class="btn btn-outline-secondary">Reload confirmation</a>
+        </div>
+        <div class="form-status form-text" aria-live="polite"></div>
+    </form>
+</section></div></div>

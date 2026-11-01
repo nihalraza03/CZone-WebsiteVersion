@@ -95,28 +95,49 @@ public static class BrowserChecks
     {
         foreach (var (kind, item) in new[] { ("brands", entries[0]), ("categories", entries[1]) })
         {
-            var confirmation = $"/Catalog/Delete?kind={kind}&id={item.Id}";
+            var filters = $"kind={kind}&search={Uri.EscapeDataString(item.Name.ToLowerInvariant())}&status=active";
+            var confirmation = $"/Catalog/Delete?id={item.Id}&{filters}";
+            var status = $"/Catalog/Status?id={item.Id}&isActive=false&{filters}";
             foreach (var width in new[] { 390, 768, 1366 })
             {
                 await browser.Viewport(width);
-                await browser.Navigate("/Catalog?kind=" + kind);
+                await browser.Navigate("/Catalog?" + filters);
                 await CheckPage(browser, output, kind, width);
                 Require((await browser.Evaluate("!!document.querySelector('a[aria-label=" + JsonSerializer.Serialize("Delete " + item.Name) + "]')")).GetBoolean(), "Catalog delete control missing an accessible name.");
+                Require((await browser.Evaluate("document.querySelector('#catalog-status').value === 'active' && document.querySelector('#catalog-search').value === " + JsonSerializer.Serialize(item.Name.ToLowerInvariant()) + " && document.querySelectorAll('tbody tr').length === 1")).GetBoolean(), "Catalog filters did not retain values or isolate the matching row.");
                 await browser.Navigate(confirmation);
                 await CheckPage(browser, output, "delete-" + kind, width);
                 Require((await browser.Evaluate("document.querySelector('main h2').textContent.trim() === " + JsonSerializer.Serialize(item.Name) + " && document.querySelector('form[action=\"/Catalog/Delete\"] button').type === 'submit'")).GetBoolean(), "Delete confirmation did not identify the entry/action.");
+                await browser.Navigate(status);
+                await CheckPage(browser, output, "deactivate-" + kind, width);
+                Require((await browser.Evaluate("document.querySelector('main h1').textContent.startsWith('Deactivate') && document.querySelector('main h2').textContent.trim() === " + JsonSerializer.Serialize(item.Name))).GetBoolean(), "Status confirmation failed to name the action/entry.");
             }
             await browser.Navigate(confirmation);
             await browser.Evaluate("[...document.querySelectorAll('a')].find(a=>a.textContent.trim()==='Cancel').focus(); true");
             await browser.Key("Enter", 13);
             await browser.WaitForPath("/Catalog");
             Require((await browser.Evaluate("location.search.includes('kind=" + kind + "')")).GetBoolean(), "Keyboard cancellation lost the catalog destination.");
+            Require((await browser.Evaluate("document.querySelector('#catalog-status').value === 'active' && document.querySelector('#catalog-search').value === " + JsonSerializer.Serialize(item.Name.ToLowerInvariant()))).GetBoolean(), "Keyboard cancellation lost the selected filters.");
+            await browser.Navigate(status);
+            await browser.Evaluate("document.querySelector('form[action=\"/Catalog/Status\"]').requestSubmit(); true");
+            await browser.WaitForPath("/Catalog");
+            Require((await browser.Evaluate("document.querySelector('#catalog-status').value === 'active' && document.querySelector('main').textContent.includes('No matching entries')")).GetBoolean(), "Deactivated entry remained in the active filter.");
+            await browser.Navigate("/Catalog?" + filters.Replace("status=active", "status=inactive", StringComparison.Ordinal));
+            await CheckPage(browser, output, "inactive-" + kind, 1366);
+            var reactivate = (await browser.Evaluate("[...document.querySelectorAll('main a')].find(a=>a.textContent.trim()==='Reactivate').href")).GetString()!;
+            await browser.Evaluate("[...document.querySelectorAll('main a')].find(a=>a.textContent.trim()==='Reactivate').click(); true");
+            await browser.WaitForPath(new Uri(reactivate).AbsolutePath);
+            await CheckPage(browser, output, "reactivate-" + kind, 1366);
+            await browser.Evaluate("document.querySelector('form[action^=\"/Catalog/Status\"]').requestSubmit(); true");
+            await browser.WaitForPath("/Catalog");
+            Require((await browser.Evaluate("document.querySelector('#catalog-status').value === 'inactive' && document.querySelector('main').textContent.includes('No matching entries')")).GetBoolean(), "Reactivated entry remained in the inactive filter.");
         }
         await SignOut(browser);
         await SignIn(browser, "cashier", credentials["Seed:CashierPassword"]!);
         await browser.Navigate($"/Catalog/Delete?kind=brands&id={entries[0].Id}", "/Account/AccessDenied");
+        await browser.Navigate($"/Catalog/Status?kind=brands&id={entries[0].Id}&isActive=false", "/Account/AccessDenied");
         await SignOut(browser);
-        Pass("browser: brand/category lists and delete confirmation at 390/768/1366px; local assets, no page overflow, keyboard skip/mobile navigation and Cancel; named controls; Cashier denied confirmation");
+        Pass("browser: 22 catalog list/delete/deactivate/reactivate layouts, retained name/status filters, real lifecycle form submissions, keyboard Cancel/skip/mobile navigation, named controls and Cashier denied both confirmations");
     }
 
     private static async Task ReportScenarioAsync(BrowserProtocol browser,IConfiguration credentials,string output)
