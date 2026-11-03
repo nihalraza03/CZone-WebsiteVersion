@@ -2,6 +2,11 @@ using CZone.IntegrationChecks;
 
 try
 {
+    if (args.Contains("--api-reference"))
+    {
+        await ApiReferenceChecks.RunAsync();
+        return 0;
+    }
     if (args.Contains("--portable-keys"))
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Portable key reprotection proof requires Windows.");

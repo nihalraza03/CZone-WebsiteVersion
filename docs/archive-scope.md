@@ -4,16 +4,16 @@ Owner requirement, 1 November 2026: the friend archive contains **only what is n
 
 ## Current package — ready for the friend's check
 
-Output directory: `artifacts/handover/20261101-184009-59c212d0/`.
+Output directory: `artifacts/handover/20261103-202245-b2ada7f6/` (created 4 November in Karachi; directory timestamps use UTC).
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `CZone-Web-v1.2-source.rar` | 610553 | `C2690E264F00185CB963CE4D96C0971806FC8A0F862D6FE809489E2E93A37CBC` |
-| `CZone-Web-v1.2-source.zip` | 628333 | `C36F6F268F73B4302BAD521EADCF7EA6AE1362CBF06F1EF873313EA586339740` |
+| `CZone-Web-v1.2-source.rar` | 608001 | `EB12B5885297C0FF92A098761285CC57CBBDEC059C5FBA8E175B07C8C5BB816E` |
+| `CZone-Web-v1.2-source.zip` | 625539 | `03E865A907FF2BECC739428CFC046B12BF470848301DE800849E86752F74F771` |
 
-Share **either original archive**. Each has one `CZone-Web-v1.2` folder and the same **168 necessary files**, including a self-contained `START-HERE.md`. The adjacent `package-files.json` and `SHA256SUMS.txt` are owner verification metadata, outside the recipient archive. No developer/course/test/monitoring/recovery material or private/generated files are included.
+Share **either updated archive**. Each has one `CZone-Web-v1.2` folder and the same **167 necessary files**, including a self-contained `START-HERE.md`. This revision includes the requested removal of course/milestone sidebar text, cube brand mark and default favicon; text CZone branding remains. It supersedes the previous 168-file package for these UI changes. The adjacent `package-files.json` and `SHA256SUMS.txt` are owner verification metadata, outside the recipient archive. No developer/course/test/monitoring/recovery material or private/generated files are included.
 
-Both exact artifacts passed integrity/entry checks and were extracted to separate directories containing spaces; all 168 extracted file hashes matched. The exact ZIP then passed locked restore, Debug/Release builds with zero warnings/errors, EF-only tool restore, Visual Studio MSBuild build, the packaged setup doctor against existing owner configuration/strict SQL TLS/isolation, and a four-app smoke using existing isolated TestDb state: readiness, real MVC antiforgery sign-in, Order history and local CSS/font over trusted HTTPS. Its owned apps were stopped afterward. The byte-identical RAR contents were verified by extraction/hashes; a separate duplicate RAR build was not run.
+Both exact updated artifacts passed integrity/entry checks and were extracted to separate directories containing spaces; all 167 extracted file hashes matched. The exact ZIP then passed locked restore, Debug/Release builds with zero warnings/errors, EF-only tool restore, Visual Studio MSBuild build, the packaged setup doctor against existing owner configuration/strict SQL TLS/isolation, and a four-app smoke using existing isolated TestDb state: readiness, real MVC antiforgery sign-in, Order history and local CSS/font over trusted HTTPS. Its owned apps were stopped afterward. The byte-identical RAR contents were verified by extraction/hashes; a separate duplicate RAR build was not run.
 
 This proves package dependency closure and local execution, **not fresh configuration generation or actual GUI F5/debug/stop on a friend's PC**. Have the recipient follow the included guide and return its short acceptance checklist, without credentials. Their computer needs VS 2026/web workload, SDK 10.0.403 and supported native default SQL Server 2025; Docker/WSL/Git are unnecessary for this package. The owner recovery/machine-loss gate is separate from a friend's fresh installation.
 
@@ -21,10 +21,10 @@ Rebuild/check commands (development repository only):
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\New-SourceArchive.ps1
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test-SourceArchive.ps1 -PackageDirectory .\artifacts\handover\20261101-184009-59c212d0
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Test-SourceArchive.ps1 -PackageDirectory .\artifacts\handover\20261103-202245-b2ada7f6
 ```
 
-The packager writes a new unique directory and prints it; use that new path for subsequent checks. It uses installed WinRAR **7.23** (discovered after the earlier planning check) for a real RAR and .NET ZIP APIs for ZIP, without overwriting earlier artifacts or changing the development solution. The recipient-guide template is [packaging/START-HERE.md](packaging/START-HERE.md). Safe final local result: `.local/archive-checks/58fb6bdd763b41fdb9ec0ab028ae22aa/result.json`. An earlier package also passed; the final one was regenerated/rechecked after changing the doctor's IDE message to identify 18.11 as the owner's baseline rather than claiming it is installed on every recipient.
+The packager writes a new unique directory and prints it; use that new path for subsequent checks. It uses installed WinRAR **7.23** for a real RAR and .NET ZIP APIs for ZIP, without overwriting earlier artifacts or changing the development solution. The recipient-guide template is [packaging/START-HERE.md](packaging/START-HERE.md). Current safe result: `.local/archive-checks/fcd1250eceab4a49ae9bd6f3bf8fe10e/result.json`. Earlier checked artifacts remain preserved as historical versions. The recipient still needs to test the exact updated archive in Visual Studio; local extraction/smoke does not close that gate.
 
 ## Include by explicit allowlist
 

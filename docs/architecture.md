@@ -19,7 +19,7 @@ The implementation baseline is the root SRS v1.2. Milestone 3 extends the secure
 
 MVC calls Identity, Inventory and Orders through its API client. Orders calls Inventory with a cached machine token obtained from Identity. MVC has no SQL credentials or business DbContext. Controllers validate DTOs, services enforce rules, and each API owns its EF context. CZone.Contracts shares transport DTOs/role names only. Separate restricted SQL logins enforce ownership on one local SQL instance.
 
-Shared source under `src/Shared` configures JSON logging, safe errors, security headers, health and basic OpenTelemetry. It is linked through `src/Directory.Build.targets`; it shares host behavior rather than business persistence. Trace privacy filtering removes query/SQL parameter content, and reset-link GETs are excluded. An optional OTLP endpoint can export telemetry; no completed checkout trace or dashboard/alert delivery is claimed yet. No new runtime references Computer.dll.
+Shared source under `src/Shared` configures JSON logging, safe errors, security headers, health and OpenTelemetry. It is linked through `src/Directory.Build.targets`; it shares host behavior rather than business persistence. Trace privacy filtering removes query/SQL parameter content, and reset-link GETs are excluded. An optional OTLP endpoint exports telemetry; the scoped M3 checks passed actual checkout/background-recovery traces, changing metrics and Firing/delivered/Resolved alerts. Exact evidence and limitations are in [operations.md](operations.md). No new runtime references Computer.dll. Developer API routes, DTO discovery, role boundaries and request examples are in [api-reference.md](api-reference.md).
 
 Liveness asks whether a process responds. MVC readiness means its host can render; each API's readiness queries an owned mapped table. Orders also fails startup if its configured phone key cannot load. These probes do not certify every table or workflow. An unavailable API does not prevent MVC from explaining the failure. Health endpoints reveal minimal status; the apps bind to localhost by default.
 
@@ -29,7 +29,7 @@ Product and lookup rows have SQL rowversions. A client sends the version it read
 
 Images are decoded and rewritten as PNG files under private storage, rather than trusting extensions or serving arbitrary uploads from wwwroot. Persistent audits record business changes separately from diagnostic logs. Synthetic fixtures replace the unavailable original database; they are not historical sales/customer data.
 
-## Decisions for the next milestones
+## Workflow and ownership decisions
 
 Keep database transactions inside their owning services. Orders must persist Pending intent before requesting Inventory reservation, persist Confirming before requesting commit, and reconcile unknown outcomes after restart. No SQL transaction should stay open across an HTTP call. Repeating an idempotency key must not repeat the stock/payment effect. A released reservation tombstone stops delayed requests from reserving again.
 

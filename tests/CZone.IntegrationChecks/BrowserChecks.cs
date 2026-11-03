@@ -447,7 +447,7 @@ public static class BrowserChecks
     private static async Task CheckPage(BrowserProtocol browser, string output, string label, int width)
     {
         await CheckContrast(browser, label);
-        var layout = await browser.Evaluate("document.fonts.ready.then(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,bootstrap:typeof bootstrap,icons:getComputedStyle(document.querySelector('.brand-mark i'),'::before').fontFamily,external:performance.getEntriesByType('resource').filter(r=>!r.name.startsWith(location.origin)).length}))");
+        var layout = await browser.Evaluate("document.fonts.ready.then(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,bootstrap:typeof bootstrap,icons:getComputedStyle(document.querySelector('.sidebar .nav-link i'),'::before').fontFamily,external:performance.getEntriesByType('resource').filter(r=>!r.name.startsWith(location.origin)).length}))");
         var screenshot = await browser.Call("Page.captureScreenshot", new { format = "png", captureBeyondViewport = true });
         await File.WriteAllBytesAsync(Path.Combine(output, $"{label}-{width}.png"), Convert.FromBase64String(screenshot.GetProperty("data").GetString()!));
         Require(layout.GetProperty("scroll").GetInt32() <= width && layout.GetProperty("bootstrap").GetString() == "object" &&

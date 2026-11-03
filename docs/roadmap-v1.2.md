@@ -131,9 +131,11 @@ Activation depends on completing M4/M5 and successfully testing the **exact shar
 
 Sources checked for planning: [GitHub Pages is static hosting](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages), [GitHub Education eligibility and academic-email verification](https://docs.github.com/en/education/about-github-education/github-education-for-students/apply-to-github-education-as-a-student). Specific benefits/provider pricing must be checked again when M6 starts; no free domain, hosting credit or indefinite free operation is promised now.
 
-### M7 — optional UI redesign and polish
+### M7 — requested cleanup completed; broader redesign optional
 
-**Dormant until the owner says to do it.** The numbering tracks this optional extension; it does not require M6 to happen first. If requested before deployment, agree its position after the working handover rather than silently delaying current M4/M5 work.
+On 4 November the owner explicitly requested removal of the footer/sidebar course labels and default logo as an M7 slice. That limited cleanup is complete and included in newly checked friend archives. Broader redesign remains optional until further requested. The numbering does not require M6 to happen first; this small authorized slice ran alongside M5 CI verification. OOAD documentation is deferred at the owner's request and has not been removed from the academic requirements.
+
+- [x] Remove the lower-sidebar course/milestone placeholder note, default cube mark and template favicon; retain text CZone branding and ordinary business footer. Remove unused styles and adapt the existing icon-font browser selector. Desktop/mobile shared-shell and mobile-menu checks, fresh publish and updated exact archives passed.
 
 - [ ] Review concrete screens and agree whether the scope is visual polish or a broader redesign. Prepare a small representative direction/mockup for owner review before applying it across the application.
 - [ ] Refine the agreed typography, color, spacing, navigation, forms, tables, dashboards and empty/loading/error/success states. Retain the Bootstrap/MVC architecture and established business/security behavior; additional business features require their own scope decision.
@@ -174,9 +176,15 @@ The core version 1.2 handover is complete only when original baseline requiremen
 - [ ] Genuine cross-user/machine recovery of existing encrypted material; separate from a friend's fresh installation. Not yet exercised.
 - [x] Create/check the minimal RAR/ZIP and recipient instructions locally, at the owner's request so a friend can perform fresh setup next. Keep M4/M5's full acceptance gates open.
 - [ ] Receive the friend's exact-archive Visual Studio setup/run/debug/stop/repeat-start results; fix genuine failures and record the tested machine/tool versions. Do not mark the release complete on same-machine extraction/smoke evidence.
-- [x] Record post-handover M6 deployment/student-benefit assessment and optional, owner-activated M7 UI polish. Neither is started by this planning update.
+- [x] V1.2-M5 API handover preparation: source-based route/role/DTO/concurrency/error reference, credential-prompted PowerShell read example and focused live-contract runner. Developer-only files remain outside the minimal friend package.
+- [x] Run the API handover suite against all three live test APIs and actual PowerShell examples for Admin/Cashier/InventoryManager. Passed 4 November after the owner started SQL: 45 OpenAPI operations, selected policies/headers/reads/ETags/error traces/token-kind boundaries and all three example role scopes. Owned apps stopped. The earlier 3 November SQL-preflight failure remains historical, not a pass.
+- [x] Record post-handover M6 deployment/student-benefit assessment and optional M7 UI polish. M6 remains deferred; the owner-authorized small M7 branding cleanup passed 4 November.
 - [ ] After M5 passes, begin M6 provider/domain/budget selection and deployment preparation.
-- [ ] M7 UI redesign/polish, only if the owner explicitly requests it.
+- [x] Limited M7 cleanup requested 4 November: remove course labels/default logo and regenerate/recheck the affected source archives.
+- [ ] Broader M7 UI redesign/polish, only on a further owner request.
+- [x] M5 local CI equivalent: locked restore, Release build, actual instrumentation checks, fresh publish/assets and public action-pin existence verified. See ci.md for scope.
+- [ ] Verify an actual hosted GitHub Actions run for the reviewed/pushed commit. Unauthenticated repository workflow access returned 404; no hosted result is claimed.
+- [ ] OOAD models/traceability/course documentation — deferred by the owner; resume later without inventing completion.
 
 Benchmark completion (1 November 2026) supersedes the earlier pause: the corrected resumed run passed the measured NFR-02/03 targets; actual hardware/method/tails and limitations are recorded in [reference-benchmark.md](reference-benchmark.md). The initial metadata failure and deliberate warm-up interruption are retained in progress.md. Guarded fixture cleanup and legacy preservation were verified. Apps/Docker/WSL are stopped and SQL remains running. Continue with M4 recovery/setup/Visual Studio verification; M5 archive/CI/OOAD gates remain open.
 

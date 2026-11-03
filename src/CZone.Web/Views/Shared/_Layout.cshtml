@@ -9,6 +9,7 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content="CZone inventory and order management workspace." />
+        <link rel="icon" href="data:," />
         <title>@ViewData["Title"] · CZone</title>
         <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
         <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
@@ -25,9 +26,6 @@
                 </div>
                 <div class="offcanvas-body">
                     <a class="brand" asp-controller="Home" asp-action="Index" aria-label="CZone dashboard">
-                        <span class="brand-mark">
-                            <i class="bi bi-box-seam" aria-hidden="true"></i>
-                        </span>
                         <span>CZone<small>STORE WORKSPACE</small>
                         </span>
                     </a>
@@ -64,11 +62,6 @@
                         <a class="nav-link" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-person-lock" aria-hidden="true"></i>My account</a>
                         }
                     </nav>
-                    <div class="sidebar-note">
-                        <i class="bi bi-code-square" aria-hidden="true"></i>
-                        <strong>A new chapter for CZone</strong>
-                        <p>Business workflows · Milestone 4<br />P&amp;DC + OOAD 120751</p>
-                    </div>
                 </div>
             </aside>
             <div class="workspace">
