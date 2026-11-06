@@ -24,6 +24,8 @@ foreach ($root in $roots) {
     foreach ($file in (Get-ChildItem -LiteralPath (Join-Path $repositoryRoot $root) -Recurse -File -Force)) {
         $relative = $file.FullName.Substring($repositoryRoot.Length + 1).Replace('\','/')
         if ($relative -match '/(bin|obj|\.vs|\.local)/') { continue }
+        # The former Home/NewOrder view is an unused disabled M1 preview; its action redirects to Checkout.
+        if ($relative -eq 'src/CZone.Web/Views/Home/NewOrder.cshtml') { continue }
         if ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Refusing a source link in the package.' }
         $allowed = $file.Extension -in $extensions -or ($file.Extension -eq '.json' -and $file.Name -in $jsonNames) -or
             $relative -in @('src/CZone.Web/wwwroot/lib/bootstrap/LICENSE','src/CZone.Web/wwwroot/lib/bootstrap/POPPER-LICENSE.md','src/CZone.Web/wwwroot/lib/bootstrap-icons/LICENSE')

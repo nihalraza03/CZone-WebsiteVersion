@@ -1,4 +1,5 @@
-<nav class="d-flex gap-2 flex-wrap mb-4" aria-label="Report types">
-@if(User.IsInRole("Admin") || User.IsInRole("Cashier")){<a asp-controller="Reports" asp-action="Sales" class="btn btn-outline-primary">Sales &amp; cash</a>}
-@if(User.IsInRole("Admin") || User.IsInRole("InventoryManager")){<a asp-controller="Reports" asp-action="Stock" class="btn btn-outline-primary">Stock</a>}
+﻿@{ var current = ViewContext.RouteData.Values["action"]?.ToString(); }
+<nav class="catalog-tabs" aria-label="Report types">
+@if(User.IsInRole("Admin") || User.IsInRole("Cashier")){<a asp-controller="Reports" asp-action="Sales" class="@(current == "Sales" ? "active" : "")" aria-current="@(current == "Sales" ? "page" : null)">Sales &amp; cash</a>}
+@if(User.IsInRole("Admin") || User.IsInRole("InventoryManager")){<a asp-controller="Reports" asp-action="Stock" class="@(current == "Stock" ? "active" : "")" aria-current="@(current == "Stock" ? "page" : null)">Stock</a>}
 </nav>

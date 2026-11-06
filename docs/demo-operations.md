@@ -4,6 +4,8 @@ This demonstrates separately running Windows applications and Linux monitoring c
 
 ## Start the demonstration
 
+UI walkthrough after the 6 November redesign: open **Inventory**, then **New order**. Find and add a product, enter synthetic customer details and set **Cash received · PKR** (zero or a partial amount leaves a balance due). Confirm once and let the status page follow the same order. In **Order history**, open its details, record any additional cash, then open **Receipt**; the receipt masks the mobile number and has a print action. **Reports → Sales & cash / Stock** uses real permitted figures. The full local workflow checks passed; print-media layout was reviewed, but a physical printer/paginated PDF was not tested.
+
 Open Docker Desktop, then use the repository's Windows PowerShell terminal:
 
 ```powershell
@@ -19,9 +21,9 @@ Open Grafana at http://localhost:3000, username `czone-operator`. Its random pas
 
 ## Explain what the tools show
 
-`scripts/Test-SustainedAlerts.ps1` repeats the error-rate/latency proof with a disposable loopback HTTP probe. It preserves the source thresholds and two-minute wait in isolated test rule copies, generates real slow 500 responses, verifies local Firing mail, then recovers with fast 409 responses and verifies Resolved mail. The final pass and exact measured scope are in progress.md. This is a rule-pipeline demonstration; the reference business-data benchmark is still pending. The script removes its rules/folder and stops its probe/containers afterward, preserving volumes and captured mail.
+`scripts/Test-SustainedAlerts.ps1` repeats the error-rate/latency proof with a disposable loopback HTTP probe. It preserves the source thresholds and two-minute wait in isolated test rule copies, generates real slow 500 responses, verifies local Firing mail, then recovers with fast 409 responses and verifies Resolved mail. The final pass and exact measured scope are in progress.md. This is a rule-pipeline demonstration; the separate reference business-data benchmark also passed in its recorded profile (see reference-benchmark.md). The script removes its rules/folder and stops its probe/containers afterward, preserving volumes and captured mail.
 
-The focused V1.2-M3 recovery proof can be repeated with `scripts/Test-RecoveryTracing.ps1` after starting Docker Desktop. It pauses an isolated accepted checkout, waits for its acceptance span to export, restarts the owned Orders test process and verifies the new background trace's exact link to the persisted acceptance span. It also checks one stock/payment effect and trace privacy. Its checked artifacts are ignored under `.local/operations-evidence/recovery-*.json`. The script stops its apps and CZone containers afterward; volumes remain. This does not prove sustained error/latency alerts or reference-load performance, which remain M3 work.
+The focused V1.2-M3 recovery proof can be repeated with `scripts/Test-RecoveryTracing.ps1` after starting Docker Desktop. It pauses an isolated accepted checkout, waits for its acceptance span to export, restarts the owned Orders test process and verifies the new background trace's exact link to the persisted acceptance span. It also checks one stock/payment effect and trace privacy. Its checked artifacts are ignored under `.local/operations-evidence/recovery-*.json`. The script stops its apps and CZone containers afterward; volumes remain. Sustained alerts and reference-load performance passed their separate suites; this command does not repeat those checks.
 
 For the catalog demonstration, sign in as Admin or InventoryManager and open **Brands** or **Categories**. Use **Search by name** and **Status**, then try **Deactivate** on a synthetic entry: the confirmation explains that its products will be blocked from new orders. Cancel first to demonstrate no change, then confirm. Your filters remain selected; use **Inactive entries** to find it and **Reactivate** to restore availability for its active stocked products. The product keeps its own status/stock. Choose **Delete** on an unused synthetic entry to remove it permanently. Any active/inactive product reference blocks deletion, with direct links to Deactivate and all related products. To demonstrate a stale confirmation, open it in one tab, save an edit in another, then submit the earlier confirmation; reload and review before retrying. Cashier cannot use these catalog actions. No database migration is required. The catalog suite and ordinary app startup work with Docker/WSL stopped; only this operations demonstration needs them.
 
@@ -45,7 +47,7 @@ For failure proof it creates temporary test-profile copies of the provisioned av
 
 The final result and private-value-checked trace are written only after the relevant assertions to ignored `.local/operations-evidence`. The summary contains trace and notification IDs, not credentials or mail bodies. Saved graphs remain historical after test apps stop; select **test** and a time range covering that run. Permanent development availability alerts are expected when the normal development apps are stopped.
 
-This test does not establish the reference-dataset performance target, force two-minute 5xx/latency alerts, prove full fresh-Windows disaster recovery, run hosted GitHub CI or complete OOAD artifacts. Those remain separately tracked work.
+This test does not establish the reference-dataset performance target, force two-minute 5xx/latency alerts, prove full fresh-Windows disaster recovery, run hosted GitHub CI or complete OOAD artifacts. Benchmark/sustained-alert suites and hosted CI now have separate recorded passes; full fresh-Windows recovery and friend IDE acceptance remain open, and OOAD is deferred. See progress.md and ci.md for the current evidence.
 
 ## Stop
 

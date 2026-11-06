@@ -1,15 +1,15 @@
 @model DeleteLookupForm
 @{ var label = Model.Kind == "brands" ? "brand" : "category"; ViewData["Title"] = "Delete " + label; }
 <div class="page-heading"><h1>Delete @label</h1></div>
-<div class="row"><div class="col-lg-7"><section class="panel p-4">
-    <h2 class="h4 text-break">@(Model.Name ?? "Catalog entry")</h2>
+<div class="row"><div class="col-lg-9 col-xl-8"><section class="panel p-4 confirmation-panel">
+    <h2 class="h4 text-break mb-3">@(Model.Name ?? "Catalog entry")</h2>
     <p>This permanently removes the @label. You can delete it only when no products use it, including inactive products.</p>
     <p>To keep the entry and block new orders, <a asp-action="Status" asp-route-kind="@Model.Kind" asp-route-id="@Model.Id" asp-route-isActive="false" asp-route-search="@Model.Search" asp-route-status="@Model.Status">deactivate it</a> instead.</p>
     <p><a href="@("/Products?" + (Model.Kind == "brands" ? "brand=" : "category=") + Model.Id + "&active=")">View products using this @label</a>, including inactive products.</p>
     <form asp-action="Delete" method="post" data-prevent-double-submit>
         <input asp-for="Kind" type="hidden" /><input asp-for="Id" type="hidden" /><input asp-for="Version" type="hidden" />
         <input asp-for="Search" type="hidden" /><input asp-for="Status" type="hidden" />
-        <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+        <div asp-validation-summary="All" class="alert-validation" role="alert"></div>
         <div class="d-flex flex-wrap gap-2">
             <button type="submit" class="btn btn-danger">Delete @label</button>
             <a asp-action="Index" asp-route-kind="@Model.Kind" asp-route-search="@Model.Search" asp-route-status="@Model.Status" class="btn btn-outline-secondary">Cancel</a>

@@ -1,10 +1,13 @@
 @model LookupForm
 @{ var label = Model.Kind == "brands" ? "Brand" : "Category"; ViewData["Title"] = Model.Kind == "brands" ? "Brands" : "Categories"; }
-<div class="page-heading"><div><h1>@ViewData["Title"]</h1><p class="text-secondary mb-0">Deactivate to block new orders, reactivate to restore availability, or delete an unused entry.</p></div><div class="d-flex gap-2"><a asp-action="Index" asp-route-kind="brands" class="btn btn-outline-primary">Brands</a><a asp-action="Index" asp-route-kind="categories" class="btn btn-outline-primary">Categories</a></div></div>
-<div class="row g-4"><div class="col-lg-4"><section class="panel p-4"><h2 class="mb-3">@(Model.Id.HasValue ? "Edit" : "Add") @label.ToLowerInvariant()</h2><form asp-action="Save" method="post" data-prevent-double-submit>
+<div class="page-heading"><div><h1>Brands &amp; categories</h1><p class="text-secondary mb-0">Keep product names organized and control what’s available for new orders.</p></div></div>
+<nav class="catalog-tabs" aria-label="Catalog sections">
+    <a asp-action="Index" asp-route-kind="brands" class="@(Model.Kind == "brands" ? "active" : "")" aria-current="@(Model.Kind == "brands" ? "page" : null)">Brands</a>
+    <a asp-action="Index" asp-route-kind="categories" class="@(Model.Kind == "categories" ? "active" : "")" aria-current="@(Model.Kind == "categories" ? "page" : null)">Categories</a>
+</nav><div class="catalog-layout"><div class="catalog-editor"><section class="panel p-4"><h2 class="mb-3">@(Model.Id.HasValue ? "Edit" : "Add") @label.ToLowerInvariant()</h2><form asp-action="Save" method="post" data-prevent-double-submit>
     <input asp-for="Kind" type="hidden" /><input asp-for="Id" type="hidden" /><input asp-for="Version" type="hidden" />
     <input asp-for="Search" type="hidden" /><input asp-for="Status" type="hidden" />
-    <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div><label asp-for="Name" class="form-label">Name</label><input asp-for="Name" class="form-control mb-3" required maxlength="150" />
+    <div asp-validation-summary="All" class="alert-validation" role="alert"></div><label asp-for="Name" class="form-label">Name</label><input asp-for="Name" class="form-control mb-3" required maxlength="150" />
     <div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Active</label></div>
     <button type="submit" class="btn btn-primary">Save @label.ToLowerInvariant()</button>
     @if (Model.Id.HasValue)
@@ -13,7 +16,7 @@
         <a asp-action="Index" asp-route-kind="@Model.Kind" asp-route-search="@Model.Search" asp-route-status="@Model.Status" class="btn btn-link">Cancel edit</a>
     }
     <div class="form-status form-text" aria-live="polite"></div>
-</form></section></div><div class="col-lg-8"><section class="panel">
+</form></section><p class="form-text catalog-guidance">Deactivate entries to block new orders while preserving their products and history. Delete is available only for unused entries.</p></div><div class="catalog-results"><section class="panel">
 <form asp-action="Index" method="get" class="filter-bar">
     <input type="hidden" name="kind" value="@Model.Kind" />
     <div><label for="catalog-search" class="form-label">Search by name</label><input id="catalog-search" name="search" value="@Model.Search" type="search" maxlength="150" class="form-control" /></div>
@@ -33,8 +36,8 @@ else if (Model.Items.Count == 0)
 }
 else
 {
-    <div class="panel-footnote" role="status">@Model.Items.Count of @Model.TotalCount entries. Filters remain applied when you return from an action.</div>
-    <div class="table-responsive"><table class="table align-middle catalog-table lookup-table"><caption class="visually-hidden">@ViewData["Title"] matching the selected filters</caption>
+    <div class="inventory-summary" role="status"><h2>@ViewData["Title"] <span class="result-count">@Model.Items.Count of @Model.TotalCount</span></h2></div>
+    <div class="table-responsive" role="region" aria-label="Catalog entries" tabindex="0"><table class="table align-middle catalog-table lookup-table mb-0"><caption class="visually-hidden">@ViewData["Title"] matching the selected filters</caption>
     <thead><tr><th scope="col">Name</th><th scope="col" class="d-none d-md-table-cell">Status</th><th scope="col">Actions</th></tr></thead><tbody>
     @foreach (var item in Model.Items)
     {

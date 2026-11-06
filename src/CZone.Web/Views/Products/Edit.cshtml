@@ -1,22 +1,55 @@
-@model ProductForm
+﻿@model ProductForm
 @{ ViewData["Title"] = Model.Id.HasValue ? "Edit product" : "Add product"; }
-<div class="page-heading"><div><h1>@ViewData["Title"]</h1><p class="text-secondary mb-0">Stock changes after creation are recorded separately with a reason.</p></div><a href="@Model.ReturnUrl" class="btn btn-outline-secondary">Back to results</a></div>
-<section class="panel p-4">
-    <form asp-action="Save" method="post" data-prevent-double-submit>
-        <input asp-for="Id" type="hidden" /><input asp-for="Version" type="hidden" /><input asp-for="ReturnUrl" type="hidden" />
-        <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
-        <div class="row g-4">
-            <div class="col-md-4"><label asp-for="Sku" class="form-label">SKU</label>@if (Model.Id.HasValue) { <input asp-for="Sku" class="form-control" readonly /><p class="form-text">SKU is a stable product identifier.</p> } else { <input asp-for="Sku" class="form-control" required maxlength="50" /> }</div>
-            <div class="col-md-8"><label asp-for="Name" class="form-label">Product name</label><input asp-for="Name" class="form-control" required maxlength="150" /></div>
-            <div class="col-md-6"><label asp-for="BrandId" class="form-label">Brand</label><select asp-for="BrandId" class="form-select" required><option value="">Choose brand</option>@foreach (var item in Model.Brands) { <option value="@item.Id">@item.Name @(!item.IsActive ? "(inactive)" : "")</option> }</select></div>
-            <div class="col-md-6"><label asp-for="CategoryId" class="form-label">Category</label><select asp-for="CategoryId" class="form-select" required><option value="">Choose category</option>@foreach (var item in Model.Categories) { <option value="@item.Id">@item.Name @(!item.IsActive ? "(inactive)" : "")</option> }</select></div>
-            <div class="col-12"><p class="form-text mb-0">Choosing an inactive brand or category keeps this product unavailable for new orders. Existing assignments can be kept while you manage the catalog.</p><div class="d-flex flex-wrap gap-3 mt-1"><a asp-controller="Catalog" asp-action="Index" asp-route-kind="brands">Manage brands</a><a asp-controller="Catalog" asp-action="Index" asp-route-kind="categories">Manage categories</a></div></div>
-            <div class="col-md-4"><label asp-for="UnitPrice" class="form-label">Unit price · PKR</label><input asp-for="UnitPrice" class="form-control" type="number" min="0.01" step="0.01" required /></div>
-            <div class="col-md-4"><label asp-for="ReorderThreshold" class="form-label">Reorder threshold</label><input asp-for="ReorderThreshold" class="form-control" type="number" min="0" required /></div>
-            @if (!Model.Id.HasValue) { <div class="col-md-4"><label asp-for="InitialStock" class="form-label">Initial on-hand stock</label><input asp-for="InitialStock" class="form-control" type="number" min="0" required /></div> }
-            <div class="col-12"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3" maxlength="2000"></textarea></div>
-            <div class="col-12"><div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label">Product is active</label></div><p class="form-text">An inactive product, brand or category blocks new orders. Historical order snapshots remain unchanged.</p></div>
-        </div>
-        <div class="d-flex flex-wrap gap-2 mt-4"><button type="submit" class="btn btn-primary">Save product</button>@if (Model.Id.HasValue) { <a asp-action="Edit" asp-route-id="@Model.Id" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-outline-secondary">Reload latest version</a><a asp-action="Details" asp-route-id="@Model.Id" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-link">Cancel edit</a> } else { <a href="@Model.ReturnUrl" class="btn btn-outline-secondary">Cancel</a> }</div><div class="form-status form-text" aria-live="polite"></div>
-    </form>
-</section>
+<div class="page-heading"><div><h1>@ViewData["Title"]</h1><p class="text-secondary mb-0">@(Model.Id.HasValue ? "Update the details your team uses to find and sell this product." : "Add the product details, selling price and opening stock.")</p></div><a href="@Model.ReturnUrl" class="btn btn-outline-secondary">Back to results</a></div>
+<div class="editor-layout">
+    <section class="panel">
+        <form asp-action="Save" method="post" class="product-editor" data-prevent-double-submit>
+            <input asp-for="Id" type="hidden" /><input asp-for="Version" type="hidden" /><input asp-for="ReturnUrl" type="hidden" />
+            <div asp-validation-summary="All" class="alert-validation form-errors" role="alert"></div>
+            <fieldset class="form-section">
+                <legend>Product details</legend>
+                <div class="row g-3">
+                    <div class="col-md-8"><label asp-for="Name" class="form-label">Product name</label><input asp-for="Name" class="form-control" required maxlength="150" /></div>
+                    <div class="col-md-4"><label asp-for="Sku" class="form-label">SKU</label>
+                        @if (Model.Id.HasValue) { <input asp-for="Sku" class="form-control" readonly aria-describedby="sku-help" /><p id="sku-help" class="form-text">SKU is a stable product identifier.</p> }
+                        else { <input asp-for="Sku" class="form-control" required maxlength="50" aria-describedby="sku-help" /><p id="sku-help" class="form-text">Use a unique code for this product.</p> }
+                    </div>
+                    <div class="col-12"><label asp-for="Description" class="form-label">Description <span class="optional-label">(optional)</span></label><textarea asp-for="Description" class="form-control" rows="3" maxlength="2000"></textarea></div>
+                </div>
+            </fieldset>
+            <fieldset class="form-section">
+                <legend>Catalog placement</legend>
+                <div class="row g-3">
+                    <div class="col-md-6"><label asp-for="BrandId" class="form-label">Brand</label><select asp-for="BrandId" class="form-select" required aria-describedby="lookup-help"><option value="">Choose brand</option>@foreach (var item in Model.Brands) { <option value="@item.Id">@item.Name @(!item.IsActive ? "(inactive)" : "")</option> }</select></div>
+                    <div class="col-md-6"><label asp-for="CategoryId" class="form-label">Category</label><select asp-for="CategoryId" class="form-select" required aria-describedby="lookup-help"><option value="">Choose category</option>@foreach (var item in Model.Categories) { <option value="@item.Id">@item.Name @(!item.IsActive ? "(inactive)" : "")</option> }</select></div>
+                </div>
+                <p id="lookup-help" class="form-text mt-3">Choosing an inactive brand or category keeps this product unavailable for new orders. Existing assignments can be kept while you manage the catalog.</p>
+                <div class="d-flex flex-wrap gap-3"><a asp-controller="Catalog" asp-action="Index" asp-route-kind="brands">Manage brands</a><a asp-controller="Catalog" asp-action="Index" asp-route-kind="categories">Manage categories</a></div>
+            </fieldset>
+            <fieldset class="form-section">
+                <legend>Price &amp; stock</legend>
+                <div class="row g-3">
+                    <div class="col-md-6"><label asp-for="UnitPrice" class="form-label">Unit price · PKR</label><input asp-for="UnitPrice" class="form-control" type="number" min="0.01" step="0.01" required /></div>
+                    <div class="col-md-6"><label asp-for="ReorderThreshold" class="form-label">Reorder threshold</label><input asp-for="ReorderThreshold" class="form-control" type="number" min="0" required aria-describedby="reorder-help" /><p id="reorder-help" class="form-text">Show a low-stock warning at or below this available quantity.</p></div>
+                    @if (!Model.Id.HasValue) { <div class="col-md-6"><label asp-for="InitialStock" class="form-label">Initial on-hand stock</label><input asp-for="InitialStock" class="form-control" type="number" min="0" required /></div> }
+                </div>
+            </fieldset>
+            <fieldset class="form-section">
+                <legend>Availability</legend>
+                <div class="form-check"><input asp-for="IsActive" class="form-check-input" aria-describedby="active-help" /><label asp-for="IsActive" class="form-check-label">Product is active</label></div>
+                <p id="active-help" class="form-text mb-0">An inactive product, brand or category blocks new orders. Historical order snapshots remain unchanged.</p>
+            </fieldset>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save product</button>
+                @if (Model.Id.HasValue) { <a asp-action="Edit" asp-route-id="@Model.Id" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-outline-secondary">Reload latest version</a><a asp-action="Details" asp-route-id="@Model.Id" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-link">Cancel edit</a> }
+                else { <a href="@Model.ReturnUrl" class="btn btn-outline-secondary">Cancel</a> }
+                <div class="form-status form-text w-100" aria-live="polite"></div>
+            </div>
+        </form>
+    </section>
+    <aside class="editor-guidance" aria-label="Product guidance">
+        <h2>Keep the catalog clear</h2><p>Use the name customers recognize and a SKU your team can find quickly.</p>
+        <h2>Stock has its own record</h2><p>Stock changes after creation are recorded separately with a reason. Use Adjust stock from the product page for deliveries or corrections.</p>
+        <h2>Images come next</h2><p>Save the product first, then add or replace its image on the product page.</p>
+    </aside>
+</div>

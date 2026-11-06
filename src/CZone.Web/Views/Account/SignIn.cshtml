@@ -1,17 +1,15 @@
-@model SignInForm
-@{ ViewData["Title"] = "Sign in"; }
-<section class="panel account-panel mx-auto">
-    <p class="eyebrow">STAFF ACCESS</p>
-    <h1>Welcome to CZone</h1>
-    <p class="text-secondary">Sign in to your store workspace.</p>
+﻿@model SignInForm
+@{ ViewData["Title"] = "Sign in"; Layout = "_AccountLayout"; }
+<section class="panel account-card">
+    <div class="account-intro"><h1>Sign in</h1><p>Welcome back. Open your store workspace.</p></div>
     <form asp-action="SignIn" method="post" data-prevent-double-submit>
         <input asp-for="ReturnUrl" type="hidden" />
-        <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
-        <div class="mb-3"><label asp-for="Username" class="form-label"></label><input asp-for="Username" class="form-control" autocomplete="username" required /></div>
-        <div class="mb-3"><label asp-for="Password" class="form-label"></label><input name="Password" id="Password" type="password" class="form-control" autocomplete="current-password" required maxlength="200" /></div>
+        <div asp-validation-summary="All" class="alert-validation" role="alert"></div>
+        <div class="mb-4"><label asp-for="Username" class="form-label"></label><input asp-for="Username" class="form-control" autocomplete="username" required /></div>
+        <div class="mb-3"><label asp-for="Password" class="form-label"></label><div class="password-field"><input name="Password" id="Password" type="password" class="form-control" autocomplete="current-password" required maxlength="200" /><button type="button" class="password-toggle" data-password-toggle aria-controls="Password" aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button></div></div>
+        <div class="account-recovery"><a asp-action="ForgotPassword">Forgot your password?</a></div>
         <button class="btn btn-primary w-100" type="submit">Sign in</button>
         <div class="form-status form-text" aria-live="polite"></div>
     </form>
-    <a class="d-inline-block mt-3" asp-action="ForgotPassword">Forgot your password?</a>
-    <p class="form-text mt-4 mb-0">Local development uses explicitly seeded staff accounts. There is no public registration.</p>
+    <p class="account-help">Use the staff account provided by your administrator. There is no public registration.</p>
 </section>

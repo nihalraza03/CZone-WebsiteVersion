@@ -1,8 +1,8 @@
-# Run CZone in Visual Studio — setup preview
+# Run CZone in Visual Studio — repository guide
 
-This is the intended owner/friend setup path. **It is not yet a verified clean-machine or source-archive release.** The doctor passed on the owner's configured machine; simulated missing/partial-state guards and two repeat setups against the existing isolated test databases passed. Another Windows user/machine and the exact RAR/ZIP still need acceptance testing.
+This is the owner/developer setup guide. The earlier source ZIP passed a fresh-PC setup/sign-in/Confirmed-order/stop/restart workflow by owner report. The redesigned 6 November RAR/ZIP passed exact local extraction/build/inspection/runtime checks; recipient IDE acceptance of that exact revision and cross-Windows encrypted-data recovery remain separate open checks.
 
-The friend RAR/ZIP is now prepared as a **minimal Visual Studio package with concise instructions**, not this full repository. See [archive-scope.md](docs/archive-scope.md) for the exact artifacts and checks. Its generated six-project solution, EF-only manifest and self-contained guide passed local extraction/build/startup checks; clean-friend IDE acceptance is pending. Friends should follow the `START-HERE.md` inside that archive (template: [recipient guide](docs/packaging/START-HERE.md)). This repository guide retains developer/monitoring links that are intentionally outside the package.
+The friend RAR/ZIP is a **minimal Visual Studio package with concise first-run/update instructions**, not this full repository. See [archive-scope.md](docs/archive-scope.md) for the current artifacts and exact evidence. Friends should follow the `START-HERE.md` inside their archive (template: [recipient guide](docs/packaging/START-HERE.md)). This repository guide retains developer/monitoring links that are intentionally outside the package.
 
 ## 1. Prepare the computer
 

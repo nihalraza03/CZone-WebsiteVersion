@@ -26,10 +26,10 @@
                 </div>
                 <div class="offcanvas-body">
                     <a class="brand" asp-controller="Home" asp-action="Index" aria-label="CZone dashboard">
-                        <span>CZone<small>STORE WORKSPACE</small>
+                        <span>CZone<small>Inventory &amp; sales</small>
                         </span>
                     </a>
-                    <div class="nav-caption">WORKSPACE</div>
+                    <div class="nav-caption">Store</div>
                     <nav class="nav flex-column gap-1" aria-label="Main navigation">
                         <a class="nav-link @(controller == "Home" && action == "Index" ? "active" : "")" aria-current="@(controller == "Home" && action == "Index" ? "page" : null)" asp-controller="Home" asp-action="Index">
                             <i class="bi bi-grid-1x2" aria-hidden="true"></i> Overview</a>
@@ -50,7 +50,7 @@
                         @if (User.IsInRole("Admin") || User.IsInRole("Cashier")) { <a class="nav-link @(controller == "Orders" ? "active" : "")" asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt" aria-hidden="true"></i>Order history</a> }
                         @if(User.Identity?.IsAuthenticated==true){<a class="nav-link @(controller=="Reports"?"active":"")" asp-controller="Reports" asp-action="Index"><i class="bi bi-bar-chart" aria-hidden="true"></i>Reports</a>}
                     </nav>
-                    <div class="nav-caption mt-4">ADMINISTRATION</div>
+                    <div class="nav-caption mt-4">Manage</div>
                     <nav class="nav flex-column" aria-label="Administration">
                         @if (User.IsInRole("Admin"))
                         {
@@ -59,7 +59,7 @@
                         }
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                        <a class="nav-link" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-person-lock" aria-hidden="true"></i>My account</a>
+                        <a class="nav-link @(controller == "Account" ? "active" : "")" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-person-lock" aria-hidden="true"></i>My account</a>
                         }
                     </nav>
                 </div>
@@ -70,7 +70,7 @@
                         <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#navigation" aria-controls="navigation" aria-label="Open navigation">
                             <i class="bi bi-list" aria-hidden="true"></i>
                         </button>
-                        <span class="breadcrumb-label">Workspace <span aria-hidden="true">/</span> <strong>@ViewData["Title"]</strong>
+                        <span class="breadcrumb-label">Store <span aria-hidden="true">/</span> <strong>@ViewData["Title"]</strong>
                         </span>
                     </div>
                     @if (User.Identity?.IsAuthenticated == true)

@@ -1,13 +1,18 @@
-@model StockAdjustmentForm
+﻿@model StockAdjustmentForm
 @{ ViewData["Title"] = "Adjust stock"; }
-<div class="page-heading"><div><h1>Adjust stock</h1><p class="text-secondary mb-0">@Model.ProductName</p></div><a asp-action="Details" asp-route-id="@Model.ProductId" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-outline-secondary">Back to product</a></div>
-<section class="panel account-panel">
-    <form asp-action="Adjust" method="post" data-prevent-double-submit>
-        <input asp-for="ProductId" type="hidden" /><input asp-for="Key" type="hidden" /><input asp-for="ProductName" type="hidden" /><input asp-for="ReturnUrl" type="hidden" />
-        <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
-        <label asp-for="Delta" class="form-label">Quantity change</label><input asp-for="Delta" class="form-control mb-3" type="number" required /><p class="form-text">Use a positive number to add physical stock, or a negative number to remove it. Reserved stock cannot be removed.</p>
-        <label asp-for="Reason" class="form-label"></label><textarea asp-for="Reason" class="form-control mb-3" rows="3" required minlength="5" maxlength="500"></textarea>
-        <button type="submit" class="btn btn-primary">Record stock adjustment</button><div class="form-status form-text" aria-live="polite"></div>
-        <p class="form-text mt-3 mb-0">If a request times out, retry here with the same values. This form retains its request key so stock is not changed twice.</p>
-    </form>
-</section>
+<div class="page-heading"><div><h1>Adjust stock</h1><p class="text-secondary mb-0 text-break">@Model.ProductName</p></div><a asp-action="Details" asp-route-id="@Model.ProductId" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-outline-secondary">Back to product</a></div>
+<div class="editor-layout stock-editor">
+    <section class="panel">
+        <form asp-action="Adjust" method="post" data-prevent-double-submit>
+            <input asp-for="ProductId" type="hidden" /><input asp-for="Key" type="hidden" /><input asp-for="ProductName" type="hidden" /><input asp-for="ReturnUrl" type="hidden" />
+            <div class="form-section">
+                <h2>Record a stock change</h2>
+                <div asp-validation-summary="All" class="alert-validation mt-3" role="alert"></div>
+                <div class="mt-4"><label asp-for="Delta" class="form-label">Quantity change</label><input asp-for="Delta" class="form-control quantity-input" type="number" required aria-describedby="quantity-help" /><p id="quantity-help" class="form-text">Use a positive number to add physical stock, or a negative number to remove it. Reserved stock cannot be removed.</p></div>
+                <div class="mt-4"><label asp-for="Reason" class="form-label">Reason for this change</label><textarea asp-for="Reason" class="form-control" rows="4" required minlength="5" maxlength="500" aria-describedby="reason-help"></textarea><p id="reason-help" class="form-text mb-0">Describe the delivery, correction or loss. Use 5–500 characters.</p></div>
+            </div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Record stock adjustment</button><a asp-action="Details" asp-route-id="@Model.ProductId" asp-route-returnUrl="@Model.ReturnUrl" class="btn btn-outline-secondary">Cancel</a><div class="form-status form-text w-100" aria-live="polite"></div></div>
+        </form>
+    </section>
+    <aside class="editor-guidance" aria-label="Stock adjustment guidance"><h2>Adding or removing?</h2><dl class="stock-examples"><div><dt>+10</dt><dd>Add ten units received.</dd></div><div><dt>−2</dt><dd>Remove two damaged units.</dd></div></dl><h2>Retry safely</h2><p>If a request times out, retry here with the same values. Stock will not be changed twice.</p></aside>
+</div>

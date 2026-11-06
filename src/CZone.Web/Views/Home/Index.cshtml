@@ -17,38 +17,24 @@
 }
 <div class="page-heading">
     <div>
-        <p class="eyebrow">YOUR STORE, IN FOCUS</p>
-        <h1>Workspace overview</h1>
-        <p class="text-secondary mb-0">A clearer view of your inventory, orders and daily operations.</p>
+
+        <h1>Store overview</h1>
+        <p class="text-secondary mb-0">Stock, sales and the next jobs for your store.</p>
     </div>
     @if (editor) { <a class="btn btn-primary" asp-controller="Products" asp-action="Index">Browse inventory</a> }
-    else { <a class="btn btn-primary" asp-action="NewOrder">Explore order entry</a> }
+    else { <a class="btn btn-primary" asp-action="NewOrder">New order</a> }
 </div>
-<div class="notice mb-4" role="note">
-    <i class="bi bi-info-circle" aria-hidden="true"></i>
-    <div>
-        <strong>Development catalog</strong>
-        <p class="mb-0">Figures come from persisted records. Sales and cash use their own dates in the last 7 Karachi days; due is the current balance of those sales. DEMO products are synthetic fixtures.</p>
-    </div>
-</div>
-<div class="row g-3 mb-4">
+<dl class="store-summary">
     @foreach (var card in cards)
     {
-        <div class="col-12 col-sm-6 col-xl-3">
-            <section class="panel metric-card">
-                <div class="d-flex justify-content-between align-items-center">
-                    <h2>@card.Item1</h2>
-                    <span class="metric-icon">
-                        <i class="bi @card.Item2" aria-hidden="true"></i>
-                    </span>
-                </div>
-                <div class="metric-value">@card.Item3</div>
-                <p>@card.Item4</p>
-                <span class="muted-label">@(editor ? (Model.Stock is not null ? "Live Inventory API data" : "Data not available") : (Model.Sales is not null ? "Live Orders API data" : "Data not available"))</span>
-            </section>
+        <div>
+            <dt>@card.Item1</dt>
+            <dd>@card.Item3</dd>
+            <p>@card.Item4</p>
         </div>
     }
-</div>
+</dl>
+<p class="inventory-note mb-4">Sales and payments cover the last 7 Karachi dates. Due is the current balance of those sales. DEMO SKUs are synthetic fixtures.</p>
 @if (Model.StockError is not null) { <div class="alert alert-warning" role="alert">@Model.StockError <a asp-action="Index">Try again</a></div> }
 @if(Model.SalesError is not null){<div class="alert alert-warning" role="alert">@Model.SalesError <a asp-action="Index">Try again</a></div>}
 @if(User.IsInRole("Admin") && Model.Sales is not null){<section class="panel p-4 mb-4"><h2 class="mb-3">Store-wide sales · last 7 Karachi days</h2><dl class="order-totals"><div><dt>Confirmed sales · PKR</dt><dd>@Model.Sales.SalesTotal.ToString("N2")</dd></div><div><dt>Cash collected · PKR</dt><dd>@Model.Sales.CashCollected.ToString("N2")</dd></div><div><dt>Current due for selected sales · PKR</dt><dd>@Model.Sales.OutstandingBalance.ToString("N2")</dd></div></dl><a asp-controller="Reports" asp-action="Sales" class="btn btn-outline-primary">Sales report</a></section>}
@@ -60,7 +46,7 @@
                     <h2>Recent orders</h2>
                     <p>Confirmed sales in the last 7 Karachi dates, constrained to your access.</p>
                 </div>
-                <span class="badge text-bg-light border">History available</span>
+
             </div>
             <div class="table-responsive">
                 <table class="table mb-0">
@@ -90,44 +76,22 @@
         <section class="panel h-100">
             <div class="panel-heading">
                 <div>
-                    <h2>Built in manageable steps</h2>
-                    <p>Current implementation milestone</p>
+                    <h2>Quick actions</h2>
+                    <p>Go straight to the next task.</p>
                 </div>
             </div>
-            <ol class="milestone-list">
-                <li>
-                    <span>01</span>
-                    <div>
-                        <strong>Foundation &amp; interface</strong>
-                        <p>Four apps, shared layout and local startup.</p>
-                        <span class="badge text-bg-light border">Completed</span>
-                    </div>
-                </li>
-                <li>
-                    <span>02</span>
-                    <div>
-                        <strong>Secure the catalog</strong>
-                        <p>Accounts, permissions and real inventory.</p>
-                        <span class="badge text-bg-light border">Completed</span>
-                    </div>
-                </li>
-                <li>
-                    <span>03</span>
-                    <div>
-                        <strong>Make checkout correct</strong>
-                        <p>Reservations, safe retries and recovery.</p>
-                        <span class="badge text-bg-light border">Completed</span>
-                    </div>
-                </li>
-                <li class="current">
-                    <span>04</span>
-                    <div>
-                        <strong>Complete &amp; prove</strong>
-                        <p>Reports and business workflows. Operational proof follows in milestone 5.</p>
-                        <span class="badge bg-primary-subtle text-primary-emphasis">Current milestone</span>
-                    </div>
-                </li>
-            </ol>
+            <ul class="quick-actions">
+                @if (editor)
+                {
+                    <li><a asp-controller="Products" asp-action="Create"><span><strong>Add a product</strong><small>Enter a new item and its opening stock.</small></span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>
+                    <li><a asp-controller="Catalog" asp-action="Index"><span><strong>Manage your catalog</strong><small>Maintain brands and categories.</small></span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>
+                }
+                @if (User.IsInRole(StaffRoles.Admin) || User.IsInRole(StaffRoles.Cashier))
+                {
+                    <li><a asp-controller="Orders" asp-action="Index"><span><strong>Find an order</strong><small>Check its status, payment or receipt.</small></span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>
+                }
+                <li><a asp-controller="Reports" asp-action="Index"><span><strong>View reports</strong><small>Review the figures available to your role.</small></span><i class="bi bi-arrow-right" aria-hidden="true"></i></a></li>
+            </ul>
         </section>
     </div>
     <div class="col-12">
@@ -156,7 +120,7 @@
                     </div>
                 }
             </div>
-            <div class="panel-footnote">Checked <time datetime="@Model.CheckedAtUtc.ToString("O")">@TimeZoneInfo.ConvertTimeBySystemTimeZoneId(Model.CheckedAtUtc, "Asia/Karachi").ToString("dd MMM yyyy, HH:mm:ss") PKT</time>. These checks do not replace the planned operational dashboards.</div>
+            <div class="panel-footnote">Checked <time datetime="@Model.CheckedAtUtc.ToString("O")">@TimeZoneInfo.ConvertTimeBySystemTimeZoneId(Model.CheckedAtUtc, "Asia/Karachi").ToString("dd MMM yyyy, HH:mm:ss") PKT</time>. For detailed monitoring, use the operational dashboards.</div>
         </section>
     </div>
 </div>

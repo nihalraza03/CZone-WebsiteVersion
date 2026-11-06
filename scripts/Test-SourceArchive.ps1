@@ -19,6 +19,7 @@ function Assert-SafeEntry([string]$Name) {
     $name = $Name.Replace('\','/').TrimEnd('/')
     if ($name -notmatch '^CZone-Web-v1\.2(?:/[A-Za-z0-9_. /-]+)?$' -or $name.Split('/') -contains '..' -or $name.Split('/') -contains '.') { throw 'Unsafe archive entry.' }
     if ($name -match '(?i)/(?:bin|obj|\.git|\.vs|\.local|tests|infra|CZone\.KeyRecovery)(?:/|$)' -or $name -match '(?i)\.(?:dll|exe|pdb|bak|mdf|ldf|eml|pfx|p12|pem|key|czonekeys|user|log)$') { throw 'Private/generated/unnecessary archive entry.' }
+    if ($name -eq 'CZone-Web-v1.2/src/CZone.Web/Views/Home/NewOrder.cshtml') { throw 'Obsolete disabled checkout preview must not be handed over.' }
 }
 $zip = [IO.Compression.ZipFile]::OpenRead((Join-Path $package 'CZone-Web-v1.2-source.zip'))
 try {
@@ -128,12 +129,20 @@ try {
         $fields['Username']='cashier'; $fields['Password']=$secrets.'Seed:CashierPassword'; $fields['__RequestVerificationToken']=$token
         $content=[Net.Http.FormUrlEncodedContent]::new($fields)
         try { $response=$browser.PostAsync('/Account/SignIn',$content).GetAwaiter().GetResult(); try { if ([int]$response.StatusCode -ne 302) { throw 'Packaged MVC sign-in failed.' } } finally { $response.Dispose() } } finally { $content.Dispose() }
-        foreach ($path in @('/Orders','/lib/bootstrap/dist/css/bootstrap.min.css','/lib/bootstrap-icons/font/fonts/bootstrap-icons.woff2')) {
+        foreach ($path in @('/Orders','/Products','/Checkout','/Reports/Sales','/lib/bootstrap/dist/css/bootstrap.min.css','/lib/bootstrap-icons/font/fonts/bootstrap-icons.woff2')) {
             $response=$browser.GetAsync($path).GetAwaiter().GetResult()
             try { if ([int]$response.StatusCode -ne 200) { throw 'Packaged MVC page/static asset failed.' } } finally { $response.Dispose() }
         }
+        foreach ($asset in @('css/site.css','js/site.js','js/checkout.js','js/orders.js')) {
+            $bytes=$browser.GetByteArrayAsync('/'+$asset).GetAwaiter().GetResult()
+            $sha=[Security.Cryptography.SHA256]::Create()
+            try { $hash=[BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-','') } finally { $sha.Dispose() }
+            if ($hash -ne $expected['src/CZone.Web/wwwroot/'+$asset].Sha256) { throw 'Served custom UI asset differs from exact archive manifest.' }
+        }
+        $redirect=$browser.GetAsync('/Home/NewOrder').GetAwaiter().GetResult()
+        try { if ([int]$redirect.StatusCode -ne 302 -or $redirect.Headers.Location.OriginalString -ne '/Checkout') { throw 'Former preview route does not redirect to active checkout.' } } finally { $redirect.Dispose() }
     } finally { $browser.Dispose() }
-    Write-Host 'PASS four exact-ZIP apps ready, real MVC antiforgery sign-in, order page and local CSS/font over trusted HTTPS.'
+    Write-Host 'PASS four exact-ZIP apps ready, real MVC antiforgery sign-in, orders/inventory/checkout/sales pages and exact custom UI CSS/JS plus local Bootstrap/font over trusted HTTPS.'
 } finally {
     $stopFailed=$false
     foreach ($process in $owned) {

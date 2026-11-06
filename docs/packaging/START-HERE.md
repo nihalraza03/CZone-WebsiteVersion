@@ -2,6 +2,22 @@
 
 This source archive is ready for a friend's first-run check. It contains the MVC website, three APIs and required setup files. It generates your own synthetic demo data and credentials; it contains no original database or owner's private state. The clean-PC/IDE result must still be reported. Docker, WSL, Git and VS Code are not required for this package.
 
+This revision includes the redesigned inventory, catalog, account, checkout, payment, receipt, report and administration screens. The UI update introduces no database migration.
+
+## Updating an installation that already works
+
+For the **same Windows user on the same PC**, stop all four CZone services and extract this archive into a **new folder**. Keep your existing databases, user-secrets and `%LOCALAPPDATA%\CZone` files. Do not reset credentials, replace keys or repeat SQL certificate setup just to update the UI.
+
+Open ordinary Windows PowerShell in the new folder containing CZone.sln:
+
+```powershell
+dotnet restore .\CZone.sln --locked-mode
+dotnet build .\CZone.sln --no-restore
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Setup-CZone.ps1 -ForVisualStudio
+```
+
+If inspection passes, continue at **step 4** below with the new solution and your existing credentials/data. If it reports partial/recovery state, preserve the installation and report the error; do not delete databases or regenerate keys. A fresh PC or different Windows user should follow the complete first-run instructions below instead.
+
 ## 1. Prerequisites
 
 - **Windows 11 x64**, **Visual Studio 2026** with the **ASP.NET and web development** workload, and **.NET SDK 10.0.403**. Install that exact SDK even if Visual Studio includes another SDK; `global.json` selects it. Visual Studio 2022 is not supported for this .NET 10 project. The owner tested Community 2026 18.11; the SDK/IDE compatibility reference is [Microsoft's version matrix](https://learn.microsoft.com/en-us/dotnet/core/porting/versioning-sdk-msbuild-vs).

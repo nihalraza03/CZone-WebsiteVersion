@@ -6,10 +6,10 @@ else
 {
     var pending = Model.State is "Pending" or "Confirming";
     <div class="page-heading"><div><h1>Order status</h1><p class="text-secondary mb-0 text-break">@Model.OrderNumber</p></div><a asp-action="Index" class="btn btn-outline-secondary">New order</a></div>
-    <section class="panel p-4" id="order-status" data-pending="@pending.ToString().ToLowerInvariant()" data-poll="@Url.Action("Poll", new { id = Model.Id })">
+    <section class="panel p-4 processing-panel" id="order-status" data-state="@Model.State" data-pending="@pending.ToString().ToLowerInvariant()" data-poll="@Url.Action("Poll", new { id = Model.Id })">
         <a asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-primary mb-3">Order details and payments</a>
         <h2 id="processing-state" class="mb-3" aria-live="polite">@Model.State</h2>
-        <p id="processing-message" role="status">@(pending ? "Checkout is being reconciled. Keep this page; it checks the same order automatically." : Model.State == "Confirmed" ? "The sale is confirmed and its initial payment has been recorded." : "This order was not confirmed. Review its outcome before beginning a fresh checkout.")</p>
+        <p id="processing-message" role="status">@(pending ? "We are checking stock and saving this order. Keep this page open; it checks the same order automatically." : Model.State == "Confirmed" ? "The sale is confirmed and its initial payment has been recorded." : "This order was not confirmed. Review its outcome before beginning a fresh checkout.")</p>
         @if (Model.FailureCode is not null) { <div class="alert alert-warning">@(Model.FailureCode switch {
             "PRICE_CHANGED" => "Catalog prices changed. Review the current total before starting a fresh checkout.",
             "INSUFFICIENT_STOCK" => "A product is unavailable or no longer has enough stock. Review the catalog.",
@@ -18,7 +18,7 @@ else
             "RESERVATION_EXPIRED" => "The stock reservation ended before the sale could be confirmed.",
             _ => "The order could not be confirmed. Review the cart and payment values before starting a fresh checkout."
         })</div> }
-        <dl class="product-facts"><div><dt>Customer</dt><dd class="text-break">@Model.CustomerName</dd></div><div><dt>Mobile</dt><dd>@Model.MaskedPhone</dd></div>
+        <dl class="product-facts processing-facts"><div><dt>Customer</dt><dd class="text-break">@Model.CustomerName</dd></div><div><dt>Mobile</dt><dd>@Model.MaskedPhone</dd></div>
             @if (Model.State == "Confirmed") { <div><dt>Grand total</dt><dd>PKR @Model.GrandTotal.ToString("N2")</dd></div><div><dt>Paid</dt><dd>PKR @Model.PaidAmount.ToString("N2")</dd></div><div><dt>Due</dt><dd>PKR @Model.DueAmount.ToString("N2")</dd></div> }
         </dl>
         @if (pending) { <p class="form-text mt-3">Final totals appear when processing finishes. Initial payment is recorded only with confirmation.</p> }

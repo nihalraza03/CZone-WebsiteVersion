@@ -2,6 +2,14 @@ using CZone.IntegrationChecks;
 
 try
 {
+    if (args.Contains("--ui-redesign"))
+    {
+        using var check = new CheckSupport();
+        var output = Path.GetFullPath(Path.Combine(".local", "redesign-browser", Guid.NewGuid().ToString("N")));
+        await BrowserChecks.RunAsync(check.Identity, output, Guid.Empty, redesign: true);
+        Console.WriteLine("Screenshots: " + output);
+        return 0;
+    }
     if (args.Contains("--api-reference"))
     {
         await ApiReferenceChecks.RunAsync();

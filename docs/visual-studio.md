@@ -66,10 +66,12 @@ If repeated stops on this verified cancellation obstruct the exercise, open **De
 
 ## Evidence still required
 
+4 November owner update: the earlier `20261101-184009-59c212d0` ZIP passed START-HERE on a different PC with fresh CZone setup. The owner explicitly confirms sign-in, a Confirmed order, stopping all four services and restarting with unchanged credentials/saved data all worked. Those actions are owner-reported passes for that archive. Exact versions, shutdown mechanism, explicit health responses and breakpoint/Ctrl+F5 details are not inferred; the newer UI-cleanup package remains a separate artifact to launch-check.
+
 - Explicit IDE restore/build result and all four live/ready responses. Profile recognition, launch of four services and sign-in are now owner-reported passes.
 - Owner reported reaching the second MVC/API breakpoint; final page/health recovery and IDE-owned shutdown remain pending. Independent debugger observation and extended stepping were not performed.
 - Ctrl+F5 startup and actual stopping of all processes.
-- Another Windows user/machine with fresh local state, followed by the exact M5 source archive's restore/build/run/debug/stop journey.
+- Tool-version details and remaining debugger/no-debug acceptance on the reported fresh PC; a recipient launch of the current updated UI archive. Fresh setup/sign-in/order/all-service shutdown/data-preserving restart of the earlier ZIP are now reported passed.
 
 Record the exact IDE/workload/SDK versions, actions, errors and final process state in progress.md. A CLI/MSBuild pass or an installed IDE cannot fill these checkboxes. Continue to use the tested PowerShell launcher and VS Code attach workflow while this acceptance is pending.
 

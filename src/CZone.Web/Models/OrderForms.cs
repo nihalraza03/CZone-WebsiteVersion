@@ -27,5 +27,6 @@ public sealed class CashPaymentForm
 }
 public static class OrderDisplay
 {
+    public static string PaymentLabel(string status) => status switch { "PartiallyPaid" => "Partially paid", "NotRecorded" => "Not recorded", _ => status };
     public static string LocalTime(DateTimeOffset utc) => TimeZoneInfo.ConvertTime(utc, TimeZoneInfo.FindSystemTimeZoneById("Pakistan Standard Time")).ToString("dd MMM yyyy, HH:mm");
 }

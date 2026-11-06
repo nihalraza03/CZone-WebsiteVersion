@@ -1,6 +1,6 @@
 # CZone web migration
 
-**Latest UI/package update:** the requested course/milestone note and default logos are removed; text CZone branding remains. Updated 167-file RAR/ZIP packages passed local extraction/build/sign-in checks; use the current files in [archive-scope.md](docs/archive-scope.md) to include this cleanup. [Local CI-equivalent verification](docs/ci.md) passed, while a hosted GitHub run remains unverified. OOAD work is deferred at the owner's request; broader UI redesign is still optional.
+**Current handover:** the three M7 UI slices are implemented and locally checked. Refreshed **167-file Visual Studio RAR/ZIP archives** include the redesign and first-run/update instructions; see [the current package](docs/archive-scope.md). Exact extraction/build/VS MSBuild/SQL inspection and runtime page/asset checks passed. Owner visual feedback and recipient IDE checks for this exact revision remain. The archive contains uncommitted working-tree UI/guide changes; the older [hosted CI pass](docs/ci.md) for `c2dafee` does not cover them. Earlier fresh-PC functional/restart checks passed by owner report; cross-Windows recovery and precise IDE details remain open. OOAD stays deferred.
 
 **API handover:** [API reference](docs/api-reference.md) documents routes, roles, concurrency headers, pending checkout and safe failures. [Read-CZoneApi.ps1](examples/api/Read-CZoneApi.ps1) provides a credential-prompted read example. Live contract/read/security checks and the actual example for all three staff roles passed on 4 November using the isolated SQL test environment. These developer files are outside the friend archive; the later UI package update is tracked above. Full handover gates remain in progress.md.
 
@@ -10,7 +10,7 @@
 
 The planned owner/friend handover is **Visual Studio IDE first**: extract the archive, complete local setup, open `CZone.sln`, then build/run/debug the four apps through a shared startup profile. This exact recipient workflow must be tested before release. Existing VS Code/PowerShell instructions remain supported; initial database/certificate setup still needs its documented prerequisites.
 
-**After friend handover:** the roadmap now includes deferred **M6 hosting/deployment beyond localhost**, including a current student-benefit/domain/hosting assessment. **M7 UI redesign/polish is optional and starts only when requested.** M4/M5 recovery, setup and the exact friend-IDE archive test remain first; no hosting or redesign is started by this plan.
+**Next release work:** M7 UI redesign is active at the owner's request. Remaining M4/M5 recovery/IDE details stay on the checklist. Deferred **M6 hosting/deployment beyond localhost** includes a current student-benefit/domain/hosting assessment after the local release work; no public deployment has started.
 
 **Setup preview:** [START-HERE.md](START-HERE.md) now provides the Visual Studio-first path. `scripts/Setup-CZone.ps1 -ForVisualStudio` inspects prerequisites/local keys/SQL without initializing; add `-Initialize` only for explicit setup. Simulated missing-state refusals and two repeat test-profile setups passed. The owner's existing setup needs no reinitialization for this slice. Fresh-Windows/portable recovery and exact friend archive acceptance remain pending.
 

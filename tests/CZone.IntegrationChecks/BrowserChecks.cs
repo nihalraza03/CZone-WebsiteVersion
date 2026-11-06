@@ -11,7 +11,7 @@ namespace CZone.IntegrationChecks;
 public static class BrowserChecks
 {
     public static async Task RunAsync(IConfiguration credentials, string outputDirectory, Guid xssProductId, CZone.Contracts.ProductDto? checkoutProduct = null, Guid? historyOrderId = null, bool reports=false,
-        CZone.Contracts.LookupDto[]? catalogEntries = null, CZone.Contracts.ProductDto? inventoryProduct = null, bool usability = false)
+        CZone.Contracts.LookupDto[]? catalogEntries = null, CZone.Contracts.ProductDto? inventoryProduct = null, bool usability = false, bool redesign = false)
     {
         var executable = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft", "Edge", "Application", "msedge.exe");
         if (!File.Exists(executable)) throw new CheckFailure("Installed Edge is required for the documented browser verification.");
@@ -46,7 +46,13 @@ public static class BrowserChecks
                 await client.Navigate("/Account/SignIn");
                 await CheckPage(client, outputDirectory, "sign-in", width);
             }
+            if (redesign) await CheckPasswordVisibilityAsync(client, "Password");
             await SignIn(client, "admin", credentials["Seed:AdminPassword"]!);
+            if (redesign)
+            {
+                await RedesignScenarioAsync(client, credentials, outputDirectory);
+                return;
+            }
             if (inventoryProduct is not null)
             {
                 await InventoryUsabilityScenarioAsync(client, outputDirectory, inventoryProduct);
@@ -233,7 +239,13 @@ public static class BrowserChecks
         foreach(var width in new[]{390,768,1366}) { await browser.Viewport(width); await browser.Navigate(page.Item2); await CheckPage(browser,output,page.Item1,width); }
         Require((await browser.Evaluate("!document.documentElement.outerHTML.includes('+923001234567') && document.body.textContent.includes('PKR')")).GetBoolean(),"Receipt HTML leaked phone or omitted currency.");
         await browser.Call("Emulation.setEmulatedMedia",new { media="print" });
-        Require((await browser.Evaluate("getComputedStyle(document.querySelector('.topbar')).display === 'none' && getComputedStyle(document.querySelector('#print-receipt')).display === 'none'")).GetBoolean(),"Receipt print stylesheet did not hide controls/navigation.");
+        Require((await browser.Evaluate("getComputedStyle(document.querySelector('.topbar')).display === 'none' && getComputedStyle(document.querySelector('#print-receipt')).display === 'none' && getComputedStyle(document.querySelector('.skip-link')).display === 'none'")).GetBoolean(),"Receipt print stylesheet did not hide controls/navigation/focused skip link.");
+        var printLayout = await browser.Evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve({width:innerWidth,scroll:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight}))))");
+        Require(printLayout.GetProperty("scroll").GetInt32() <= printLayout.GetProperty("width").GetInt32(), "Receipt print media overflowed the viewport.");
+        var printShot = await browser.Call("Page.captureScreenshot", new { format = "png", captureBeyondViewport = true,
+            clip = new { x = 0, y = 0, width = printLayout.GetProperty("width").GetInt32(), height = printLayout.GetProperty("height").GetInt32(), scale = 1 } });
+        await File.WriteAllBytesAsync(Path.Combine(output, "receipt-print-1366.png"), Convert.FromBase64String(printShot.GetProperty("data").GetString()!));
+        await File.WriteAllTextAsync(Path.Combine(output, "receipt-print-layout.json"), printLayout.GetRawText());
         await browser.Call("Emulation.setEmulatedMedia",new { media="screen" });
         await browser.Navigate("/Orders/Details/"+id);
         await browser.Evaluate("document.querySelector('#Amount').value='101.00';true");
@@ -433,6 +445,107 @@ public static class BrowserChecks
         Pass("cart focus/specific validation, real delayed-search ordering/search outage, missing checkout key, pending polling outage and actual pending cancellation");
     }
 
+    private static async Task RedesignScenarioAsync(BrowserProtocol browser, IConfiguration credentials, string output)
+    {
+        foreach (var width in new[] { 390, 768, 1366 })
+        {
+            await browser.Viewport(width);
+            foreach (var page in new[] { ("overview", "/"), ("inventory", "/Products"), ("add-product", "/Products/Create"), ("checkout", "/Checkout"), ("reports", "/Reports/Sales") })
+            {
+                await browser.Navigate(page.Item2);
+                await CheckPage(browser, output, page.Item1, width);
+            }
+        }
+        await browser.Navigate("/Products?sort=price&descending=true&active=");
+        Require((await browser.Evaluate("document.querySelectorAll('.inventory-table tbody tr').length > 0")).GetBoolean(), "Redesign check needs seeded test products.");
+        var sku = (await browser.Evaluate("document.querySelector('.inventory-product small').textContent")).GetString()!;
+        await browser.Evaluate("document.body.dataset.submitting='true';document.querySelector('#Search').value=" + JsonSerializer.Serialize(sku) + ";document.querySelector('.inventory-filters button[type=submit]').click();true");
+        await WaitFor(browser, "!document.body.dataset.submitting && !!document.querySelector('.inventory-table')", "Inventory filter submission did not complete.");
+        Require((await browser.Evaluate("(()=>{const q=Object.fromEntries([...new URLSearchParams(location.search)].map(([k,v])=>[k.toLowerCase(),v]));return q.descending?.toLowerCase()==='true' && q.active==='' && document.querySelectorAll('.inventory-table tbody tr').length===1})()")).GetBoolean(), "Inventory filtering lost direction/all-status or returned the wrong product count.");
+        var href = (await browser.Evaluate("document.querySelector('.product-name').href")).GetString()!;
+        await browser.Evaluate("document.querySelector('.product-name').click();true");
+        await browser.WaitForPath(new Uri(href).AbsolutePath);
+        Require((await browser.Evaluate("document.querySelector('h1').textContent.trim().length>0 && [...document.querySelectorAll('main a')].some(a=>a.textContent==='Back to results')")).GetBoolean(), "Product name link did not open details with return context.");
+        foreach (var width in new[] { 390, 1366 })
+        {
+            await browser.Viewport(width);
+            await browser.Navigate("/Products?search=czone-ui-no-match-" + Guid.NewGuid().ToString("N"));
+            Require((await browser.Evaluate("document.querySelector('.empty-state').textContent.includes('No matching products') && !!document.querySelector('.empty-state a')")).GetBoolean(), "Empty inventory lacks a recovery action.");
+            await CheckPage(browser, output, "empty-inventory", width);
+        }
+        var productId = new Uri(href).Segments.Last();
+        foreach (var width in new[] { 390, 768, 1366 })
+        foreach (var page in new[] { ("product-details", "/Products/Details/" + productId), ("edit-product", "/Products/Edit/" + productId), ("adjust-stock", "/Products/Adjust/" + productId),
+            ("brands", "/Catalog?kind=brands"), ("categories", "/Catalog?kind=categories"), ("change-password", "/Account/ChangePassword") })
+        {
+            await browser.Viewport(width);
+            await browser.Navigate(page.Item2);
+            await CheckPage(browser, output, page.Item1, width);
+        }
+        await CheckPasswordVisibilityAsync(browser, "CurrentPassword");
+        await CheckPasswordVisibilityAsync(browser, "NewPassword");
+        foreach (var width in new[] { 390, 768, 1366 })
+        foreach (var page in new[] { ("staff", "/Staff"), ("stock-report", "/Reports/Stock"), ("audit", "/Audit"), ("order-history", "/Orders"), ("staff-create", "/Staff/Create") })
+        {
+            await browser.Viewport(width);
+            await browser.Navigate(page.Item2);
+            await CheckPage(browser, output, page.Item1, width);
+        }
+        await CheckPasswordVisibilityAsync(browser, "Password");
+        await SignOut(browser);
+        foreach (var role in new[] { ("cashier", "Seed:CashierPassword"), ("inventory", "Seed:InventoryPassword") })
+        {
+            await SignIn(browser, role.Item1, credentials[role.Item2]!);
+            await browser.Viewport(1366);
+            await browser.Navigate("/Products");
+            Require((await browser.Evaluate("!!document.querySelector('.page-actions a[href*=Create]')")).GetBoolean() == (role.Item1 == "inventory"), "Inventory editor controls do not match the role.");
+            await CheckPage(browser, output, role.Item1 + "-inventory", 1366);
+            await browser.Navigate("/");
+            Require((await browser.Evaluate("!document.querySelector('.milestone-list') && document.querySelectorAll('.quick-actions a').length>0")).GetBoolean(), "Dashboard still shows implementation milestones or lacks role actions.");
+            await CheckPage(browser, output, role.Item1 + "-overview", 1366);
+            await SignOut(browser);
+        }
+        foreach (var width in new[] { 390, 768, 1366 })
+        foreach (var page in new[] { ("forgot-password", "/Account/ForgotPassword"), ("reset-password", "/Account/ResetPassword") })
+        {
+            await browser.Viewport(width);
+            await browser.Navigate(page.Item2);
+            await CheckPage(browser, output, page.Item1, width);
+        }
+        await CheckPasswordVisibilityAsync(browser, "NewPassword");
+        await browser.Navigate("/Account/SignIn");
+        await browser.Evaluate("document.querySelector('#Username').value='ui-no-such-staff';document.querySelector('#Password').value='Ui-fake-password-123!';document.querySelector('form[action=\"/Account/SignIn\"]').requestSubmit();true");
+        await WaitFor(browser, "!!document.querySelector('.validation-summary-errors') && document.activeElement.classList.contains('validation-summary-errors')", "Sign-in error summary did not receive focus.");
+        Require((await browser.Evaluate("document.querySelector('#Username').value==='ui-no-such-staff' && document.querySelector('#Password').value==='' && document.querySelector('#Password').type==='password'")).GetBoolean(), "Failed sign-in did not retain username and clear/mask password.");
+        await browser.Viewport(390);
+        await CheckPage(browser, output, "sign-in-error", 390);
+        await browser.Navigate("/Account/ForgotPassword");
+        await browser.Evaluate("document.querySelector('#Email').value='not-an-email';document.querySelector('form[action=\"/Account/ForgotPassword\"]').submit();true");
+        await WaitFor(browser, "!!document.querySelector('.validation-summary-errors') && document.activeElement.classList.contains('validation-summary-errors')", "Recovery email validation did not receive focus.");
+        await CheckPage(browser, output, "recovery-error", 390);
+        await browser.Navigate("/Account/ResetPassword");
+        await browser.Evaluate("document.querySelector('#NewPassword').value='short';document.querySelector('form[action=\"/Account/ResetPassword\"]').submit();true");
+        await WaitFor(browser, "!!document.querySelector('.validation-summary-errors') && document.activeElement.classList.contains('validation-summary-errors')", "Reset validation did not receive focus.");
+        Require((await browser.Evaluate("document.querySelector('#NewPassword').value===''")).GetBoolean(), "Reset error echoed password input.");
+        await CheckPage(browser, output, "reset-error", 390);
+        Pass("redesign: 66 page/viewport cases; sampled contrast/local assets, workspace and focused-account keyboard navigation, three-role controls, inventory filters/links, staff/report/audit layouts, password visibility and safe account validation; no order/stock/password changes");
+    }
+
+    private static async Task CheckPasswordVisibilityAsync(BrowserProtocol browser, string id)
+    {
+        var target = JsonSerializer.Serialize(id);
+        var click = await browser.Evaluate($"(()=>{{const b=document.querySelector('[aria-controls=\"'+{target}+'\"][data-password-toggle]');b.click();return {{type:document.getElementById({target}).type,count:document.querySelectorAll('[data-password-toggle]').length}};}})()");
+        Require(click.GetProperty("type").GetString() == "text", "Password visibility did not toggle by click: " + click.GetRawText());
+        await browser.Evaluate($"document.querySelector('[aria-controls=\"'+{target}+'\"][data-password-toggle]').click();true");
+        await browser.Evaluate($"document.getElementById({target}).value='Ui-fake-visibility-123!';document.querySelector('[aria-controls=\"'+{target}+'\"][data-password-toggle]').focus();true");
+        await browser.Key("Enter", 13);
+        var visible = await browser.Evaluate($"({{type:document.getElementById({target}).type,pressed:document.querySelector('[aria-controls=\"'+{target}+'\"]').getAttribute('aria-pressed'),focus:document.activeElement.tagName,script:typeof errorSummary}})");
+        Require(visible.GetProperty("type").GetString() == "text" && visible.GetProperty("pressed").GetString() == "true", "Password visibility did not toggle by keyboard: " + id + " " + visible.GetRawText());
+        await browser.Evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));true");
+        Require((await browser.Evaluate($"document.getElementById({target}).type==='password' && document.querySelector('[aria-controls=\"'+{target}+'\"]').getAttribute('aria-pressed')==='false'")).GetBoolean(), "Pageshow handler did not mask the password again.");
+        await browser.Evaluate($"document.getElementById({target}).value='';true");
+    }
+
     private static async Task SignIn(BrowserProtocol browser, string username, string password)
     {
         await browser.Navigate("/Account/SignIn");
@@ -447,7 +560,7 @@ public static class BrowserChecks
     private static async Task CheckPage(BrowserProtocol browser, string output, string label, int width)
     {
         await CheckContrast(browser, label);
-        var layout = await browser.Evaluate("document.fonts.ready.then(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,bootstrap:typeof bootstrap,icons:getComputedStyle(document.querySelector('.sidebar .nav-link i'),'::before').fontFamily,external:performance.getEntriesByType('resource').filter(r=>!r.name.startsWith(location.origin)).length}))");
+        var layout = await browser.Evaluate("document.fonts.ready.then(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,bootstrap:typeof bootstrap,icons:getComputedStyle(document.querySelector('.sidebar .nav-link i,main .bi'),'::before').fontFamily,external:performance.getEntriesByType('resource').filter(r=>!r.name.startsWith(location.origin)).length}))");
         var screenshot = await browser.Call("Page.captureScreenshot", new { format = "png", captureBeyondViewport = true });
         await File.WriteAllBytesAsync(Path.Combine(output, $"{label}-{width}.png"), Convert.FromBase64String(screenshot.GetProperty("data").GetString()!));
         Require(layout.GetProperty("scroll").GetInt32() <= width && layout.GetProperty("bootstrap").GetString() == "object" &&
@@ -462,6 +575,11 @@ public static class BrowserChecks
         Require((await browser.Evaluate("document.activeElement.classList.contains('skip-link')")).GetBoolean(), $"{label} {width}px: skip-link focus failed.");
         if (width < 992)
         {
+            if (!(await browser.Evaluate("!!document.querySelector('[aria-label=\"Open navigation\"]')")).GetBoolean())
+            {
+                Require((await browser.Evaluate("document.body.classList.contains('account-layout') && !!document.querySelector('.account-brand') && !document.querySelector('.sidebar')")).GetBoolean(), "Missing mobile navigation outside the focused account layout.");
+                return;
+            }
             await browser.Evaluate("document.querySelector('[aria-label=\"Open navigation\"]').click(); true");
             await Task.Delay(400);
             Require((await browser.Evaluate("document.querySelector('#navigation').classList.contains('show') && document.activeElement.id === 'navigation'")).GetBoolean(), "Mobile navigation did not open/focus.");
@@ -569,7 +687,7 @@ internal sealed class BrowserProtocol(ClientWebSocket socket, CancellationToken 
     }
     public async Task Key(string key, int code)
     {
-        await Call("Input.dispatchKeyEvent", new { type = "keyDown", key, code = key, windowsVirtualKeyCode = code });
+        await Call("Input.dispatchKeyEvent", new { type = "keyDown", key, code = key, windowsVirtualKeyCode = code, text = key == "Enter" ? "\r" : "" });
         await Call("Input.dispatchKeyEvent", new { type = "keyUp", key, code = key, windowsVirtualKeyCode = code });
     }
 }
