@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1210" viewBox="0 0 1160 1210"><defs><marker id="arrow" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#334155" stroke-width="1.5"/></marker><marker id="triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="white" stroke="#334155" stroke-width="1.4"/></marker><marker id="diamond" viewBox="0 0 16 12" markerWidth="16" markerHeight="12" refX="0" refY="6" orient="auto"><path d="M0 6 L8 0 L16 6 L8 12 Z" fill="#17212b"/></marker></defs><rect width="100%" height="100%" fill="white"/><g fill="#17212b" font-family="Arial, sans-serif">
+<text x="35" y="42" text-anchor="start" font-size="25" font-weight="700"><tspan x="35" dy="0">Sequence: lost commit response and restart recovery</tspan></text>
+<polyline points="140,162 140,1060" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5"/>
+<polyline points="400,162 400,1060" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5"/>
+<polyline points="660,162 660,1060" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5"/>
+<polyline points="920,162 920,1060" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5"/>
+<polyline points="140,245 400,245" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="140,327 660,327" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="660,409 920,409" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="660,491 140,491" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="140,573 400,573" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="140,655 185,655 185,685 140,685" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="140,737 660,737" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="660,819 140,819" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="140,901 400,901" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="140,983 400,983" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="35" y="100" width="210" height="62" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="140" y="137" text-anchor="middle" font-size="17" font-weight="400"><tspan x="140" dy="0">Orders workflow</tspan></text>
+<rect x="295" y="100" width="210" height="62" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="400" y="137" text-anchor="middle" font-size="17" font-weight="400"><tspan x="400" dy="0">OrdersDb</tspan></text>
+<rect x="555" y="100" width="210" height="62" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="660" y="137" text-anchor="middle" font-size="17" font-weight="400"><tspan x="660" dy="0">Inventory API</tspan></text>
+<rect x="815" y="100" width="210" height="62" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="920" y="137" text-anchor="middle" font-size="17" font-weight="400"><tspan x="920" dy="0">InventoryDb</tspan></text>
+<text x="270" y="205" text-anchor="middle" font-size="15" font-weight="400"><tspan x="270" dy="0">1. Confirming / Commit</tspan><tspan x="270" dy="23">already durable</tspan></text>
+<text x="400" y="310" text-anchor="middle" font-size="15" font-weight="400"><tspan x="400" dy="0">2. Commit reservation</tspan></text>
+<text x="790" y="369" text-anchor="middle" font-size="15" font-weight="400"><tspan x="790" dy="0">3. SQL: commit stock</tspan><tspan x="790" dy="23">and terminal state</tspan></text>
+<text x="400" y="474" text-anchor="middle" font-size="15" font-weight="400"><tspan x="400" dy="0">4. Response lost / timeout</tspan></text>
+<text x="270" y="533" text-anchor="middle" font-size="15" font-weight="400"><tspan x="270" dy="0">5. Retain durable intent;</tspan><tspan x="270" dy="23">lease eventually expires</tspan></text>
+<text x="195" y="615" text-anchor="start" font-size="15" font-weight="400"><tspan x="195" dy="0">6. Worker scan after restart</tspan><tspan x="195" dy="23">claims due unfinished order</tspan></text>
+<text x="400" y="720" text-anchor="middle" font-size="15" font-weight="400"><tspan x="400" dy="0">7. Inspect same reservation</tspan></text>
+<text x="400" y="802" text-anchor="middle" font-size="15" font-weight="400"><tspan x="400" dy="0">8. Committed outcome</tspan></text>
+<text x="270" y="861" text-anchor="middle" font-size="15" font-weight="400"><tspan x="270" dy="0">9. Transaction: Confirmed,</tspan><tspan x="270" dy="23">one initial payment and audit</tspan></text>
+<text x="270" y="943" text-anchor="middle" font-size="15" font-weight="400"><tspan x="270" dy="0">10. Intent Done;</tspan><tspan x="270" dy="23">release workflow lease</tspan></text>
+<text x="35" y="1117" text-anchor="start" font-size="17" font-weight="400"><tspan x="35" dy="0">This scenario repairs remote commit followed by a lost reply or Orders crash.</tspan><tspan x="35" dy="23">If still Active, retry commit. Released/Expired proves failure. Unreachable stays unfinished, never guessed Failed.</tspan></text>
+<text x="35" y="1192" text-anchor="start" font-size="13" font-weight="400"><tspan x="35" dy="0">CZone | OOAD 120751 | 04b-checkout-recovery | 9 November 2026</tspan></text>
+</g></svg>

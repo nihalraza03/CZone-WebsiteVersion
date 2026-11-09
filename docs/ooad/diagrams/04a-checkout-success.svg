@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1456" viewBox="0 0 1680 1456"><defs><marker id="arrow" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#334155" stroke-width="1.5"/></marker><marker id="triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="white" stroke="#334155" stroke-width="1.4"/></marker><marker id="diamond" viewBox="0 0 16 12" markerWidth="16" markerHeight="12" refX="0" refY="6" orient="auto"><path d="M0 6 L8 0 L16 6 L8 12 Z" fill="#17212b"/></marker></defs><rect width="100%" height="100%" fill="white"/><g fill="#17212b" font-family="Arial, sans-serif">
+<text x="35" y="42" text-anchor="start" font-size="25" font-weight="700"><tspan x="35" dy="0">Sequence: successful checkout</tspan></text>
+<polyline points="140,162 140,1306" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5"/>
+<polyline points="400,162 400,1306" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5"/>
+<polyline points="660,162 660,1306" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5"/>
+<polyline points="920,162 920,1306" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5"/>
+<polyline points="1180,162 1180,1306" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5"/>
+<polyline points="1440,162 1440,1306" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5"/>
+<polyline points="140,245 400,245" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="400,327 660,327" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="660,409 920,409" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="660,491 1180,491" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="1180,573 1440,573" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="1180,655 660,655" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="660,737 920,737" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="660,819 1180,819" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="1180,901 1440,901" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="1180,983 660,983" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="660,1065 920,1065" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="660,1147 400,1147" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="400,1229 140,1229" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<rect x="35" y="100" width="210" height="62" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="140" y="137" text-anchor="middle" font-size="17" font-weight="400"><tspan x="140" dy="0">Staff browser</tspan></text>
+<rect x="295" y="100" width="210" height="62" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="400" y="125.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="400" dy="0">CZone.Web</tspan><tspan x="400" dy="23">MVC</tspan></text>
+<rect x="555" y="100" width="210" height="62" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="660" y="125.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="660" dy="0">Orders API</tspan><tspan x="660" dy="23">controller + workflow</tspan></text>
+<rect x="815" y="100" width="210" height="62" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="920" y="137" text-anchor="middle" font-size="17" font-weight="400"><tspan x="920" dy="0">OrdersDb</tspan></text>
+<rect x="1075" y="100" width="210" height="62" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1180" y="125.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1180" dy="0">Inventory API</tspan><tspan x="1180" dy="23">ReservationService</tspan></text>
+<rect x="1335" y="100" width="210" height="62" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1440" y="137" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1440" dy="0">InventoryDb</tspan></text>
+<text x="270" y="228" text-anchor="middle" font-size="15" font-weight="400"><tspan x="270" dy="0">1. Submit cart + request key</tspan></text>
+<text x="530" y="310" text-anchor="middle" font-size="15" font-weight="400"><tspan x="530" dy="0">2. POST /orders + user JWT</tspan></text>
+<text x="790" y="369" text-anchor="middle" font-size="15" font-weight="400"><tspan x="790" dy="0">3. Save Pending intent,</tspan><tspan x="790" dy="23">cart and encrypted phone</tspan></text>
+<text x="920" y="451" text-anchor="middle" font-size="15" font-weight="400"><tspan x="920" dy="0">4. ReserveAsync(orderId, items)</tspan><tspan x="920" dy="23">machine JWT</tspan></text>
+<text x="1310" y="533" text-anchor="middle" font-size="15" font-weight="400"><tspan x="1310" dy="0">5. SQL: reserve all lines;</tspan><tspan x="1310" dy="23">save snapshots + audit</tspan></text>
+<text x="920" y="638" text-anchor="middle" font-size="15" font-weight="400"><tspan x="920" dy="0">6. Active reservation + snapshots</tspan></text>
+<text x="790" y="697" text-anchor="middle" font-size="15" font-weight="400"><tspan x="790" dy="0">7. Validate terms; save items +</tspan><tspan x="790" dy="23">Confirming / Commit intent</tspan></text>
+<text x="920" y="802" text-anchor="middle" font-size="15" font-weight="400"><tspan x="920" dy="0">8. Commit same reservation</tspan></text>
+<text x="1310" y="861" text-anchor="middle" font-size="15" font-weight="400"><tspan x="1310" dy="0">9. SQL: deduct stock and</tspan><tspan x="1310" dy="23">Reserved; save Committed</tspan></text>
+<text x="920" y="966" text-anchor="middle" font-size="15" font-weight="400"><tspan x="920" dy="0">10. Committed outcome</tspan></text>
+<text x="790" y="1025" text-anchor="middle" font-size="15" font-weight="400"><tspan x="790" dy="0">11. SQL: Confirmed + audit;</tspan><tspan x="790" dy="23">initial cash if positive</tspan></text>
+<text x="530" y="1130" text-anchor="middle" font-size="15" font-weight="400"><tspan x="530" dy="0">12. 201 + order/status URL</tspan></text>
+<text x="270" y="1212" text-anchor="middle" font-size="15" font-weight="400"><tspan x="270" dy="0">13. Show confirmed result</tspan></text>
+<text x="35" y="1363" text-anchor="start" font-size="17" font-weight="400"><tspan x="35" dy="0">Normal path shown. MVC retains user JWT server-side; browser uses a session cookie.</tspan><tspan x="35" dy="23">No database transaction spans an HTTP call. If work exceeds the request budget, return 202 and reconcile.</tspan></text>
+<text x="35" y="1438" text-anchor="start" font-size="13" font-weight="400"><tspan x="35" dy="0">CZone | OOAD 120751 | 04a-checkout-success | 9 November 2026</tspan></text>
+</g></svg>

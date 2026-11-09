@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="920" viewBox="0 0 1400 920"><defs><marker id="arrow" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#334155" stroke-width="1.5"/></marker><marker id="triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="white" stroke="#334155" stroke-width="1.4"/></marker><marker id="diamond" viewBox="0 0 16 12" markerWidth="16" markerHeight="12" refX="0" refY="6" orient="auto"><path d="M0 6 L8 0 L16 6 L8 12 Z" fill="#17212b"/></marker></defs><rect width="100%" height="100%" fill="white"/><g fill="#17212b" font-family="Arial, sans-serif">
+<text x="35" y="42" text-anchor="start" font-size="25" font-weight="700"><tspan x="35" dy="0">Derived payment status of a confirmed order</tspan></text>
+<polyline points="700,89 700,110" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="680,130 235,130 235,340" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="700,150 700,340" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="720,130 1165,130 1165,340" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="390,390 545,390" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="855,390 1010,390" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="235,440 235,630 1165,630 1165,440" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<circle cx="700" cy="77" r="12" fill="#17212b" stroke="#17212b" stroke-width="2"/>
+<rect x="80" y="340" width="310" height="100" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="235" y="384.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="235" dy="0">Unpaid</tspan><tspan x="235" dy="23">PaidAmount = 0; GrandTotal &gt; 0</tspan></text>
+<rect x="545" y="340" width="310" height="100" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="700" y="384.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="700" dy="0">PartiallyPaid</tspan><tspan x="700" dy="23">0 &lt; PaidAmount &lt; GrandTotal</tspan></text>
+<rect x="1010" y="340" width="310" height="100" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1165" y="384.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1165" dy="0">Paid</tspan><tspan x="1165" dy="23">PaidAmount = GrandTotal</tspan></text>
+<polygon points="700,110 720,130 700,150 680,130" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="700" y="147.5" text-anchor="middle" font-size="17" font-weight="400"></text>
+<text x="390" y="240" text-anchor="middle" font-size="16" font-weight="400"><tspan x="390" dy="0">[cash = 0 and</tspan><tspan x="390" dy="23">total &gt; 0]</tspan></text>
+<text x="850" y="230" text-anchor="middle" font-size="15" font-weight="400"><tspan x="850" dy="0">[0 &lt; initial cash &lt; total]</tspan></text>
+<text x="1280" y="230" text-anchor="middle" font-size="15" font-weight="400"><tspan x="1280" dy="0">[initial cash = total]</tspan><tspan x="1280" dy="23">includes total = 0</tspan></text>
+<text x="470" y="470" text-anchor="middle" font-size="17" font-weight="400"><tspan x="470" dy="0">cash &lt; due</tspan></text>
+<text x="940" y="470" text-anchor="middle" font-size="17" font-weight="400"><tspan x="940" dy="0">cash = due</tspan></text>
+<text x="700" y="610" text-anchor="middle" font-size="17" font-weight="400"><tspan x="700" dy="0">additional cash settles full balance</tspan></text>
+<text x="60" y="740" text-anchor="start" font-size="17" font-weight="400"><tspan x="60" dy="0">Conceptual derived-status view: status is calculated, not a separately stored payment state machine.</tspan><tspan x="60" dy="23">Partial payments can leave PartiallyPaid unchanged; a same-key replay does not change the balance again.</tspan><tspan x="60" dy="23">Before Confirmed, the displayed payment status is NotRecorded. Refunds and reverse transitions are outside scope.</tspan></text>
+<text x="35" y="902" text-anchor="start" font-size="13" font-weight="400"><tspan x="35" dy="0">CZone | OOAD 120751 | 05c-payment-status | 9 November 2026</tspan></text>
+</g></svg>

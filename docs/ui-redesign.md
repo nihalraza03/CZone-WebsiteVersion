@@ -1,6 +1,6 @@
 # UI redesign — version 1.2
 
-Activated by the owner on **4 November 2026**. Presentation quality is the current priority for the P&DC demonstration. Remaining cross-Windows recovery and precise IDE acceptance checks stay open; OOAD remains deferred. Hosting follows later.
+Activated by the owner on **4 November 2026**. On **9 November**, the owner reported the refreshed archive working as intended/as the previous archive with the new UI, and requested moving to OOAD. Implementation/local verification and this owner feedback are recorded; remaining cross-Windows recovery and precise recipient IDE acceptance checks stay open. See [the OOAD plan](ooad/README.md). Hosting follows later.
 
 ## Direction
 
@@ -11,12 +11,12 @@ The reference is the everyday stock-and-sales workflow, rather than a promotiona
 ## Scope and sequence
 
 - [x] Pass 1: shared shell, typography/controls, Inventory list and Overview. Desktop/mobile layouts, roles, real filter submission, product links, empty-state recovery and existing catalog forms passed the checks below.
-- [ ] Owner visual feedback on the running design; continuation into pass 2 was authorized on 6 November. Adjust from concrete feedback when supplied.
+- [x] Owner feedback received 9 November: refreshed archive working with the new UI; no further UI change requested before moving to OOAD.
 - [x] Pass 2: brands/categories, product details/editing/stock/image workflows and sign-in/account screens. Scoped verification is recorded below.
 - [x] Pass 3: checkout/cart, order history/detail, payment/pending/error/receipt and reports/audit/staff screens.
 - [x] Run affected workflow, keyboard/focus, sampled contrast and 390/768/1366 checks; verify published local assets. Scope and print/accessibility limits are recorded below.
 - [x] Regenerate minimal Visual Studio source archives with the checked UI and repeat exact extracted-package checks. Existing delivered archives keep their original bytes and verification history. See the 6 November package refresh below.
-- [ ] Owner visual feedback/final adjustments and recipient Visual Studio smoke of the refreshed exact archive. Regenerate/recheck if feedback changes delivered files.
+- [ ] Remaining exact-recipient Visual Studio/debug/stop details remain separate from the owner's 9 November working-UI report. Regenerate/recheck only if feedback changes delivered files.
 
 ## First-pass design rules
 

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1310" viewBox="0 0 1600 1310"><defs><marker id="arrow" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#334155" stroke-width="1.5"/></marker><marker id="triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="white" stroke="#334155" stroke-width="1.4"/></marker><marker id="diamond" viewBox="0 0 16 12" markerWidth="16" markerHeight="12" refX="0" refY="6" orient="auto"><path d="M0 6 L8 0 L16 6 L8 12 Z" fill="#17212b"/></marker></defs><rect width="100%" height="100%" fill="white"/><g fill="#17212b" font-family="Arial, sans-serif">
+<text x="35" y="42" text-anchor="start" font-size="25" font-weight="700"><tspan x="35" dy="0">Deployment: local Windows demonstration</tspan></text>
+<rect x="40" y="90" width="1520" height="790" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>
+<text x="54" y="115" text-anchor="start" font-size="17" font-weight="700"><tspan x="54" dy="0">«device» Windows 11 workstation</tspan></text>
+<rect x="70" y="260" width="900" height="560" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>
+<text x="84" y="285" text-anchor="start" font-size="17" font-weight="700"><tspan x="84" dy="0">«execution environment» .NET 10 / four independent processes</tspan></text>
+<rect x="1030" y="260" width="480" height="560" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>
+<text x="1044" y="285" text-anchor="start" font-size="17" font-weight="700"><tspan x="1044" dy="0">«execution environment» SQL Server / one instance</tspan></text>
+<rect x="40" y="940" width="1520" height="230" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/>
+<text x="54" y="965" text-anchor="start" font-size="17" font-weight="700"><tspan x="54" dy="0">«execution environment» Docker Desktop / WSL 2 Linux containers (optional operations profile)</tspan></text>
+<polyline points="220,210 220,340" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="440,380 570,380" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="275,420 275,540" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="440,405 505,405 505,580 570,580" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="440,610 475,610 475,455 1010,455 1010,380 1100,380" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="900,380 980,380 980,530 1100,530" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="900,580 980,580 980,680 1100,680" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="95" y="145" width="250" height="65" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="220" y="172" text-anchor="middle" font-size="17" font-weight="400"><tspan x="220" dy="0">Browser</tspan><tspan x="220" dy="23">https://localhost:7100</tspan></text>
+<rect x="1100" y="145" width="330" height="65" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1265" y="172" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1265" dy="0">Visual Studio / VS Code</tspan><tspan x="1265" dy="23">launch and debug source</tspan></text>
+<rect x="110" y="340" width="330" height="80" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="275" y="374.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="275" dy="0">CZone.Web :7100</tspan><tspan x="275" dy="23">Razor + secure session</tspan></text>
+<rect x="110" y="540" width="330" height="80" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="275" y="574.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="275" dy="0">Identity API :7101</tspan><tspan x="275" dy="23">account / token operations</tspan></text>
+<rect x="570" y="340" width="330" height="80" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="735" y="374.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="735" dy="0">Inventory API :7102</tspan><tspan x="735" dy="23">catalog / reservation operations</tspan></text>
+<rect x="570" y="540" width="330" height="80" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="735" y="574.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="735" dy="0">Orders API :7103</tspan><tspan x="735" dy="23">sales / reconciliation</tspan></text>
+<rect x="1100" y="340" width="340" height="80" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1270" y="374.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1270" dy="0">CZoneIdentityDb</tspan><tspan x="1270" dy="23">restricted Identity login</tspan></text>
+<rect x="1100" y="490" width="340" height="80" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1270" y="524.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1270" dy="0">CZoneInventoryDb</tspan><tspan x="1270" dy="23">restricted Inventory login</tspan></text>
+<rect x="1100" y="640" width="340" height="80" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1270" y="674.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1270" dy="0">CZoneOrdersDb</tspan><tspan x="1270" dy="23">restricted Orders login</tspan></text>
+<rect x="100" y="720" width="800" height="65" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="500" y="747" text-anchor="middle" font-size="17" font-weight="400"><tspan x="500" dy="0">«local storage» persistent keys / images / reset pickup</tspan><tspan x="500" dy="23">%LOCALAPPDATA%\CZone; Windows identity protection</tspan></text>
+<rect x="90" y="1015" width="1390" height="90" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="785" y="1054.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="785" dy="0">Collector :4317   |   Jaeger :16686   |   Prometheus :9090   |   Grafana :3000   |   Mailpit</tspan><tspan x="785" dy="23">Compose network and named volumes; host-facing published ports bind loopback</tspan></text>
+<text x="730" y="225" text-anchor="middle" font-size="17" font-weight="400"><tspan x="730" dy="0">Browser and services communicate over trusted development HTTPS.</tspan></text>
+<text x="520" y="670" text-anchor="middle" font-size="17" font-weight="400"><tspan x="520" dy="0">Orders calls Inventory and Identity over HTTPS (see component view).</tspan></text>
+<text x="60" y="910" text-anchor="start" font-size="17" font-weight="400"><tspan x="60" dy="0">Application telemetry -&gt; Collector over loopback OTLP. Default local telemetry transport is separate from business HTTPS.</tspan></text>
+<text x="60" y="1220" text-anchor="start" font-size="18" font-weight="400"><tspan x="60" dy="0">Databases, keys and images persist outside the source folder. SQL uses trusted encrypted TCP on 127.0.0.1:1433.</tspan><tspan x="60" dy="23">This depicts one workstation with separately running services, not multiple physical hosts or a public cloud deployment.</tspan></text>
+<text x="35" y="1292" text-anchor="start" font-size="13" font-weight="400"><tspan x="35" dy="0">CZone | OOAD 120751 | 07a-local-deployment | 9 November 2026</tspan></text>
+</g></svg>

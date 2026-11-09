@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1150" viewBox="0 0 1600 1150"><defs><marker id="arrow" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#334155" stroke-width="1.5"/></marker><marker id="triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="white" stroke="#334155" stroke-width="1.4"/></marker><marker id="diamond" viewBox="0 0 16 12" markerWidth="16" markerHeight="12" refX="0" refY="6" orient="auto"><path d="M0 6 L8 0 L16 6 L8 12 Z" fill="#17212b"/></marker></defs><rect width="100%" height="100%" fill="white"/><g fill="#17212b" font-family="Arial, sans-serif">
+<text x="35" y="42" text-anchor="start" font-size="25" font-weight="700"><tspan x="35" dy="0">Inventory design classes</tspan></text>
+<polyline points="410,215 610,215" fill="none" stroke="#334155" stroke-width="1.4"/>
+<polyline points="1190,215 990,215" fill="none" stroke="#334155" stroke-width="1.4"/>
+<polyline points="610,347 490,350 490,565 410,565" fill="none" stroke="#334155" stroke-width="1.4"/>
+<polyline points="800,347 800,500" fill="none" stroke="#334155" stroke-width="1.4"/>
+<polyline points="1190,565 990,565" fill="none" stroke="#334155" stroke-width="1.4" marker-start="url(#diamond)"/>
+<polyline points="310,830 310,694" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="1330,830 1330,671" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<rect x="60" y="110" width="350" height="191" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="235" y="137" text-anchor="middle" font-size="18" font-weight="700"><tspan x="235" dy="0">Brand</tspan></text>
+<path d="M60 150 H410 M60 256 H410" fill="none" stroke="#334155"/>
+<text x="72" y="174" text-anchor="start" font-size="16" font-weight="400"><tspan x="72" dy="0">+ Id: Guid</tspan><tspan x="72" dy="23">+ Name: string</tspan><tspan x="72" dy="23">+ IsActive: bool</tspan><tspan x="72" dy="23">+ Version: byte[]</tspan></text>
+<text x="72" y="280" text-anchor="start" font-size="16" font-weight="400"></text>
+<rect x="1190" y="110" width="350" height="191" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1365" y="137" text-anchor="middle" font-size="18" font-weight="700"><tspan x="1365" dy="0">Category</tspan></text>
+<path d="M1190 150 H1540 M1190 256 H1540" fill="none" stroke="#334155"/>
+<text x="1202" y="174" text-anchor="start" font-size="16" font-weight="400"><tspan x="1202" dy="0">+ Id: Guid</tspan><tspan x="1202" dy="23">+ Name: string</tspan><tspan x="1202" dy="23">+ IsActive: bool</tspan><tspan x="1202" dy="23">+ Version: byte[]</tspan></text>
+<text x="1202" y="280" text-anchor="start" font-size="16" font-weight="400"></text>
+<rect x="610" y="110" width="380" height="237" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="800" y="137" text-anchor="middle" font-size="18" font-weight="700"><tspan x="800" dy="0">Product</tspan></text>
+<path d="M610 150 H990 M610 302 H990" fill="none" stroke="#334155"/>
+<text x="622" y="174" text-anchor="start" font-size="16" font-weight="400"><tspan x="622" dy="0">+ Id, BrandId, CategoryId: Guid</tspan><tspan x="622" dy="23">+ Sku, Name: string</tspan><tspan x="622" dy="23">+ UnitPrice: decimal</tspan><tspan x="622" dy="23">+ OnHand, Reserved: int</tspan><tspan x="622" dy="23">+ ReorderThreshold: int</tspan><tspan x="622" dy="23">+ IsActive: bool; Version: byte[]</tspan></text>
+<text x="622" y="326" text-anchor="start" font-size="16" font-weight="400"></text>
+<rect x="60" y="480" width="350" height="214" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="235" y="507" text-anchor="middle" font-size="18" font-weight="700"><tspan x="235" dy="0">StockAdjustment</tspan></text>
+<path d="M60 520 H410 M60 649 H410" fill="none" stroke="#334155"/>
+<text x="72" y="544" text-anchor="start" font-size="16" font-weight="400"><tspan x="72" dy="0">+ Id, ProductId: Guid</tspan><tspan x="72" dy="23">+ Delta: int; Reason: string</tspan><tspan x="72" dy="23">+ ActorId: string</tspan><tspan x="72" dy="23">+ IdempotencyKey: Guid</tspan><tspan x="72" dy="23">+ OccurredAtUtc: DateTimeOffset</tspan></text>
+<text x="72" y="673" text-anchor="start" font-size="16" font-weight="400"></text>
+<rect x="610" y="500" width="380" height="191" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="800" y="527" text-anchor="middle" font-size="18" font-weight="700"><tspan x="800" dy="0">ReservationItem</tspan></text>
+<path d="M610 540 H990 M610 646 H990" fill="none" stroke="#334155"/>
+<text x="622" y="564" text-anchor="start" font-size="16" font-weight="400"><tspan x="622" dy="0">+ OrderId, ProductId: Guid</tspan><tspan x="622" dy="23">+ Sku, Name: string</tspan><tspan x="622" dy="23">+ Quantity: int</tspan><tspan x="622" dy="23">+ UnitPrice: decimal</tspan></text>
+<text x="622" y="670" text-anchor="start" font-size="16" font-weight="400"></text>
+<rect x="1190" y="480" width="350" height="191" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1365" y="507" text-anchor="middle" font-size="18" font-weight="700"><tspan x="1365" dy="0">Reservation</tspan></text>
+<path d="M1190 520 H1540 M1190 626 H1540" fill="none" stroke="#334155"/>
+<text x="1202" y="544" text-anchor="start" font-size="16" font-weight="400"><tspan x="1202" dy="0">+ OrderId: Guid</tspan><tspan x="1202" dy="23">+ State: string</tspan><tspan x="1202" dy="23">+ ExpiresAtUtc: DateTimeOffset?</tspan><tspan x="1202" dy="23">+ Items: List&lt;ReservationItem&gt;</tspan></text>
+<text x="1202" y="650" text-anchor="start" font-size="16" font-weight="400"></text>
+<rect x="60" y="830" width="500" height="168" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="310" y="857" text-anchor="middle" font-size="18" font-weight="700"><tspan x="310" dy="0">CatalogService</tspan></text>
+<path d="M60 870 H560 M60 907 H560" fill="none" stroke="#334155"/>
+<text x="72" y="894" text-anchor="start" font-size="16" font-weight="400"><tspan x="72" dy="0">- database: InventoryDbContext</tspan></text>
+<text x="72" y="931" text-anchor="start" font-size="16" font-weight="400"><tspan x="72" dy="0">+ CreateAsync(...): Task&lt;ProductDto&gt;</tspan><tspan x="72" dy="23">+ UpdateAsync(...): Task&lt;ProductDto&gt;</tspan><tspan x="72" dy="23">+ AdjustAsync(...): Task&lt;StockAdjustmentDto&gt;</tspan></text>
+<rect x="960" y="830" width="580" height="145" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1250" y="857" text-anchor="middle" font-size="18" font-weight="700"><tspan x="1250" dy="0">ReservationService</tspan></text>
+<path d="M960 870 H1540 M960 907 H1540" fill="none" stroke="#334155"/>
+<text x="972" y="894" text-anchor="start" font-size="16" font-weight="400"><tspan x="972" dy="0">- database: InventoryDbContext</tspan></text>
+<text x="972" y="931" text-anchor="start" font-size="16" font-weight="400"><tspan x="972" dy="0">+ ReserveAsync(...): Task&lt;ReservationDto&gt;</tspan><tspan x="972" dy="23">+ TransitionAsync(...): Task&lt;ReservationDto&gt;</tspan></text>
+<text x="435" y="195" text-anchor="middle" font-size="16" font-weight="400"><tspan x="435" dy="0">1</tspan></text>
+<text x="585" y="195" text-anchor="middle" font-size="16" font-weight="400"><tspan x="585" dy="0">0..*</tspan></text>
+<text x="1165" y="195" text-anchor="middle" font-size="16" font-weight="400"><tspan x="1165" dy="0">1</tspan></text>
+<text x="1015" y="195" text-anchor="middle" font-size="16" font-weight="400"><tspan x="1015" dy="0">0..*</tspan></text>
+<text x="525" y="405" text-anchor="middle" font-size="16" font-weight="400"><tspan x="525" dy="0">1</tspan></text>
+<text x="440" y="545" text-anchor="middle" font-size="16" font-weight="400"><tspan x="440" dy="0">0..*</tspan></text>
+<text x="830" y="380" text-anchor="middle" font-size="16" font-weight="400"><tspan x="830" dy="0">1</tspan></text>
+<text x="835" y="480" text-anchor="middle" font-size="16" font-weight="400"><tspan x="835" dy="0">0..*</tspan></text>
+<text x="1015" y="545" text-anchor="middle" font-size="16" font-weight="400"><tspan x="1015" dy="0">0..*</tspan></text>
+<text x="1165" y="545" text-anchor="middle" font-size="16" font-weight="400"><tspan x="1165" dy="0">1</tspan></text>
+<text x="60" y="1090" text-anchor="start" font-size="17" font-weight="400"><tspan x="60" dy="0">Active/Committed reservations have 1..* items; a Released cancellation tombstone may have zero.</tspan><tspan x="60" dy="23">Service signatures omit parameters for readability. Entity public setters do not enforce all invariants alone.</tspan></text>
+<text x="35" y="1132" text-anchor="start" font-size="13" font-weight="400"><tspan x="35" dy="0">CZone | OOAD 120751 | 02b-inventory | 9 November 2026</tspan></text>
+</g></svg>

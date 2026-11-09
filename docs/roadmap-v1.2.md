@@ -1,6 +1,6 @@
 # CZone Web version 1.2 — improvement and release plan
 
-Updated **1 November 2026**, following the owner's request to improve the migration, prioritize inventory/catalog, add sensible deletion, support Visual Studio and share the project with friends. This is the active forward plan. It reorganizes remaining work; it does not reset completed work or mean version 1.2 has been released.
+Updated **9 November 2026**. The owner reports the refreshed UI archive working. The proposal-scoped OOAD package is complete: seven draw.io model types, 20 views, detailed use cases, database/OOP explanation, interface/test evidence and viva notes. Open [the report](ooad/report.html), [OOAD checklist](ooad/README.md) and [validation](ooad/validation.md). Remaining recovery/precise IDE and future hosting work retains its separate scope; full release acceptance is not inferred.
 
 The original SRS/context files already have document version 1.2. **This document's version 1.2 refers to the web application's release plan.** Read the original context, original SRS and this addendum together. The targeted additions below supplement the baseline; all other requirements remain. Historical milestones/results stay in progress.md.
 
@@ -146,7 +146,8 @@ On 4 November the owner first requested removal of the footer/sidebar course lab
 - [x] Refine the agreed typography, color, spacing, navigation, forms, tables, dashboards and scoped empty/loading/error/success states across the three implemented slices. MVC/Bootstrap and business/security behavior are preserved. Owner visual feedback/final adjustments remain tracked in ui-redesign.md.
 - [x] Verify affected inventory/catalog, checkout/payment/report and account/staff flows with the recorded real SQL/browser checks, keyboard/focus, sampled contrast, 390/768/1366 layouts and fresh published assets. New evidence is recorded; no full accessibility or physical-printer certification is claimed.
 - [x] Regenerate and locally verify the redesigned source archives: 6 November revision `20261106-155921-5eef06e8`, 167 files/six projects, exact ZIP/RAR hashes/extraction, builds/VS MSBuild, packaged SQL inspection and real UI page/asset smoke. This contains uncommitted working-tree changes; older hosted CI is separate.
-- [ ] Collect owner visual feedback and recipient IDE smoke for the refreshed archive; regenerate/recheck after delivered-file changes. If later hosted, use the M6 verified deployment path. Keep screenshots/course documentation consistent with the delivered UI.
+- [x] Collect owner feedback: on 9 November the owner reports the new archive working as intended/as the previous archive with the new UI and requests moving to OOAD. No further UI adjustment was requested.
+- [ ] Record any remaining exact-recipient IDE/debug/stop acceptance details separately; regenerate/recheck only after delivered-file changes. Hosting follows the M6 plan.
 
 ## New acceptance cases and release gate
 
@@ -188,10 +189,10 @@ The core version 1.2 handover is complete only when original baseline requiremen
 - [x] Record post-handover M6 deployment/student-benefit assessment and optional M7 UI polish. M6 remains deferred; the owner-authorized small M7 branding cleanup passed 4 November.
 - [ ] After M5 passes, begin M6 provider/domain/budget selection and deployment preparation.
 - [x] Limited M7 cleanup requested 4 November: remove course labels/default logo and regenerate/recheck the affected source archives.
-- [ ] Broader M7 UI redesign/polish, only on a further owner request.
+- [x] Broader M7 UI redesign/polish activated and implemented in three slices; locally checked refreshed archives and owner working-UI feedback recorded. Separate release acceptance details remain open.
 - [x] M5 local CI equivalent: locked restore, Release build, actual instrumentation checks, fresh publish/assets and public action-pin existence verified. See ci.md for scope.
 - [x] Verify actual hosted GitHub Actions for implementation commit `c2dafee8aebec299155d7747804a005f1cf773eb`: run **41714863901**, attempt 1, windows-2025, all reported job steps successful. Read through existing non-interactive Git authentication; no agent push/dispatch. Earlier unauthenticated 404 did not describe the job result. See ci.md for scope/provenance.
-- [ ] OOAD models/traceability/course documentation — deferred by the owner; resume later without inventing completion.
+- [x] OOAD models/traceability/course documentation — completed 9 November within the selected proposal scope. Seven editable draw.io files/20 views, 14 detailed use cases, database/OOP design, interface evidence, test traceability and report/viva notes reviewed. AT-28 model/source review complete; instructor approval/additional format is not claimed. Academic files remain outside the minimal app archive. See [the OOAD checklist](ooad/README.md).
 
 Benchmark completion (1 November 2026) supersedes the earlier pause: the corrected resumed run passed the measured NFR-02/03 targets; actual hardware/method/tails and limitations are recorded in [reference-benchmark.md](reference-benchmark.md). The initial metadata failure and deliberate warm-up interruption are retained in progress.md. Guarded fixture cleanup and legacy preservation were verified. Apps/Docker/WSL are stopped and SQL remains running. Continue with M4 recovery/setup/Visual Studio verification; M5 archive/CI/OOAD gates remain open.
 

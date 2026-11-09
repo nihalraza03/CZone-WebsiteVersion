@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1000" viewBox="0 0 1180 1000"><rect width="1180" height="1000" fill="white"/><g font-family="Arial, sans-serif" fill="#17212b"><text x="40" y="55" font-size="26" font-weight="700">Catalog and inventory use cases</text><rect x="220" y="100" width="740" height="780" fill="white" stroke="#334155" stroke-width="1.5"/><text x="590" y="133" text-anchor="middle" font-size="19" font-weight="700">CZone staff application</text>
+<path d="M125 460 L410 202" fill="none" stroke="#475569" stroke-width="1.2"/>
+<path d="M1050 460 L770 202" fill="none" stroke="#475569" stroke-width="1.2"/>
+<path d="M125 460 L410 294" fill="none" stroke="#475569" stroke-width="1.2"/>
+<path d="M1050 460 L770 294" fill="none" stroke="#475569" stroke-width="1.2"/>
+<path d="M125 460 L410 386" fill="none" stroke="#475569" stroke-width="1.2"/>
+<path d="M1050 460 L770 386" fill="none" stroke="#475569" stroke-width="1.2"/>
+<path d="M125 460 L410 478" fill="none" stroke="#475569" stroke-width="1.2"/>
+<path d="M1050 460 L770 478" fill="none" stroke="#475569" stroke-width="1.2"/>
+<path d="M125 460 L410 570" fill="none" stroke="#475569" stroke-width="1.2"/>
+<path d="M1050 460 L770 570" fill="none" stroke="#475569" stroke-width="1.2"/>
+<g fill="white" stroke="#17212b" stroke-width="2"><circle cx="100" cy="430" r="10"/><path d="M100 440 V475 M75 455 H125 M100 475 L75 500 M100 475 L125 500" fill="none"/></g><text x="100" y="530" text-anchor="middle" font-size="17">Admin</text>
+<g fill="white" stroke="#17212b" stroke-width="2"><circle cx="1075" cy="430" r="10"/><path d="M1075 440 V475 M1050 455 H1100 M1075 475 L1050 500 M1075 475 L1100 500" fill="none"/></g><text x="1075" y="530" text-anchor="middle" font-size="17">Inventory Manager</text>
+<ellipse cx="590" cy="202" rx="180" ry="32" fill="white" stroke="#334155" stroke-width="1.5"/><text x="590" y="208" text-anchor="middle" font-size="17">Manage products and images</text>
+<ellipse cx="590" cy="294" rx="180" ry="32" fill="white" stroke="#334155" stroke-width="1.5"/><text x="590" y="300" text-anchor="middle" font-size="17">Manage brands and categories</text>
+<ellipse cx="590" cy="386" rx="180" ry="32" fill="white" stroke="#334155" stroke-width="1.5"/><text x="590" y="392" text-anchor="middle" font-size="17">Adjust stock with a reason</text>
+<ellipse cx="590" cy="478" rx="180" ry="32" fill="white" stroke="#334155" stroke-width="1.5"/><text x="590" y="484" text-anchor="middle" font-size="17">View stock report</text>
+<ellipse cx="590" cy="570" rx="180" ry="32" fill="white" stroke="#334155" stroke-width="1.5"/><text x="590" y="576" text-anchor="middle" font-size="17">Export stock report</text>
+<text x="40" y="910" font-size="14">Catalog edits use version checks. Delete only an unreferenced brand or category; deactivate referenced entries.</text>
+<text x="40" y="938" font-size="14">Stock adjustments are signed, nonzero changes. Reserved stock must remain covered by physical stock.</text>
+<text x="40" y="982" font-size="13" fill="#56616c">CZone | OOAD 120751 | User goals overview | 9 November 2026</text></g></svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1080" viewBox="0 0 1500 1080"><defs><marker id="arrow" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#334155" stroke-width="1.5"/></marker><marker id="triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="white" stroke="#334155" stroke-width="1.4"/></marker><marker id="diamond" viewBox="0 0 16 12" markerWidth="16" markerHeight="12" refX="0" refY="6" orient="auto"><path d="M0 6 L8 0 L16 6 L8 12 Z" fill="#17212b"/></marker></defs><rect width="100%" height="100%" fill="white"/><g fill="#17212b" font-family="Arial, sans-serif">
+<text x="35" y="42" text-anchor="start" font-size="25" font-weight="700"><tspan x="35" dy="0">Supporting observability and local mail components</tspan></text>
+<polyline points="410,360 580,360" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="930,325 1010,325 1010,170 1100,170" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="1100,530 1010,530 1010,395 930,395" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="930,760 1010,760 1010,555 1100,555" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="930,805 1100,805" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="235,420 235,935 1265,935 1265,840" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="60" y="300" width="350" height="120" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="235" y="343" text-anchor="middle" font-size="17" font-weight="400"><tspan x="235" dy="0">«instrumented components»</tspan><tspan x="235" dy="23">MVC + Identity + Inventory + Orders</tspan><tspan x="235" dy="23">OpenTelemetry + health publisher</tspan></text>
+<rect x="580" y="300" width="350" height="120" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="755" y="343" text-anchor="middle" font-size="17" font-weight="400"><tspan x="755" dy="0">«component» OTEL Collector</tspan><tspan x="755" dy="23">receive traces and metrics</tspan><tspan x="755" dy="23">batch / export</tspan></text>
+<rect x="1100" y="120" width="330" height="100" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1265" y="164.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1265" dy="0">«component» Jaeger</tspan><tspan x="1265" dy="23">trace inspection</tspan></text>
+<rect x="1100" y="480" width="330" height="100" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1265" y="524.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1265" dy="0">«component» Prometheus</tspan><tspan x="1265" dy="23">scrape collector metrics</tspan></text>
+<rect x="580" y="730" width="350" height="110" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="755" y="779.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="755" dy="0">«component» Grafana</tspan><tspan x="755" dy="23">dashboards + alert evaluation</tspan></text>
+<rect x="1100" y="730" width="330" height="110" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1265" y="779.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1265" dy="0">«component» Mailpit</tspan><tspan x="1265" dy="23">local reset / alert mail sink</tspan></text>
+<text x="495" y="300" text-anchor="middle" font-size="16" font-weight="400"><tspan x="495" dy="0">OTLP gRPC</tspan><tspan x="495" dy="23">loopback :4317</tspan></text>
+<text x="1110" y="280" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1110" dy="0">trace export</tspan></text>
+<text x="1160" y="445" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1160" dy="0">scrape :9464</tspan></text>
+<text x="1145" y="650" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1145" dy="0">PromQL queries</tspan></text>
+<text x="1015" y="845" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1015" dy="0">alert SMTP</tspan></text>
+<text x="640" y="915" text-anchor="middle" font-size="17" font-weight="400"><tspan x="640" dy="0">Identity reset mail when LocalSmtp transport is selected</tspan></text>
+<text x="60" y="1005" text-anchor="start" font-size="17" font-weight="400"><tspan x="60" dy="0">Development infrastructure; separate from the minimal Visual Studio archive. Pickup-file reset mail is also supported.</tspan></text>
+<text x="35" y="1062" text-anchor="start" font-size="13" font-weight="400"><tspan x="35" dy="0">CZone | OOAD 120751 | 06b-observability-components | 9 November 2026</tspan></text>
+</g></svg>

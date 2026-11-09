@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1660" viewBox="0 0 1500 1660"><defs><marker id="arrow" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#334155" stroke-width="1.5"/></marker><marker id="triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="white" stroke="#334155" stroke-width="1.4"/></marker><marker id="diamond" viewBox="0 0 16 12" markerWidth="16" markerHeight="12" refX="0" refY="6" orient="auto"><path d="M0 6 L8 0 L16 6 L8 12 Z" fill="#17212b"/></marker></defs><rect width="100%" height="100%" fill="white"/><g fill="#17212b" font-family="Arial, sans-serif">
+<text x="35" y="42" text-anchor="start" font-size="25" font-weight="700"><tspan x="35" dy="0">Checkout activity and alternatives</tspan></text>
+<polyline points="622,114 622,150" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="622,222 622,270" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="520,315 370,315" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="622,360 622,410" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="622,482 622,550" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="622,622 622,670" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="725,715 1050,705" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="622,760 622,820" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="622,892 622,940" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="725,985 1050,975" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="622,1030 622,1090" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="622,1162 622,1220" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="622,1292 622,1400" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="622,1472 622,1530" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="220,360 220,420" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="1410,705 1450,705 1450,1090 1250,1090" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="1230,1020 1230,1070" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="1230,1110 1230,1160" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="1230,1250 1230,1320" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<circle cx="622" cy="102" r="12" fill="#17212b" stroke="#17212b" stroke-width="2"/>
+<rect x="410" y="150" width="420" height="72" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="620" y="180.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="620" dy="0">Authenticate, validate and normalize</tspan><tspan x="620" dy="23">cart, customer data, money and key</tspan></text>
+<polygon points="622.5,270 725,315 622.5,360 520,315" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="622.5" y="309.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="622.5" dy="0">Valid new</tspan><tspan x="622.5" dy="23">request?</tspan></text>
+<rect x="70" y="270" width="300" height="90" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="220" y="309.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="220" dy="0">Reject invalid input or return</tspan><tspan x="220" dy="23">the matching existing order</tspan></text>
+<rect x="410" y="410" width="420" height="72" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="620" y="440.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="620" dy="0">Persist Pending intent and encrypted phone</tspan><tspan x="620" dy="23">before any Inventory mutation</tspan></text>
+<rect x="410" y="550" width="420" height="72" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="620" y="580.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="620" dy="0">Reserve all lines atomically in Inventory</tspan><tspan x="620" dy="23">capture authoritative item terms</tspan></text>
+<polygon points="622.5,670 725,715 622.5,760 520,715" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="622.5" y="709.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="622.5" dy="0">Stock</tspan><tspan x="622.5" dy="23">reserved?</tspan></text>
+<rect x="1050" y="660" width="360" height="90" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1230" y="699.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1230" dy="0">Persist Failed + Release intent</tspan><tspan x="1230" dy="23">roll back partial allocation</tspan></text>
+<rect x="410" y="820" width="420" height="72" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="620" y="850.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="620" dy="0">Calculate totals from snapshots</tspan><tspan x="620" dy="23">check discount, cash and expected total</tspan></text>
+<polygon points="622.5,940 725,985 622.5,1030 520,985" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="622.5" y="979.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="622.5" dy="0">Terms</tspan><tspan x="622.5" dy="23">valid?</tspan></text>
+<rect x="1050" y="930" width="360" height="90" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1230" y="969.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1230" dy="0">Persist Failed + Release intent</tspan><tspan x="1230" dy="23">show stock/price/payment feedback</tspan></text>
+<rect x="410" y="1090" width="420" height="72" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="620" y="1120.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="620" dy="0">Persist snapshots + Confirming/Commit</tspan><tspan x="620" dy="23">rowversion competes with cancellation</tspan></text>
+<rect x="410" y="1220" width="420" height="72" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="620" y="1250.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="620" dy="0">Commit or inspect reservation</tspan><tspan x="620" dy="23">reconcile uncertain outcome</tspan></text>
+<rect x="410" y="1400" width="420" height="72" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="620" y="1430.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="620" dy="0">On Committed: save Confirmed +</tspan><tspan x="620" dy="23">positive initial cash in Orders transaction</tspan></text>
+<circle cx="623" cy="1543" r="13" fill="white" stroke="#17212b" stroke-width="2"/>
+<circle cx="623" cy="1543" r="7" fill="#17212b"/>
+<rect x="1050" y="1160" width="360" height="90" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1230" y="1199.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1230" dy="0">Retry durable release until</tspan><tspan x="1230" dy="23">Released or Expired</tspan></text>
+<circle cx="1230" cy="1333" r="13" fill="white" stroke="#17212b" stroke-width="2"/>
+<circle cx="1230" cy="1333" r="7" fill="#17212b"/>
+<circle cx="220" cy="433" r="13" fill="white" stroke="#17212b" stroke-width="2"/>
+<circle cx="220" cy="433" r="7" fill="#17212b"/>
+<polygon points="1230,1070 1250,1090 1230,1110 1210,1090" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1230" y="1107.5" text-anchor="middle" font-size="17" font-weight="400"></text>
+<text x="445" y="295" text-anchor="middle" font-size="15" font-weight="400"><tspan x="445" dy="0">[invalid / replay]</tspan></text>
+<text x="680" y="390" text-anchor="middle" font-size="17" font-weight="400"><tspan x="680" dy="0">[yes]</tspan></text>
+<text x="885" y="690" text-anchor="middle" font-size="17" font-weight="400"><tspan x="885" dy="0">[no]</tspan></text>
+<text x="680" y="795" text-anchor="middle" font-size="17" font-weight="400"><tspan x="680" dy="0">[yes]</tspan></text>
+<text x="885" y="960" text-anchor="middle" font-size="17" font-weight="400"><tspan x="885" dy="0">[no]</tspan></text>
+<text x="680" y="1065" text-anchor="middle" font-size="17" font-weight="400"><tspan x="680" dy="0">[yes]</tspan></text>
+<text x="410" y="1330" text-anchor="start" font-size="17" font-weight="400"><tspan x="410" dy="0">[Committed]</tspan></text>
+<text x="60" y="1130" text-anchor="start" font-size="17" font-weight="400"><tspan x="60" dy="0">Cancellation can win only</tspan><tspan x="60" dy="23">before Confirming is saved.</tspan><tspan x="60" dy="23">Its release intent survives restart.</tspan></text>
+<text x="950" y="1450" text-anchor="start" font-size="17" font-weight="400"><tspan x="950" dy="0">Unknown commit outcome: retain intent and retry.</tspan><tspan x="950" dy="23">Definitive Released/Expired: fail, never confirm.</tspan><tspan x="950" dy="23">See sequence and state views for these branches.</tspan></text>
+<text x="60" y="1600" text-anchor="start" font-size="17" font-weight="400"><tspan x="60" dy="0">Business workflow view. An accepted HTTP request can return 202 before this activity finishes; the background worker continues.</tspan></text>
+<text x="35" y="1642" text-anchor="start" font-size="13" font-weight="400"><tspan x="35" dy="0">CZone | OOAD 120751 | 03a-checkout-activity | 9 November 2026</tspan></text>
+</g></svg>

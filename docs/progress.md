@@ -4,7 +4,33 @@ Baseline: the two v1.2 documents in the repository root. P&DC is primary; OOAD (
 
 ## Active forward plan — CZone Web version 1.2
 
-**4 November priority change:** M7 UI redesign is active for the P&DC demonstration, ahead of remaining cross-Windows recovery/precise IDE acceptance work. Its three slices and refreshed 6 November source archives are now locally checked. Recovery/precise IDE checks stay open; OOAD remains deferred and hosting follows later. See [ui-redesign.md](ui-redesign.md) and [current archive](archive-scope.md). The updated archive includes uncommitted working-tree changes; earlier hosted CI does not cover them.
+**9 November OOAD completion:** the proposal-scoped models, explanatory report and traceability are complete. Open [the browser report](ooad/report.html), [editable diagram gallery](ooad/diagrams.html) or [OOAD checklist](ooad/README.md). The owner reports the refreshed app archive working with the new UI. Remaining cross-Windows recovery/precise IDE checks stay open; hosting follows later. Implementation HEAD is `a7601c0`; its hosted CI has not been checked in this documentation turn.
+
+## OOAD final models and report — 9 November 2026
+
+- [x] Complete 14 detailed use cases, role matrix, 16 business rules, responsibility/collaboration cards, service-owned database design and actual OOP justification.
+- [x] Complete seven editable draw.io files with 20 views: four use-case, four class, two activity, four sequence, three state, two component and one deployment. Include SVG companions and direct editor links.
+- [x] Review roles, selected class members, multiplicities, transactions, recovery/cancellation/payment states and local deployment against source. Correct class attachment/cardinality placement, sequence labels, activity rollback/merge and component routes during visual review.
+- [x] Validate all seven sources against the official draw.io XSD; check 677 cells and all page-local references. All 20 editor payloads decode correctly; all 20 SVGs parse and were rendered/visually reviewed. Owner confirmed the use-case file opens in diagrams.net; all-file interactive edit/save was not automated.
+- [x] Add a combined browser report, three labeled historical synthetic UI captures, requirement/model/code/test matrix, 17 representative test cases and a ten-minute viva/demo guide. Previous application results are explicitly distinguished from today's document checks.
+- [x] Complete AT-28's proposal-scoped model/source/traceability review. Instructor grading, any later submission template and the actual presentation are not certified by this work.
+
+See [validation](ooad/validation.md) for rendering/evidence limits and [delivery](ooad/README.md) for instructions. Browser report/gallery opening views were inspected; headless fragment-navigation captures were blank, so those are not counted as successful interactive navigation checks. The first report render was blocked when automatic approval review reached the usage limit; it succeeded after the owner reported the reset. No app was started, no application test/build/SQL probe was rerun, and no source/legacy/secret/database was changed. Temporary headless Edge render processes exited. The minimal Visual Studio friend archive stays unchanged; academic documentation is packaged separately.
+
+The earlier first-diagram checkpoint below is historical and superseded by this completion record.
+
+Separate academic handover: [CZone-OOAD-120751.zip](../artifacts/ooad/20261109-224254-5307e2d0/CZone-OOAD-120751.zip), **383797 bytes**, SHA-256 `24F114985832A685A89C721A9C03C2E108D677D43535F837FE51CBB6377E5221`. It contains 41 document/diagram/image assets plus START-HERE.txt and a hash manifest (43 entries). ZIP CRC, every asset hash and offline HTML references passed. Extract fully and open report.html. Application source/setup remains the separate Visual Studio package; Markdown repository-only source links require the repository. The academic artifact is ignored under artifacts/, with checksum and verification metadata beside it. No commit or push was made.
+
+## OOAD proposal review and first diagram — 9 November 2026
+
+- [x] Record owner feedback: the updated archive seems to work as intended/as the previous archive, with the new UI. This is owner-reported functional feedback; no exact archive hash, new fresh-PC run or individual debugger/shutdown cases were specified by this report.
+- [x] Read all proposal body/footer text, compare the original SRS/context and relevant source, and record conceptual-to-implementation refinements. Preserve the submitted DOCX. This was a content review, not a rendered Word-layout review.
+- [x] Owner selected the proposal's seven UML model types and draw.io format. Created the OOAD checklist and four native editable use-case overview views with SVG companions; checked XML identifiers/connectors and visually inspected all four rendered SVGs. Interactive draw.io import/edit remains untested.
+- [ ] Next: detailed use-case specifications and conceptual/design class diagrams, followed by activity, sequence, state, component and deployment models and requirement/test traceability. AT-28 remains incomplete.
+
+Source inspection confirms customer data is stored on Order, cross-service identifiers are not foreign keys, Pending orders can initially have no item snapshot rows, and print/CSV outputs do not share the speculative interface from the proposal. The actual OOP examples and model constraints are in [proposal-review.md](ooad/proposal-review.md). Staff administration has list/create/role/status actions; the common password recovery flow is shown separately, without inventing an Admin-only reset action.
+
+This slice changes documentation/diagrams only. No app/business tests were rerun, no services were started and no archive was regenerated; diagram previews used isolated headless Edge processes which exited. The initial sandbox preview attempt produced no screenshot; the subsequent native preview succeeded. Academic files remain outside the minimal friend archive, so these additions do not require resending it. Earlier deferred-OOAD checkpoints below are historical and superseded by this activation.
 
 The owner requested a broader improvement/release plan and selected **inventory and catalog workflow first**. [roadmap-v1.2.md](roadmap-v1.2.md) is now the forward checklist/addendum. Original milestones 1–5 below retain their historical evidence; remaining work is mapped into V1.2-M1–M5 rather than reset or discarded. The existing SRS/context document version 1.2 is distinct from this application release plan.
 

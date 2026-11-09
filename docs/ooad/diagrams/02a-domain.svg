@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050"><defs><marker id="arrow" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#334155" stroke-width="1.5"/></marker><marker id="triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="white" stroke="#334155" stroke-width="1.4"/></marker><marker id="diamond" viewBox="0 0 16 12" markerWidth="16" markerHeight="12" refX="0" refY="6" orient="auto"><path d="M0 6 L8 0 L16 6 L8 12 Z" fill="#17212b"/></marker></defs><rect width="100%" height="100%" fill="white"/><g fill="#17212b" font-family="Arial, sans-serif">
+<text x="35" y="42" text-anchor="start" font-size="25" font-weight="700"><tspan x="35" dy="0">Conceptual domain model</tspan></text>
+<polyline points="610,220 400,220" fill="none" stroke="#334155" stroke-width="1.4" marker-start="url(#diamond)"/>
+<polyline points="990,220 1200,220" fill="none" stroke="#334155" stroke-width="1.4" marker-start="url(#diamond)"/>
+<polyline points="800,318 800,560" fill="none" stroke="#334155" stroke-width="1.4" marker-start="url(#diamond)"/>
+<polyline points="400,630 495,630 495,310 610,310" fill="none" stroke="#334155" stroke-width="1.4"/>
+<polyline points="990,630 1200,630" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5"/>
+<rect x="70" y="150" width="330" height="145" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="235" y="177" text-anchor="middle" font-size="18" font-weight="700"><tspan x="235" dy="0">Customer details</tspan></text>
+<path d="M70 190 H400 M70 250 H400" fill="none" stroke="#334155"/>
+<text x="82" y="214" text-anchor="start" font-size="16" font-weight="400"><tspan x="82" dy="0">name</tspan><tspan x="82" dy="23">phone</tspan></text>
+<text x="82" y="274" text-anchor="start" font-size="16" font-weight="400"><tspan x="82" dy="0">Captured for each sale</tspan></text>
+<rect x="610" y="150" width="380" height="168" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="800" y="177" text-anchor="middle" font-size="18" font-weight="700"><tspan x="800" dy="0">Sales order</tspan></text>
+<path d="M610 190 H990 M610 273 H990" fill="none" stroke="#334155"/>
+<text x="622" y="214" text-anchor="start" font-size="16" font-weight="400"><tspan x="622" dy="0">number, date, customer details</tspan><tspan x="622" dy="23">subtotal, discount, grand total</tspan><tspan x="622" dy="23">paid amount, due</tspan></text>
+<text x="622" y="297" text-anchor="start" font-size="16" font-weight="400"><tspan x="622" dy="0">Preserve agreed sale terms</tspan></text>
+<rect x="1200" y="150" width="330" height="122" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1365" y="177" text-anchor="middle" font-size="18" font-weight="700"><tspan x="1365" dy="0">Cash payment</tspan></text>
+<path d="M1200 190 H1530 M1200 227 H1530" fill="none" stroke="#334155"/>
+<text x="1212" y="214" text-anchor="start" font-size="16" font-weight="400"><tspan x="1212" dy="0">amount, recorder, time</tspan></text>
+<text x="1212" y="251" text-anchor="start" font-size="16" font-weight="400"><tspan x="1212" dy="0">Record money received</tspan></text>
+<rect x="70" y="560" width="330" height="145" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="235" y="587" text-anchor="middle" font-size="18" font-weight="700"><tspan x="235" dy="0">Staff member</tspan></text>
+<path d="M70 600 H400 M70 660 H400" fill="none" stroke="#334155"/>
+<text x="82" y="624" text-anchor="start" font-size="16" font-weight="400"><tspan x="82" dy="0">identity</tspan><tspan x="82" dy="23">assigned roles</tspan></text>
+<text x="82" y="684" text-anchor="start" font-size="16" font-weight="400"><tspan x="82" dy="0">Act within permissions</tspan></text>
+<rect x="610" y="560" width="380" height="145" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="800" y="587" text-anchor="middle" font-size="18" font-weight="700"><tspan x="800" dy="0">Sale item</tspan></text>
+<path d="M610 600 H990 M610 660 H990" fill="none" stroke="#334155"/>
+<text x="622" y="624" text-anchor="start" font-size="16" font-weight="400"><tspan x="622" dy="0">quantity</tspan><tspan x="622" dy="23">sale-time SKU, name and price</tspan></text>
+<text x="622" y="684" text-anchor="start" font-size="16" font-weight="400"><tspan x="622" dy="0">Preserve item terms</tspan></text>
+<rect x="1200" y="560" width="330" height="145" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1365" y="587" text-anchor="middle" font-size="18" font-weight="700"><tspan x="1365" dy="0">Product</tspan></text>
+<path d="M1200 600 H1530 M1200 660 H1530" fill="none" stroke="#334155"/>
+<text x="1212" y="624" text-anchor="start" font-size="16" font-weight="400"><tspan x="1212" dy="0">SKU, description, unit price</tspan><tspan x="1212" dy="23">on hand, reserved</tspan></text>
+<text x="1212" y="684" text-anchor="start" font-size="16" font-weight="400"><tspan x="1212" dy="0">Represent catalog item</tspan></text>
+<text x="425" y="200" text-anchor="middle" font-size="16" font-weight="400"><tspan x="425" dy="0">1</tspan></text>
+<text x="585" y="200" text-anchor="middle" font-size="16" font-weight="400"><tspan x="585" dy="0">1</tspan></text>
+<text x="1015" y="200" text-anchor="middle" font-size="16" font-weight="400"><tspan x="1015" dy="0">1</tspan></text>
+<text x="1175" y="200" text-anchor="middle" font-size="16" font-weight="400"><tspan x="1175" dy="0">0..*</tspan></text>
+<text x="825" y="347" text-anchor="middle" font-size="16" font-weight="400"><tspan x="825" dy="0">1</tspan></text>
+<text x="835" y="543" text-anchor="middle" font-size="16" font-weight="400"><tspan x="835" dy="0">1..*</tspan></text>
+<text x="425" y="610" text-anchor="middle" font-size="16" font-weight="400"><tspan x="425" dy="0">1</tspan></text>
+<text x="580" y="292" text-anchor="middle" font-size="16" font-weight="400"><tspan x="580" dy="0">0..*</tspan></text>
+<text x="1015" y="610" text-anchor="middle" font-size="16" font-weight="400"><tspan x="1015" dy="0">0..*</tspan></text>
+<text x="1175" y="610" text-anchor="middle" font-size="16" font-weight="400"><tspan x="1175" dy="0">1</tspan></text>
+<text x="1095" y="665" text-anchor="middle" font-size="16" font-weight="400"><tspan x="1095" dy="0">logical reference</tspan></text>
+<text x="70" y="830" text-anchor="start" font-size="18" font-weight="400"><tspan x="70" dy="0">Analysis concepts, not a literal table/class listing. Customer details have no independent account or CustomerId.</tspan><tspan x="70" dy="23">A completed sale has one or more items. The implementation persists Pending intent before item snapshots exist.</tspan><tspan x="70" dy="23">Filled diamond: composition. Dashed product link: logical identity across service boundaries.</tspan><tspan x="70" dy="23">Brand/category, reservation and stock-adjustment details appear in the Inventory design view.</tspan></text>
+<text x="35" y="1032" text-anchor="start" font-size="13" font-weight="400"><tspan x="35" dy="0">CZone | OOAD 120751 | 02a-domain | 9 November 2026</tspan></text>
+</g></svg>

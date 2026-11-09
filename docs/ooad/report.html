@@ -1,0 +1,461 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CZone — OOAD final report</title><style>body{font:17px/1.65 "Segoe UI",Arial,sans-serif;color:#172b23;background:white;margin:0}main{max-width:1180px;margin:auto;padding:40px 28px 80px}header{border-bottom:3px solid #234d3c;padding:0 0 24px}h1{font-size:38px;line-height:1.2;margin:12px 0}h2{font-size:30px;line-height:1.3}h3{font-size:23px;line-height:1.4}h4{font-size:19px}h2,h3,h4{break-after:avoid}a{color:#16583d}p,li{max-width:94ch}nav{padding:20px;background:#f2f5f3;margin:24px 0}nav ol{columns:2;gap:40px;margin:0}section{padding:20px 0;border-bottom:1px solid #d1d8d3;scroll-margin-top:20px}.table-wrap{overflow:auto;margin:20px 0}table{border-collapse:collapse;font-size:15px;width:100%;line-height:1.55}th,td{border:1px solid #cdd5cf;padding:10px 12px;text-align:left;vertical-align:top;min-width:95px}th{background:#eef3ef}code{font:0.9em Consolas,monospace;overflow-wrap:anywhere}small.reference{color:#526257}img{display:block;width:100%;height:auto;border:1px solid #d1d8d3;margin:18px 0}figure{margin:32px 0}figcaption{font-weight:600}footer{margin-top:32px;color:#526257}@media(max-width:700px){main{padding:22px 16px}h1{font-size:30px}nav ol{columns:1}table{min-width:720px}}@media print{main{max-width:none;margin:0;padding:0}nav,.screen-only{display:none}section,figure{break-before:page}body{font-size:11pt}table{font-size:9pt}img{max-height:230mm;object-fit:contain}.table-wrap{overflow:visible}a{color:inherit}tr{break-inside:avoid}}</style></head><body><main><header><p>OOAD 120751 · KIET · 9 November 2026</p><h1>CZone Computer Store Management System</h1><p>Requirements, models and implementation evidence</p><p>Syed Muhammad Nihal Raza · 66044<br>Muhammad Affan Mirza · 66019</p><p class="screen-only"><a href="diagrams.html">Open the editable diagram gallery</a> · <a href="README.md">Package instructions</a></p></header><nav aria-label="Report contents"><ol>
+<li><a href="#report">CZone Computer Store Management System</a></li>
+<li><a href="#proposal-review">OOAD proposal review</a></li>
+<li><a href="#use-cases">CZone requirements and use-case specifications</a></li>
+<li><a href="#design-and-database">CZone design responsibilities and database model</a></li>
+<li><a href="#interface-evidence">Interface evidence</a></li>
+<li><a href="#traceability">Requirements to models and tests</a></li>
+<li><a href="#validation">OOAD validation record — 9 November 2026</a></li>
+<li><a href="#viva-and-demo">Viva and demonstration guide</a></li>
+<li><a href="#diagram-atlas">All 20 diagram views</a></li></ol></nav>
+<section id="report"><h2>CZone Computer Store Management System</h2>
+<h3>Object-Oriented Analysis and Design — course 120751</h3>
+<p><strong>Institution:</strong> Karachi Institute of Economics and Technology (KIET). <strong>Students:</strong> Syed Muhammad Nihal Raza (66044); Muhammad Affan Mirza (66019). <strong>Original proposal:</strong> 26 October 2026. <strong>Final model review:</strong> 9 November 2026. <strong>Implementation baseline:</strong> <code>a7601c0</code> with documentation-only additions.</p>
+<h3>Problem and objectives</h3>
+<p>CZone began as a legacy WinForms computer-store application. The migration provides a browser-based staff workspace for catalog management, stock, sales, cash payments, receipts and reports. The legacy source remains a reference. Its original database is unavailable; the web application uses newly defined service-owned schemas, migrations and synthetic demonstration data rather than claiming a recovered legacy database.</p>
+<p>The objectives are to assign clear object/service responsibilities, preserve stock and money invariants under concurrent activity, control staff access, retain understandable sales history, and provide an application that can be demonstrated from Visual Studio. OOAD models explain the implemented system and its tradeoffs. They were reconciled after implementation; no claim is made that this final model set preceded all coding.</p>
+<h3>Scope and approach</h3>
+<p>The scope is one computer store with Admin, InventoryManager and Cashier roles. Customers provide purchase/contact information but have no self-service portal. Included workflows cover accounts, catalog/images, stock corrections, checkout, pending cancellation, cash balances, receipts, reports and audit views. Payment gateways, suppliers, multiple branches, refunds and public hosting are outside the current modeled scope.</p>
+<p>The implementation uses ASP.NET Core MVC with Bootstrap and separate Identity, Inventory and Orders APIs. Each API owns its SQL database; the four processes run on one Windows workstation for the current deployment. Orders and Inventory coordinate over authenticated HTTP using durable intent and reservation states. They do not share a cross-database transaction or foreign keys.</p>
+<h3>Deliverables from proposal Section 11</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Deliverable</th><th scope="col">Completed material</th></tr></thead><tbody>
+<tr><td>Requirements and use-case specifications</td><td>use-cases.md: stakeholders, role matrix, 16 business rules, 14 detailed use cases and quality requirements</td></tr>
+<tr><td>UML diagrams</td><td>Seven editable draw.io files, 20 pages and SVG companions; diagrams.html provides offline viewing and direct editor links</td></tr>
+<tr><td>Database design</td><td>design-and-database.md: owned tables, keys, constraints, multiplicities, transaction boundaries and normalization/snapshot tradeoffs; migrations remain executable authority</td></tr>
+<tr><td>Interface prototypes</td><td>interface-evidence.md: representative implemented Razor/Bootstrap screens and explanations; labeled final interface evidence, not retroactively claimed early prototypes</td></tr>
+<tr><td>Working system source</td><td>Existing CZone.sln, src/ and scripts/ in the repository or separately delivered minimal Visual Studio source archive; no application changes for this report</td></tr>
+<tr><td>Test cases and results</td><td>traceability.md: requirements-to-models-to-code-to-tests matrix and 17 representative cases, with existing recorded outcomes and limits</td></tr>
+<tr><td>Setup guide</td><td>Existing START-HERE.md and docs/visual-studio.md, plus the self-contained guide in the minimal source archive; demonstration steps in viva-and-demo.md</td></tr>
+<tr><td>Presentation explanation</td><td>viva-and-demo.md: ten-minute walkthrough, actual OOP examples, likely questions and honest limitations</td></tr>
+</tbody></table></div>
+<h3>Reading order</h3>
+<p>Read <a href="#proposal-review">proposal-review.md</a> for refinements, <a href="#use-cases">use-cases.md</a> for requirements, <a href="#design-and-database">design-and-database.md</a> for responsibilities/data, then <a href="diagrams.html">the diagram gallery</a>. Follow with <a href="#interface-evidence">interface evidence</a>, <a href="#traceability">traceability</a>, <a href="#validation">validation</a> and <a href="#viva-and-demo">viva notes</a>. The browser report includes these chapters and all diagram previews; the Markdown files remain editable text sources.</p>
+<h3>Key design conclusions</h3>
+<p>Customer details are order snapshots, staff roles are permissions, and completed sale terms are preserved independently of the catalog. Stock and cash changes use local transactional guarantees. Durable order intent makes restart recovery possible without assuming that an unanswered remote call failed. Payment status is derived separately from order and reservation state.</p>
+<p>The proposal&#x27;s requested model and explanatory-document scope is covered by this package. Instructor acceptance, actual presentation performance and any additional marking template remain external decisions. This OOAD review does not close the separate release, cloud-deployment or cross-Windows recovery checks recorded in the project roadmap.</p></section>
+<section id="proposal-review"><h2>OOAD proposal review</h2>
+<p>Reviewed 9 November 2026 against the supplied 26 October proposal, the root SRS/context and current source. The owner selected the proposal&#x27;s seven UML model types and editable draw.io files. This is a content and implementation review; Word page layout has not been rendered or assessed. The submitted DOCX remains unchanged.</p>
+<h3>Assessment</h3>
+<p>The proposal is suitable for CZone&#x27;s OOAD work. Its single-store scope, three staff roles, workflow choices, exclusion of customer self-service and emphasis on responsibilities agree with the application. There is no need to replace the proposal or change the implementation simply to make an early conceptual model literal. Instructor acceptance cannot be inferred; no separate marking rubric has been supplied.</p>
+<p>Use the proposal as the original plan and explain the following refinements in the final design report.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Proposal section</th><th scope="col">Clarification for the final models</th></tr></thead><tbody>
+<tr><td>4, 6, 7: Customer entity</td><td>Customer is a valid analysis concept and stakeholder, but is not a direct application actor. The implementation stores customer name and encrypted phone details on each Order; there is no Customer table, CustomerId or customer CRUD module. Label a conceptual customer-details object accordingly; do not invent a corresponding C# class.</td></tr>
+<tr><td>7: OrderItem references Product; Order references User</td><td>These are logical identifiers across service boundaries, not EF navigation properties or cross-database foreign keys. Item SKU/name/price are immutable sale-time snapshots. Brand/Category/Product associations are local Inventory relationships.</td></tr>
+<tr><td>7: Order has one or more items</td><td>Correct for the completed business sale. A newly persisted Pending Order initially holds its requested cart in CartJson and can have zero OrderItem rows; authoritative item rows are saved with Confirming intent. Use 0..* in the implementation model with a Confirming/Confirmed constraint of 1..*.</td></tr>
+<tr><td>7: Quantities must be positive</td><td>Order/reservation line quantities are positive. Stock adjustments deliberately allow positive or negative nonzero deltas. Maintain 0 &lt;= Reserved &lt;= OnHand and Available = OnHand - Reserved.</td></tr>
+<tr><td>5: Record payment and receipt</td><td>Split into Record cash payment and Print receipt in detailed use cases. Printing does not require a new payment or a fully paid order; it requires an accessible Confirmed order. Payments are 0..* positive ledger entries; zero initial cash creates no payment row.</td></tr>
+<tr><td>8: Order state separate from payment status</td><td>Show Pending, Confirming, Confirmed, Failed and Cancelled. Show reservation states separately: Active, Committed, Released, Expired. Payment status is derived from confirmed totals and payments, not a checkout lifecycle transition.</td></tr>
+<tr><td>9: API boundaries can expose functions</td><td>The final design has four processes: MVC plus Identity, Inventory and Orders APIs, with three API-owned databases on one local SQL instance. Orders communicates with Inventory over authenticated HTTP. MVC has no business database.</td></tr>
+<tr><td>9: Encapsulation protects state</td><td>Most EF entity properties have public setters. Invariants are enforced by application services, authorization, transactions, rowversions and database constraints; do not claim all invalid mutations are prevented by private entity methods.</td></tr>
+<tr><td>9: Print/CSV polymorphism may use a common contract</td><td>This was optional design exploration. Current receipt rendering and CSV export do not implement a common report-output interface. Actual interface/base-class examples include ServerTicketStore implementing ITicketStore, StaffUser extending IdentityUser&lt;Guid&gt;, and workers overriding BackgroundService.ExecuteAsync. Roles remain permissions, not subclasses.</td></tr>
+<tr><td>10: Development sequence</td><td>Preserve the historical proposal. Explain that final models are now being reconciled with the built system; do not claim completed UML diagrams guided earlier implementation when that evidence does not exist.</td></tr>
+</tbody></table></div>
+<p>Add Reservation, ReservationItem, CheckoutService, OrderWorkflow and ReservationService to the detailed design where relevant. They explain how stock allocation and restart recovery work; they do not require new application features.</p>
+<h3>Suggested final-report wording</h3>
+<p>Customer information is captured as an order-specific snapshot rather than a separately managed customer account. The implementation consists of an ASP.NET Core MVC frontend and separate Identity, Inventory and Orders APIs, each API owning its database. Application services coordinate validation and persistence. Checkout uses durable order intent and Inventory reservations so interrupted requests can be reconciled safely. Staff roles are permissions, while framework interfaces and base classes provide the implementation&#x27;s concrete examples of polymorphism and inheritance.</p>
+<h3>Source mapping</h3>
+<ul>
+<li>Order, OrderItem and Payment <small class="reference">(repository: <code>src/CZone.Orders.Api/Data/Order.cs</code>)</small> and Orders mappings <small class="reference">(repository: <code>src/CZone.Orders.Api/Data/OrdersDbContext.cs</code>)</small>.</li>
+<li>Inventory entities and mappings <small class="reference">(repository: <code>src/CZone.Inventory.Api/Data/InventoryDbContext.cs</code>)</small> and Reservation entities <small class="reference">(repository: <code>src/CZone.Inventory.Api/Data/Reservation.cs</code>)</small>.</li>
+<li>StaffUser and Identity mappings <small class="reference">(repository: <code>src/CZone.Identity.Api/Data/IdentityDbContext.cs</code>)</small>.</li>
+<li>OrderWorkflow <small class="reference">(repository: <code>src/CZone.Orders.Api/Services/OrderWorkflow.cs</code>)</small>, CheckoutService <small class="reference">(repository: <code>src/CZone.Orders.Api/Services/CheckoutService.cs</code>)</small>, ReservationService <small class="reference">(repository: <code>src/CZone.Inventory.Api/Services/ReservationService.cs</code>)</small>.</li>
+<li>ServerTicketStore <small class="reference">(repository: <code>src/CZone.Web/Services/ServerTicketStore.cs</code>)</small>, report controller <small class="reference">(repository: <code>src/CZone.Web/Controllers/ReportsController.cs</code>)</small> and sales report service <small class="reference">(repository: <code>src/CZone.Orders.Api/Services/SalesReports.cs</code>)</small>.</li>
+</ul>
+<p>See <a href="README.md">the OOAD checklist</a> for diagram scope and completion status. This documentation stays outside the minimal Visual Studio friend archive.</p></section>
+<section id="use-cases"><h2>CZone requirements and use-case specifications</h2>
+<p>Course 120751. These specifications describe the implemented single-store staff application at source commit <code>a7601c0</code>, reviewed on 9 November 2026. The proposed requirements in the original proposal are reconciled with the design in <a href="#proposal-review">proposal-review.md</a>.</p>
+<h3>Scope and stakeholders</h3>
+<p>The store owner needs reliable stock, sales, balances and controlled staff access. Admin oversees accounts and operations; InventoryManager maintains the catalog and physical stock; Cashier records sales and payments. A customer supplies purchase/contact information but does not use this staff application. A maintainer operates the software and investigates failures. The evaluator assesses the requirements, models, working software and evidence. These are responsibilities, not an invented allocation of work between the two students.</p>
+<p>The system boundary includes MVC, Identity, Inventory and Orders APIs and their owned persistence. The Orders machine identity is an internal collaborator, not another staff role. The local mail sink supports recovery. Public shopping, customer accounts, payment gateways, suppliers, multiple branches, refunds and confirmed-sale deletion are excluded. Public cloud deployment is future work.</p>
+<h3>Role matrix</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Goal</th><th scope="col">Admin</th><th scope="col">InventoryManager</th><th scope="col">Cashier</th></tr></thead><tbody>
+<tr><td>Authenticate, own password, browse products</td><td>Yes</td><td>Yes</td><td>Yes; active catalog</td></tr>
+<tr><td>Maintain catalog/images and adjust stock</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>Orders, additional cash, receipts</td><td>All orders</td><td>No</td><td>Own orders</td></tr>
+<tr><td>Sales report/export</td><td>Store-wide</td><td>No</td><td>Own sales</td></tr>
+<tr><td>Stock report/export</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+<tr><td>Staff administration and business audits</td><td>Yes</td><td>No</td><td>No</td></tr>
+</tbody></table></div>
+<p>An account can hold multiple roles. The API enforces permissions even if a user constructs a direct URL or request. Login is a precondition for protected use cases; it is not modeled as a mandatory included operation executed again for every click. Recovery is available before authentication. Diagrams show separate goal views rather than artificial staff-role inheritance.</p>
+<h3>Business rules</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">ID</th><th scope="col">Rule</th></tr></thead><tbody>
+<tr><td>BR-01</td><td>Money is PKR, C# decimal and SQL decimal(18,2); rounding uses two decimal places, AwayFromZero.</td></tr>
+<tr><td>BR-02</td><td>Positive order quantities; at most 100 distinct products after duplicate-line normalization.</td></tr>
+<tr><td>BR-03</td><td>Available = OnHand - Reserved; 0 &lt;= Reserved &lt;= OnHand.</td></tr>
+<tr><td>BR-04</td><td>Inventory reserves every line in one local transaction or rolls back all lines.</td></tr>
+<tr><td>BR-05</td><td>Subtotal is the sum of authoritative quantity × price snapshots; 0 &lt;= discount &lt;= subtotal.</td></tr>
+<tr><td>BR-06</td><td>GrandTotal = Subtotal - Discount; PaidAmount equals committed cash entries; Due = GrandTotal - PaidAmount &gt;= 0.</td></tr>
+<tr><td>BR-07</td><td>Confirmed sales keep their item terms; additional payments do not edit those terms.</td></tr>
+<tr><td>BR-08</td><td>Only Pending can be cancelled. Cancellation competes with persisted Confirming intent.</td></tr>
+<tr><td>BR-09</td><td>Same request key and equivalent input return the saved result; different input conflicts. Keys and results survive restart.</td></tr>
+<tr><td>BR-10</td><td>Cashier access is restricted by server-set CreatedByUserId, including direct detail, payment, receipt and export requests.</td></tr>
+<tr><td>BR-11</td><td>Full phone is encrypted and appears only on authorized detail; lists, receipts and exports use masking. Passwords are hashed and never recovered.</td></tr>
+<tr><td>BR-12</td><td>Catalog edits require the version read. Delete only unreferenced brands/categories; otherwise deactivate while retaining history.</td></tr>
+<tr><td>BR-13</td><td>Stock adjustments use a nonzero signed delta and a reason, and cannot reduce physical stock below reserved stock.</td></tr>
+<tr><td>BR-14</td><td>The last active Admin cannot be disabled/demoted. Issued JWTs have the documented bounded expiry window.</td></tr>
+<tr><td>BR-15</td><td>Sales reporting uses confirmation time; cash reporting uses payment time. Dates are interpreted in Karachi time.</td></tr>
+<tr><td>BR-16</td><td>Timeout does not prove remote rollback. Persisted intent and terminal reservation outcomes govern recovery.</td></tr>
+</tbody></table></div>
+<h3>UC-01 Sign in and sign out</h3>
+<p><strong>Actor and trigger:</strong> any staff member submits credentials or selects Sign out. <strong>Preconditions:</strong> for sign-in, an eligible seeded/Admin-created account exists; no public registration. <strong>Success:</strong> an authorized server session is established, or the current session is removed on logout. <strong>Failure guarantee:</strong> no usable session is issued on rejected credentials.</p>
+<ol>
+<li>Staff enters username and password in MVC.</li>
+<li>Identity locates the account, checks active/lockout status and verifies its password hash.</li>
+<li>Identity issues a signed user JWT with the permitted roles and expiry.</li>
+<li>MVC keeps the JWT in its server ticket store and gives the browser a protected session-reference cookie.</li>
+<li>On Sign out, MVC removes the ticket and clears the browser session cookie.</li>
+</ol>
+<p><strong>Alternatives:</strong> unknown, disabled, locked or incorrect credentials produce a generic failure; excessive attempts are limited. An unavailable Identity API produces an error, not a fake login. MVC restart loses cached tickets and requires sign-in again. Logout does not revoke an already copied API token; its remaining validity is bounded by expiry.</p>
+<h3>UC-02 Change or recover a password</h3>
+<p><strong>Actor and trigger:</strong> staff changes their own password or requests account recovery. <strong>Preconditions:</strong> change requires sign-in and current password; reset requires an eligible account and a valid delivered token. <strong>Success:</strong> supported Identity hashing replaces the credential; a reset token cannot be reused. <strong>Failure guarantee:</strong> no existing password is disclosed.</p>
+<ol>
+<li>For a change, staff provides current and new passwords; Identity validates and records the change.</li>
+<li>For recovery, the person submits their email; the public response is generic regardless of eligibility.</li>
+<li>An eligible account receives a token link through the configured local development mail channel.</li>
+<li>The person follows the link and submits a policy-compliant new password.</li>
+<li>Identity validates the token and commits the password change and audit.</li>
+</ol>
+<p><strong>Alternatives:</strong> incorrect current password, invalid/expired/used token, disabled account or password-policy rejection leave the credential unchanged. Delivery failure still uses the generic public acknowledgement. The diagrams do not invent an Admin-only reset button: the current Staff controller has list/create/role/status actions; recovery is the common account flow.</p>
+<h3>UC-03 Browse products and availability</h3>
+<p><strong>Actor and trigger:</strong> signed-in staff opens Inventory or searches products while entering an order. <strong>Preconditions:</strong> valid staff session. <strong>Success:</strong> only permitted catalog data, current prices and availability are shown. <strong>Failure guarantee:</strong> unavailable dependencies are not displayed as zero stock or invented results.</p>
+<ol>
+<li>Staff supplies search, classification/status filters, sorting or a page.</li>
+<li>Inventory validates the query, applies permitted visibility and returns a bounded page.</li>
+<li>MVC presents SKU/name, price, stock availability and relevant actions.</li>
+<li>Staff may inspect a permitted product and image.</li>
+</ol>
+<p><strong>Alternatives:</strong> no matches shows an empty state; invalid filters fail validation; API outage offers feedback/retry. Cashier browsing is restricted to the active catalog. Displayed stock is a snapshot; checkout rechecks it atomically.</p>
+<h3>UC-04 Maintain products and images</h3>
+<p><strong>Actor and trigger:</strong> Admin or InventoryManager creates/edits a product or replaces its image. <strong>Preconditions:</strong> catalog-edit permission; existing references for brand/category; version token for updates. <strong>Success:</strong> valid product changes or a sanitized image are stored with the new version. <strong>Failure guarantee:</strong> a stale form cannot silently overwrite a newer edit.</p>
+<ol>
+<li>Staff enters SKU/name/classification, positive price, optional description and reorder threshold.</li>
+<li>Inventory validates normalized SKU uniqueness and references.</li>
+<li>Creation may set initial stock; later physical changes use UC-06.</li>
+<li>Update submits the version previously read; Inventory saves and records the audit.</li>
+<li>For an image, Inventory validates content/size/pixels, decodes and rewrites it as PNG under controlled storage.</li>
+</ol>
+<p><strong>Alternatives:</strong> duplicate SKU, invalid data or missing reference fails; stale version returns a conflict requiring reload. Invalid/oversized image is rejected. Deactivation blocks new reservations while existing reservation/item snapshots retain their terms. Arbitrary product deletion and direct stock editing are not offered.</p>
+<h3>UC-05 Maintain brands and categories</h3>
+<p><strong>Actor and trigger:</strong> Admin or InventoryManager adds, renames, activates/deactivates or requests deletion of a classification. <strong>Preconditions:</strong> catalog-edit permission and version token for mutation of an existing entry. <strong>Success:</strong> the lookup is updated, or an unused lookup is deleted. <strong>Failure guarantee:</strong> referenced product/history relationships are preserved.</p>
+<ol>
+<li>Staff opens Brands or Categories, retaining applicable filters.</li>
+<li>Staff submits a trimmed, unique name and state, or confirms deletion.</li>
+<li>Inventory validates normalization, version and references within its database operations.</li>
+<li>The system saves the change and audit, then refreshes the list.</li>
+</ol>
+<p><strong>Alternatives:</strong> duplicate name and stale version fail. A referenced lookup cannot be deleted; the UI explains deactivation. Concurrent product creation/reassignment cannot create an orphan during deletion. Deactivation blocks new reservations without undoing existing allocations.</p>
+<h3>UC-06 Adjust physical stock</h3>
+<p><strong>Actor and trigger:</strong> Admin or InventoryManager records a counted stock change. <strong>Preconditions:</strong> existing product; nonzero signed delta, reason and request key. <strong>Success:</strong> stock, adjustment and audit commit together once. <strong>Failure guarantee:</strong> physical stock remains nonnegative and covers all reserved units.</p>
+<ol>
+<li>Staff selects a product and enters a positive receipt or negative correction with its reason.</li>
+<li>Inventory validates input and checks actor/key replay.</li>
+<li>One local transaction conditionally changes OnHand only if the new value satisfies the stock bounds.</li>
+<li>It inserts the adjustment and audit and commits.</li>
+<li>MVC shows the saved change and updated product.</li>
+</ol>
+<p><strong>Alternatives:</strong> missing product or insufficient unreserved stock fails. Same-key same-input replay returns the original adjustment. Changed input conflicts. A concurrent duplicate insert rolls back its stock update before loading the original result. See activity 03b.</p>
+<h3>UC-07 Create a sales order</h3>
+<p><strong>Actor and trigger:</strong> Admin or Cashier submits the cart. <strong>Preconditions:</strong> sales permission; customer name/mobile, positive cart quantities, nonnegative discount/cash and stable request key. <strong>Success:</strong> a Confirmed order has authoritative item terms, correct stock effect and at most one initial cash entry. <strong>Minimum guarantee:</strong> once accepted, the original order ID and recovery intent persist even if the response is lost.</p>
+<ol>
+<li>Staff selects products/quantities and enters customer details, fixed discount and initial cash. The browser displays an expected total.</li>
+<li>Orders normalizes input and checks the actor/key fingerprint. It persists Pending intent, cart and encrypted phone before contacting Inventory.</li>
+<li>Inventory reserves all lines in one transaction and returns sale-time snapshots.</li>
+<li>Orders calculates authoritative totals and checks discount, initial cash and the expected total.</li>
+<li>Orders persists item snapshots and Confirming/Commit intent, competing with cancellation through concurrency control.</li>
+<li>Inventory commits the same reservation, reducing OnHand and Reserved exactly once in effect.</li>
+<li>Orders commits Confirmed status, initial payment if positive and audit together.</li>
+<li>MVC shows confirmation; if unfinished, it shows the stable Pending/Confirming order and polls its status.</li>
+</ol>
+<p><strong>Alternatives:</strong> malformed input fails before acceptance. Stock shortage rolls back the all-line reservation. Changed prices, invalid discount or overpayment fail the order and persist release work; staff reviews values and starts a fresh request/key. Equivalent replay returns the existing order; a changed payload conflicts. If the request budget expires, a 202/status URL can be returned while the worker continues. A lost commit reply is resolved by inspecting the reservation, never by assuming failure. See activity 03a, sequences 04a/04b and states 05a/05b.</p>
+<h3>UC-08 Cancel an eligible pending order</h3>
+<p><strong>Actor and trigger:</strong> Admin or the order&#x27;s Cashier selects Cancel on unresolved work. <strong>Preconditions:</strong> visible order, still Pending when the atomic update executes. <strong>Success:</strong> Cancelled with durable release intent; any allocation is eventually released or known expired. <strong>Failure guarantee:</strong> cancellation cannot undo a Confirming/Confirmed sale.</p>
+<ol>
+<li>Orders checks ownership and conditionally changes Pending to Cancelled in a local transaction.</li>
+<li>Release intent and audit are committed before returning the status.</li>
+<li>Reconciliation asks Inventory to release the same reservation.</li>
+<li>Inventory releases Active stock once, or creates an absent-row Released tombstone.</li>
+<li>Orders clears the release intent after a terminal acknowledgement.</li>
+</ol>
+<p><strong>Alternatives:</strong> if Confirming won first, cancellation is refused. Repeated cancellation of Cancelled is harmless. A delayed reserve sees the tombstone and cannot allocate again. Dependency failure preserves release intent for retry. See sequence 04c.</p>
+<h3>UC-09 View order history and details</h3>
+<p><strong>Actor and trigger:</strong> Admin or Cashier opens Order history or a selected order. <strong>Preconditions:</strong> sales permission. <strong>Success:</strong> authorized results reflect current processing/payment status. <strong>Failure guarantee:</strong> another Cashier&#x27;s order is not revealed through an identifier.</p>
+<ol>
+<li>Orders validates page/date/state/payment filters and applies ownership.</li>
+<li>It returns a bounded, masked history page.</li>
+<li>Authorized detail loads item snapshots and payment history and decrypts the phone.</li>
+<li>MVC displays applicable next actions and safe failure/retry information.</li>
+</ol>
+<p><strong>Alternatives:</strong> no matches is a valid empty result; inaccessible IDs return not-found behavior. Invalid filters are rejected. Missing or invalid encryption keys fail securely rather than manufacturing phone data. Payment history is bounded to the latest 100 entries with a total count.</p>
+<h3>UC-10 Record additional cash</h3>
+<p><strong>Actor and trigger:</strong> Admin or the order&#x27;s Cashier submits cash against a Confirmed order. <strong>Preconditions:</strong> positive amount, visible Confirmed order, sufficient remaining balance and request key. <strong>Success:</strong> one append-only payment, paid-balance change and audit commit together. <strong>Failure guarantee:</strong> no overpayment or duplicate financial effect.</p>
+<ol>
+<li>Orders validates money/key, begins a transaction and acquires the order&#x27;s transaction-owned payment lock.</li>
+<li>It loads the visible order and checks the payment key before any balance mutation.</li>
+<li>A new payment requires Confirmed state and an amount no greater than current due.</li>
+<li>Orders inserts the cash entry, increases PaidAmount and records an audit, then commits.</li>
+<li>MVC displays the payment and new balance.</li>
+</ol>
+<p><strong>Alternatives:</strong> identical replay returns the original payment, even after settlement. Changed amount/recorder/kind conflicts. Another concurrent payment may consume the balance first; the second is rejected if excessive. An uncertain response is retried using the same key. No stock change occurs. See sequence 04d.</p>
+<h3>UC-11 Print a receipt</h3>
+<p><strong>Actor and trigger:</strong> Admin or the order&#x27;s Cashier opens Print receipt. <strong>Preconditions:</strong> visible Confirmed order. <strong>Success:</strong> an itemized, masked receipt view is available to the browser print function. <strong>Failure guarantee:</strong> no unconfirmed receipt and no phone decryption in the receipt path.</p>
+<ol>
+<li>Orders checks visibility and Confirmed state.</li>
+<li>It returns order/item snapshots and the current paid/due amounts, with masked phone.</li>
+<li>MVC renders the paper-style view and print CSS hides navigation/actions.</li>
+<li>Staff invokes the browser&#x27;s print command.</li>
+</ol>
+<p><strong>Alternatives:</strong> fully unpaid or partially paid Confirmed orders can still have receipts. Other-user or unfinished orders are denied. Browser/physical-printer settings are external; recorded print-media verification is not proof of a physical printout.</p>
+<h3>UC-12 View and export reports</h3>
+<p><strong>Actor and trigger:</strong> permitted staff opens Sales or Stock reports and selects filters/export. <strong>Preconditions:</strong> sales access for Admin/own-order Cashier; stock access for Admin/InventoryManager. <strong>Success:</strong> authorized, filtered aggregates or CSV rows are returned. <strong>Failure guarantee:</strong> no cross-user sales disclosure or misleading fabricated totals.</p>
+<ol>
+<li>Staff selects valid date/catalog/low-stock filters.</li>
+<li>Orders reports confirmed sales by confirmation time and cash by payment time; Inventory reports stock.</li>
+<li>APIs apply role/ownership restrictions and return actual data.</li>
+<li>On export, the same access/filter rules are applied; phone remains masked and CSV cells are quoted/formula-protected.</li>
+</ol>
+<p><strong>Alternatives:</strong> invalid date ranges fail; an empty result is valid. Sales report windows use inclusive Karachi dates up to 366 days. More than 5000 export rows requires narrower filters. A dependency outage is displayed, not interpreted as zero business activity.</p>
+<h3>UC-13 Administer staff</h3>
+<p><strong>Actor and trigger:</strong> Admin lists, creates or changes account access. <strong>Preconditions:</strong> Admin permission; valid username/email/password on creation and allowed roles. <strong>Success:</strong> account/roles/active state and audit are committed. <strong>Failure guarantee:</strong> at least one active Admin remains.</p>
+<ol>
+<li>Admin lists existing staff or opens Create/Edit.</li>
+<li>For creation, Identity hashes the initial password and assigns permitted roles.</li>
+<li>For changes, Identity checks the last-Admin rule in a serializable transaction, updates roles/status and security stamp.</li>
+<li>MVC shows the saved result without returning the password.</li>
+</ol>
+<p><strong>Alternatives:</strong> duplicates, invalid roles or password policy fail. Concurrent attempts to remove the last active Admin are refused. Usernames/emails are not edited by the current Staff edit workflow. Existing issued JWTs are not instantly revoked; new issuance reflects changed access.</p>
+<h3>UC-14 Inspect business audits</h3>
+<p><strong>Actor and trigger:</strong> Admin chooses a service&#x27;s audit view and filters. <strong>Preconditions:</strong> Admin permission. <strong>Success:</strong> paginated safe business metadata is shown. <strong>Failure guarantee:</strong> no passwords, tokens, reset links or plaintext phone are supplied as audit detail.</p>
+<ol>
+<li>MVC calls the selected API&#x27;s own audit endpoint.</li>
+<li>That API validates filters and reads its owned audit table.</li>
+<li>MVC displays actor/action/entity/outcome/time/trace identifiers.</li>
+</ol>
+<p><strong>Alternatives:</strong> unavailable services show failure independently; no matches gives an empty result. Ordinary database audit rows are not claimed tamper-proof. Diagnostic traces/metrics are separate operational tools.</p>
+<h3>Quality requirements</h3>
+<p>Use async database/HTTP calls and scoped contexts. Protect invariants with database transactions, locks, unique constraints and rowversions. Preserve secrets/keys across restarts, use trusted HTTPS/SQL TLS, and retain durable workflow intent on timeout. Maintain keyboard feedback and responsive views at the recorded 390/768/1366 widths. Measure responsiveness using the repository benchmark methodology; do not infer parallel CPU speedup from async I/O or replace measured evidence with a target.</p>
+<p>See <a href="#traceability">traceability</a> for requirement IDs, classes and tests, and <a href="#validation">validation</a> for what was checked while producing these models.</p></section>
+<section id="design-and-database"><h2>CZone design responsibilities and database model</h2>
+<p>The analysis model identifies business concepts. The design model maps them to actual C# classes, service-owned persistence and HTTP collaborators. Class diagrams show selected members, not every framework property or overload. <code>+</code> denotes public, <code>-</code> private and <code>#</code> protected; an empty entity operation compartment does not imply missing business behavior. The application services implement that behavior.</p>
+<h3>Responsibility and collaboration cards</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Class or component</th><th scope="col">Responsibility</th><th scope="col">Main collaborators</th></tr></thead><tbody>
+<tr><td>CZone.Web controllers and Razor views</td><td>Collect/validate form data, preserve retry keys, display results and errors</td><td>CZoneApiClient; API DTOs; ServerTicketStore</td></tr>
+<tr><td>CZoneApiClient</td><td>Send configured HTTP requests and translate responses into ApiResponse&lt;T&gt;</td><td>HttpClient; current server authentication ticket</td></tr>
+<tr><td>ServerTicketStore</td><td>Keep tokens/tickets in a server memory cache behind a browser cookie reference</td><td>ITicketStore; IMemoryCache; cookie middleware</td></tr>
+<tr><td>AccountService</td><td>Validate sign-in, manage accounts/roles/passwords and record audits</td><td>UserManager&lt;StaffUser&gt;; IdentityDbContext; TokenIssuer; DevelopmentResetMail</td></tr>
+<tr><td>StaffUser</td><td>Extend the supported Identity user with active status and creation time</td><td>IdentityUser&lt;Guid&gt;; Identity role memberships</td></tr>
+<tr><td>CatalogService</td><td>Catalog lookup/product changes, safe lookup deletion and stock adjustment</td><td>InventoryDbContext; Product; Brand; Category; StockAdjustment</td></tr>
+<tr><td>ProductImages</td><td>Validate, rewrite, store and retrieve authorized product images</td><td>CatalogService; controlled local image storage</td></tr>
+<tr><td>ReservationService</td><td>Atomically allocate stock and return stable terminal reservation outcomes</td><td>InventoryDbContext; Reservation/ReservationItem; WorkflowSql</td></tr>
+<tr><td>ReservationExpiryWorker</td><td>Find due Active reservations and request expiry processing</td><td>Scoped context; ReservationService</td></tr>
+<tr><td>CheckoutService</td><td>Normalize/accept durable intent, enforce actor-key replay, read/cancel visible orders</td><td>CheckoutRules; PhoneCipher; OrdersDbContext</td></tr>
+<tr><td>OrderWorkflow</td><td>Advance durable Reserve/Commit/Release intent and reconcile remote outcomes</td><td>InventoryClient; OrdersDbContext; CheckoutRules; workflow lease</td></tr>
+<tr><td>CheckoutWorker</td><td>Scan unfinished due work using fresh scopes; bound concurrent operations</td><td>IServiceScopeFactory; OrderWorkflow; BackgroundService</td></tr>
+<tr><td>OrderHistoryService</td><td>Authorized history/detail/receipt and serialized cash recording</td><td>CheckoutService; OrdersDbContext; WorkflowSql</td></tr>
+<tr><td>SalesReports</td><td>Build ownership-aware sales/cash aggregates and bounded exports</td><td>OrdersDbContext; ReportWindow; ReportCsv</td></tr>
+<tr><td>PhoneCipher</td><td>Encrypt/decrypt authenticated order phone envelopes and fail on missing/tampered keys</td><td>AesGcm; persistent protected key ring; Order identifiers</td></tr>
+<tr><td>AuditControllerBase&lt;TContext, TAudit&gt;</td><td>Reuse a restricted audit-reading implementation while retaining each service&#x27;s context</td><td>Three service-specific AuditController subclasses</td></tr>
+</tbody></table></div>
+<p>Controllers do not contain all business logic and MVC does not query business databases. EF entities mostly have public setters; application-service boundaries and database constraints provide the principal invariant enforcement. That is the actual design, not a claim that this is a fully encapsulated rich-domain-object model.</p>
+<h3>Relationships and multiplicities</h3>
+<p>Each Product has exactly one Brand and Category; either classification has zero or more Products. A Product has zero or more StockAdjustments and ReservationItems. A Reservation owns zero or more ReservationItems physically: normal Active/Committed reservations contain at least one, while an absent-reservation cancellation tombstone has none.</p>
+<p>An Order owns zero or more OrderItems physically, but Confirming/Confirmed requires at least one. Before snapshots are persisted, Pending stores the requested cart as JSON. An Order has zero or more positive Payments; each Payment belongs to one Order. The API does not expose confirmed-order deletion even though local dependent rows have cascade mappings.</p>
+<p>An OrderItem stores ProductId as a logical external reference with sale-time SKU/name/price. CreatedByUserId and RecordedByUserId are logical Identity references. There is no cross-database Product/User foreign key and no Customer table. Customer details belong to the individual Order snapshot. Staff and roles have many-to-many membership through ASP.NET Identity&#x27;s join table.</p>
+<h3>Physical database design</h3>
+<p>One local SQL Server instance hosts three databases. Each runtime API uses a distinct restricted login for its own database. Administrative setup/migrations use separate setup access; the applications are not run as <code>sa</code> or sysadmin. Migrations are the executable schema authority. SQL types below summarize the model; inherited Identity support tables are retained by the framework.</p>
+<h4>Identity ownership</h4>
+<div class="table-wrap"><table><thead><tr><th scope="col">Table or entity</th><th scope="col">Key and principal fields</th><th scope="col">Integrity and purpose</th></tr></thead><tbody>
+<tr><td>identity.AspNetUsers / StaffUser</td><td>Guid Id; username/email normalization; password hash; stamps; IsActive; CreatedAtUtc; lockout fields</td><td>Framework account constraints; unique normalized email; no plaintext password</td></tr>
+<tr><td>identity.AspNetRoles</td><td>Guid Id; Name; NormalizedName</td><td>Framework role definitions; three CZone roles</td></tr>
+<tr><td>identity.AspNetUserRoles</td><td>UserId + RoleId composite key</td><td>Local FKs to users and roles; permission membership</td></tr>
+<tr><td>identity.AspNetUserClaims, AspNetRoleClaims, AspNetUserLogins, AspNetUserTokens</td><td>Framework keys and local user/role links</td><td>Framework schema support; table existence does not imply external login is a CZone feature</td></tr>
+<tr><td>identity.ServiceClients</td><td>string ClientId PK; CredentialHash; Scope; IsActive</td><td>Orders machine credential verifier and permitted reservation scope</td></tr>
+<tr><td>identity.AuditEvents</td><td>Guid Id; time, actor/action/entity/outcome/trace</td><td>Safe business metadata; time index</td></tr>
+</tbody></table></div>
+<p>Last-Admin protection is implemented in a serializable application transaction; it is not a simple one-row check constraint. Password handling, stamps and reset token behavior use supported ASP.NET Identity facilities.</p>
+<h4>Inventory ownership</h4>
+<div class="table-wrap"><table><thead><tr><th scope="col">Table</th><th scope="col">Key and principal fields</th><th scope="col">Constraints and local relationships</th></tr></thead><tbody>
+<tr><td>inventory.Brands</td><td>Guid Id; Name/NormalizedName; IsActive; rowversion Version</td><td>Unique normalized name</td></tr>
+<tr><td>inventory.Categories</td><td>Guid Id; Name/NormalizedName; IsActive; rowversion Version</td><td>Unique normalized name</td></tr>
+<tr><td>inventory.Products</td><td>Guid Id; SKU/NormalizedSku; Name/Description; BrandId; CategoryId; UnitPrice; OnHand; Reserved; ReorderThreshold; ImageKey; IsActive; Version</td><td>Unique normalized SKU; restricted-delete Brand/Category FKs; positive decimal(18,2) price; nonnegative reorder; 0 &lt;= Reserved &lt;= OnHand</td></tr>
+<tr><td>inventory.StockAdjustments</td><td>Guid Id; ProductId; Delta; Reason; ActorId; IdempotencyKey; RequestFingerprint; time</td><td>Restricted-delete Product FK; Delta != 0; unique actor/key; 64-character fingerprint</td></tr>
+<tr><td>inventory.Reservations</td><td>Guid OrderId PK; RequestFingerprint; State; Created/Expiry/Terminal times</td><td>State in Active/Committed/Released/Expired; OrderId is not a foreign key into OrdersDb</td></tr>
+<tr><td>inventory.ReservationItems</td><td>OrderId + ProductId composite key; Quantity; SKU/Name/UnitPrice snapshots</td><td>Local FK to Reservation with cascade; Product FK restricted; positive quantity/price</td></tr>
+<tr><td>inventory.AuditEvents</td><td>Guid Id; time, actor/action/entity/outcome/trace</td><td>Safe mutation metadata and time index</td></tr>
+</tbody></table></div>
+<p>Product/classification Version is an eight-byte SQL rowversion exposed as a strong version token. Physical quantities use int with overflow-aware conditional updates. Product images are controlled files rather than arbitrary executable uploads or SQL image blobs. The normalized name/SKU columns support case-insensitive uniqueness consistently.</p>
+<h4>Orders ownership</h4>
+<div class="table-wrap"><table><thead><tr><th scope="col">Table</th><th scope="col">Key and principal fields</th><th scope="col">Constraints and local relationships</th></tr></thead><tbody>
+<tr><td>orders.Orders</td><td>Guid Id; unique OrderNumber; CreatedByUserId; IdempotencyKey; RequestFingerprint; CustomerName; encrypted phone fields; MaskedPhone; CartJson; State; Intent; totals; UTC timestamps; retry/lease/error/trace fields; rowversion Version</td><td>Unique actor/key; five legal states and four intents; nonnegative bounded totals; paid &lt;= grand total; final totals constraint for Confirming/Confirmed</td></tr>
+<tr><td>orders.OrderItems</td><td>OrderId + ProductId composite key; SKU/Name/UnitPrice/Quantity/LineTotal snapshots</td><td>Local Order FK with cascade; ProductId has no cross-database FK; positive quantity, price and line total</td></tr>
+<tr><td>orders.Payments</td><td>Guid Id; OrderId; IdempotencyKey; Kind; Amount; RecordedByUserId; time</td><td>Local Order FK; positive decimal(18,2) amount; unique order/key; filtered unique order/kind for Initial</td></tr>
+<tr><td>orders.AuditEvents</td><td>Guid Id; time, actor/action/entity/outcome/trace</td><td>Safe mutation metadata and time index</td></tr>
+</tbody></table></div>
+<p>Phone storage includes ciphertext, a 12-byte nonce, 16-byte authentication tag, key ID and format version. Encryption keys are outside SQL and Git. The name is access-controlled, not encrypted. The request fingerprint is a hash of normalized input; it is not a plaintext customer record.</p>
+<p>The initial cart JSON records durable request intent. Later item rows capture authoritative terms. These represent different workflow phases rather than two competing authoritative price sources. PaidAmount is a stored aggregate maintained atomically with append-only payment entries; the ledger provides the component amounts. Snapshot duplication is deliberate: later catalog edits must not rewrite historical sales. These are explicit design tradeoffs, not an assertion of perfect third-normal-form storage for every field.</p>
+<h3>Transaction boundaries</h3>
+<ol>
+<li><strong>Reserve:</strong> lock the reservation identity; conditionally reserve products in deterministic order; write items/audit; commit locally or roll back every line.</li>
+<li><strong>Confirm:</strong> save Confirming intent before HTTP commit. After Inventory reports Committed, save Confirmed and initial cash in one Orders transaction. The two databases are never claimed to form one atomic transaction.</li>
+<li><strong>Cancel:</strong> conditionally update Pending to Cancelled with release intent. A racing Confirming update is resolved through rowversion/conditional writes. Unacknowledged release is retried.</li>
+<li><strong>Additional cash:</strong> acquire a transaction-owned per-order application lock, enforce visibility/replay/current balance, then commit payment + aggregate + audit.</li>
+<li><strong>Stock adjustment:</strong> conditional update and unique actor/key insertion share a transaction. A duplicate insert rolls back the preceding quantity update before replay.</li>
+</ol>
+<p>The state diagrams are business processing models. Unknown network results are not failure transitions. The sequence diagrams show representative scenarios rather than an exhaustive trace of every framework call.</p>
+<h3>OOP justification</h3>
+<p><strong>Abstraction:</strong> controllers and typed DTOs present a small use-case interface to clients. Internal SQL locks, encryption envelopes and retries stay inside the responsible services. <strong>Encapsulation:</strong> services group operations and dependencies; private helpers hide implementation details, while transactions and database constraints protect persisted invariants. Public EF setters mean entity-only encapsulation is limited.</p>
+<p><strong>Composition:</strong> Order owns its item snapshots, and Reservation owns reservation items. They do not independently represent reusable shared sales lines. <strong>Inheritance:</strong> StaffUser extends IdentityUser&lt;Guid&gt; to add CZone state; worker classes extend BackgroundService and override ExecuteAsync. Three concrete audit controllers specialize the shared generic AuditControllerBase without sharing business data.</p>
+<p><strong>Polymorphism:</strong> cookie middleware calls ServerTicketStore through ITicketStore; the hosting framework invokes overridden worker execution. Dependency injection supplies framework/service collaborators. There is no invented <code>IReportExporter</code> or Cashier/Admin subclass tree. Reuse is justified by actual contracts, not by adding abstractions solely to mention a principle.</p>
+<p><strong>Cohesion and coupling:</strong> Inventory owns allocation, Orders owns sale completion, Identity owns account access. Their coupling is through contracts and HTTP. Shared DTOs mean changes can still require coordinated updates; this is not a claim of perfect independent evolution. The current design is intentionally small enough to explain and test.</p>
+<h3>Source authority</h3>
+<ul>
+<li>Identity entities/mappings <small class="reference">(repository: <code>src/CZone.Identity.Api/Data/IdentityDbContext.cs</code>)</small></li>
+<li>Inventory entities/mappings <small class="reference">(repository: <code>src/CZone.Inventory.Api/Data/InventoryDbContext.cs</code>)</small> and reservation entities <small class="reference">(repository: <code>src/CZone.Inventory.Api/Data/Reservation.cs</code>)</small></li>
+<li>Order entities <small class="reference">(repository: <code>src/CZone.Orders.Api/Data/Order.cs</code>)</small> and Orders mappings <small class="reference">(repository: <code>src/CZone.Orders.Api/Data/OrdersDbContext.cs</code>)</small></li>
+<li>Workflow SQL helpers <small class="reference">(repository: <code>src/Shared/Api/WorkflowSql.cs</code>)</small>, report/audit base <small class="reference">(repository: <code>src/Shared/Api/ReportSupport.cs</code>)</small>, ServerTicketStore <small class="reference">(repository: <code>src/CZone.Web/Services/ServerTicketStore.cs</code>)</small></li>
+</ul>
+<p>All names and relationships above were reviewed against source. No database migration or business behavior was changed to manufacture diagram agreement.</p></section>
+<section id="interface-evidence"><h2>Interface evidence</h2>
+<p>These are implemented MVC screens from the recorded 6 November 2026 UI verification, reused for the final OOAD report on 9 November. They are not claimed to be early prototypes or new live captures. The application source contains the editable Razor/Bootstrap implementation; the screenshots illustrate the final interface that the analysis supports.</p>
+<p>All displayed customers, products, identifiers and transactions in these selected captures are synthetic test fixtures. The example phone is test input, not a real customer record. The sales report&#x27;s January 2027 dates are deliberate date-boundary fixtures, not a claim that future sales have occurred. No credentials, session tokens, reset links or encryption keys are included.</p>
+<h3>Checkout — UC-07</h3>
+<p><img src="images/checkout-1366.png" alt="Implemented checkout screen"></p>
+<p>Product selection and cart entry lead into customer details, discount and initial cash. Visible availability is advisory; Inventory rechecks stock transactionally at submission. The server calculates authoritative totals. The empty cart prevents accidental submission and offers a clear starting point.</p>
+<h3>Order detail and payment — UC-09/10/11</h3>
+<p><img src="images/order-detail-1366.png" alt="Implemented order detail screen with synthetic fixture data"></p>
+<p>The detail view separates processing state from financial balance and shows item snapshots and payment history. Full fixture phone appears only on authorized detail. The receipt/report paths use masking. A Confirmed order can remain unpaid or partially paid; the next payment changes its balance, not its stock or sale terms. Unusual fixture product text is intentional encoding/export test data.</p>
+<h3>Sales report — UC-12</h3>
+<p><img src="images/sales-report-1366.png" alt="Implemented sales report with synthetic January 2027 fixtures"></p>
+<p>Sales totals and cash receipts are distinct because an order may be confirmed and paid on different dates. Filters use Karachi dates. API ownership restrictions apply to both the page and CSV export; hiding a button alone would not provide authorization.</p>
+<h3>Provenance and scope</h3>
+<p>Source captures: <code>.local/redesign-pass3-proof/0467862cc1c54e4aa05dde1e79484708/</code>, recorded verification timestamp <code>2026-11-06T15:52:13.0040019Z</code>. Selected images were inspected before inclusion and copied without alteration. The full M7 evidence includes 66 focused viewport cases and business/usability checks, as recorded in UI redesign <small class="reference">(repository: <code>docs/ui-redesign.md</code>)</small> and progress <small class="reference">(repository: <code>docs/progress.md</code>)</small>. Those tests were not rerun for this report. No physical-printer or complete accessibility-certification result is inferred.</p>
+<p>Razor sources: checkout <small class="reference">(repository: <code>src/CZone.Web/Views/Orders/Index.cshtml</code>)</small>, order views <small class="reference">(repository: <code>src/CZone.Web/Views/Orders</code>)</small>, report views <small class="reference">(repository: <code>src/CZone.Web/Views/Reports</code>)</small>. Use <a href="diagrams.html">the diagram gallery</a> to connect these screens to the modeled behavior.</p></section>
+<section id="traceability"><h2>Requirements to models and tests</h2>
+<p>This matrix connects the proposal&#x27;s selected workflows to root SRS requirements, OOAD models, real implementation locations and existing automated checks. Business results below are inherited from the recorded repository evidence; the OOAD documentation session did not rerun the applications. The new modeling review is recorded separately in <a href="#validation">validation.md</a>.</p>
+<p>Diagram prefixes identify files in <code>diagrams/</code>: 01 use cases; 02 classes; 03 activities; 04 sequences; 05 states; 06 components; 07 deployment.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Proposal goal / use case</th><th scope="col">SRS requirements</th><th scope="col">Models</th><th scope="col">Code responsibility</th><th scope="col">Existing test location and recorded scope</th></tr></thead><tbody>
+<tr><td>Sign in/out UC-01</td><td>IAM-01/02/03/07/08; SEC-01/04/05</td><td>01 common; 02d; 06a</td><td>AccountService, TokenIssuer, ServerTicketStore, MVC AccountController</td><td>Milestone2Checks.HealthAndTokens / Throttling; BrowserChecks. Recorded token/lockout/session/antiforgery checks passed within their scope.</td></tr>
+<tr><td>Password UC-02</td><td>IAM-05/06; SEC-07</td><td>01 common; 02d</td><td>AccountService, DevelopmentResetMail</td><td>Milestone2Checks.PasswordResets; LiveOperationsChecks and restored-runtime checks. Single-use/expiry/local mail evidence recorded; no external mail claim.</td></tr>
+<tr><td>Browse/catalog UC-03/04/05</td><td>CAT-01/02/03/06/07/08</td><td>01 inventory; 02b</td><td>CatalogService, ProductImages, InventoryDbContext</td><td>CatalogChecks, CatalogFormChecks, CatalogDeletionChecks. Real SQL/forms/images/version/lifecycle tests and 16 lookup races recorded.</td></tr>
+<tr><td>Physical stock UC-06</td><td>CAT-05; CON-03/04; AUD-01</td><td>01 inventory; 02b; 03b</td><td>CatalogService.AdjustAsync</td><td>CatalogChecks and ReservationChecks; recorded duplicate/racing changes preserve stock bounds.</td></tr>
+<tr><td>Checkout UC-07</td><td>ORD-01/02/03/04/06/07/08/13; CON-03/04/05/06</td><td>01 sales; 02a/02b/02c; 03a; 04a/04b; 05a/05b</td><td>CheckoutRules, CheckoutService, OrderWorkflow, ReservationService</td><td>CheckoutChecks.CheckoutRulesAsync / LoadAndReplayAsync; RecoveryChecks.RestartRecoveryAsync. Recorded snapshots, money, replay, shortages and restart recovery passed.</td></tr>
+<tr><td>Cancel UC-08</td><td>ORD-05/09; CON-04/05</td><td>01 sales; 04c; 05a/05b</td><td>CheckoutService.CancelAsync, OrderWorkflow, ReservationService</td><td>ReservationChecks, RecoveryChecks and BrowserChecks. Recorded cancellation/tombstone/terminal races; not exhaustive interleaving proof.</td></tr>
+<tr><td>History/detail UC-09</td><td>ORD-10; SEC-06; AUD-02</td><td>01 sales; 02c</td><td>CheckoutService, OrderHistoryService, PhoneCipher</td><td>OrderHistoryChecks, Milestone3Checks phone tests; recorded ownership, encrypted envelope, masking and detail retrieval.</td></tr>
+<tr><td>Additional cash UC-10</td><td>ORD-11; CON-04; NFR-01</td><td>01 sales; 02c; 04d; 05c</td><td>OrderHistoryService.PayAsync</td><td>OrderHistoryChecks.RunPart4Async; recorded concurrent duplicate/overpayment/restart and ledger aggregate checks.</td></tr>
+<tr><td>Receipt UC-11</td><td>ORD-12; UI-08</td><td>01 sales; 02c</td><td>OrderHistoryService.ReceiptAsync, Razor receipt</td><td>OrderHistoryChecks and BrowserChecks; masked DTO/UI and print-media layout recorded, not a physical printer test.</td></tr>
+<tr><td>Reports/exports UC-12</td><td>REP-01 through REP-05</td><td>01 inventory/sales; 06a</td><td>SalesReports, StockReportsController, ReportWindow, ReportCsv</td><td>ReportChecks.ReportChecksAsync / ExportLimitAsync; recorded Karachi boundaries, ownership, masking, CSV edge cases and &gt;5000-row rejection.</td></tr>
+<tr><td>Staff UC-13</td><td>IAM-04; SEC-09</td><td>01 administration; 02d</td><td>AccountService, UserManager, StaffController</td><td>Milestone2Checks.AuthorizationAndAccounts / LastAdminRace; recorded role/last-Admin/concurrent protections.</td></tr>
+<tr><td>Audit UC-14</td><td>AUD-01/02/03</td><td>01 administration; 06a</td><td>Per-service AuditEvent and AuditControllerBase</td><td>ReportChecks / BrowserChecks; safe metadata and Admin-only access recorded. Ordinary audits are not tamper-proof.</td></tr>
+<tr><td>Service ownership and setup</td><td>ARCH-01 through ARCH-07; OPS-01/03/08</td><td>06a; 07a</td><td>Four apps; own DbContexts/configuration</td><td>ApiReferenceChecks, SetupChecks, archive checks; four hosts/TLS/restricted DB evidence plus owner-reported fresh-PC run. Remaining precise IDE/cross-user recovery limits are retained.</td></tr>
+<tr><td>Observability</td><td>OBS-01 through OBS-09</td><td>06b; 07a</td><td>Shared instrumentation; collector/Jaeger/Prometheus/Grafana</td><td>LiveOperationsChecks, RecoveryTraceChecks, SustainedAlertChecks; recorded local trace/metrics/Firing/delivery/Resolved evidence.</td></tr>
+<tr><td>Usability</td><td>UI-01 through UI-10; NFR-05</td><td>Use-case feedback paths; interface evidence</td><td>Razor views, Bootstrap, CSS, small JS</td><td>Recorded M7 66 focused page/viewport cases, full business/usability checks and final receipt/report reruns on 6 November. Not full accessibility certification.</td></tr>
+</tbody></table></div>
+<h3>Representative test-case catalogue</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">ID</th><th scope="col">Setup and action</th><th scope="col">Expected result</th><th scope="col">Recorded result / limitation</th></tr></thead><tbody>
+<tr><td>TC-01</td><td>Sign in with valid staff account, then invalid/unknown account</td><td>Authorized session only for valid credentials; generic failures</td><td>Scoped authentication suite passed previously.</td></tr>
+<tr><td>TC-02</td><td>Cashier attempts product mutation, staff access and another Cashier&#x27;s order/payment/receipt/export</td><td>Forbidden or nonvisible resource; no mutation/disclosure</td><td>Scoped RBAC/ownership checks passed previously.</td></tr>
+<tr><td>TC-03</td><td>Submit a product edit with an old version</td><td>Conflict; no silent overwrite</td><td>Real catalog/API/form checks passed previously.</td></tr>
+<tr><td>TC-04</td><td>Race lookup deletion with product creation/reassignment</td><td>No orphan reference; only legal winner commits</td><td>Sixteen SQL races recorded passed.</td></tr>
+<tr><td>TC-05</td><td>Adjust stock below reserved quantity and race competing changes</td><td>Reject invalid change; maintain bounds</td><td>Recorded real-SQL checks passed.</td></tr>
+<tr><td>TC-06</td><td>Stock 10; 100 one-unit orders, concurrency 50</td><td>10 Confirmed, 90 stock failures, final OnHand/Reserved 0/0</td><td>Exact outcome recorded in AT-10. This is correctness evidence, not a latency benchmark.</td></tr>
+<tr><td>TC-07</td><td>One unavailable line in a multi-line cart</td><td>No partial allocation/deduction</td><td>AT-11 recorded passed.</td></tr>
+<tr><td>TC-08</td><td>Retry equivalent checkout key/payload concurrently and after restart</td><td>One order, stock effect and initial payment</td><td>AT-12 recorded passed; changed payload conflicts.</td></tr>
+<tr><td>TC-09</td><td>Catalog price differs from expected checkout total</td><td>PRICE_CHANGED; no silent sale; durable release</td><td>AT-13 recorded passed.</td></tr>
+<tr><td>TC-10</td><td>Interrupt after reserve, after Confirming, after remote commit</td><td>Reconcile original intent with one final effect</td><td>Scoped AT-14 restart checks recorded passed within 30 seconds.</td></tr>
+<tr><td>TC-11</td><td>Cancel Pending, then delayed reserve; attempt cancellation after Confirming</td><td>Tombstone blocks allocation; late cancellation refused</td><td>Scoped AT-15 recorded passed.</td></tr>
+<tr><td>TC-12</td><td>Competing payments consume the same remaining balance; replay a successful payment</td><td>No overpayment; matching replay returns original</td><td>AT-16 scoped SQL/restart suite recorded passed.</td></tr>
+<tr><td>TC-13</td><td>Generate receipt for own Confirmed order and another user&#x27;s order</td><td>Masked authorized receipt; ownership denial</td><td>Recorded receipt/browser checks passed; physical print untested.</td></tr>
+<tr><td>TC-14</td><td>Fixtures around Karachi midnight and CSV formula/quotes/newline/row-limit cases</td><td>Correct distinct sales/cash dates; safe bounded exports</td><td>AT-18 recorded passed within stated CSV limits.</td></tr>
+<tr><td>TC-15</td><td>Try to disable/demote last active Admin concurrently</td><td>At least one active Admin remains</td><td>Recorded account race check passed.</td></tr>
+<tr><td>TC-16</td><td>Reset using expired/used token; inspect password storage</td><td>No plaintext recovery; rejected invalid tokens</td><td>Scoped local recovery/hash checks recorded passed.</td></tr>
+<tr><td>TC-17</td><td>Review role mappings, multiplicities, state transitions and implementation collaborators in all diagrams</td><td>Models agree with source and include proposal deliverables</td><td>New OOAD review; see validation.md for exact checks and remaining instructor review.</td></tr>
+</tbody></table></div>
+<h3>Evidence sources and reproduction</h3>
+<p>Authoritative recorded status is in rubric-evidence.md <small class="reference">(repository: <code>docs/rubric-evidence.md</code>)</small>, progress.md <small class="reference">(repository: <code>docs/progress.md</code>)</small>, ui-redesign.md <small class="reference">(repository: <code>docs/ui-redesign.md</code>)</small>, operations.md <small class="reference">(repository: <code>docs/operations.md</code>)</small> and reference-benchmark.md <small class="reference">(repository: <code>docs/reference-benchmark.md</code>)</small>. Some older paragraphs are historical; the newest checkpoints supersede them.</p>
+<p>The console integration runner is not executed merely by <code>dotnet test</code>. Repository scripts select its real scenarios. Inspect script headers and use isolated test databases before rerunning: <code>Test-Milestone2.ps1</code>, <code>Test-Milestone3.ps1</code>, <code>Test-Milestone4.ps1</code>, <code>Test-Usability.ps1</code>, <code>Test-UiRedesign.ps1</code> and <code>Test-ApiReference.ps1</code>. Do not run these concurrently against shared test fixtures or use normal business data as disposable fixtures. No new application test result is asserted by the diagram generation checks.</p>
+<h3>OOAD coverage</h3>
+<p>OOA-01 is covered by actor/role analysis and UC-01 through UC-14. OOA-02 is covered by conceptual/design class views and the database/responsibility explanation. OOA-03 is covered by activities, sequences, state machines, components and local deployment. OOA-04 is covered by concrete OOP examples and this requirement/model/code/test mapping. The proposal is the selected scope; instructor-specific formatting/marking requirements have not been supplied and cannot be certified by this package.</p></section>
+<section id="validation"><h2>OOAD validation record — 9 November 2026</h2>
+<p>Reviewed implementation baseline: <code>a7601c00d39053c0afbd3bb03baf488ca023454a</code>. Changes in this work are academic documentation, diagrams and selected synthetic interface captures. The original proposal DOCX, legacy project and application source remain unchanged.</p>
+<h3>Checks performed for this package</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Check</th><th scope="col">Result and scope</th></tr></thead><tbody>
+<tr><td>Proposal coverage</td><td>All seven Section 8 model types and Section 11 deliverable categories mapped in report.md. Fourteen detailed use cases include actors, preconditions, main/alternative flows and success/failure guarantees.</td></tr>
+<tr><td>Source consistency</td><td>Reviewed roles/ownership, actual selected class members, local versus cross-service relationships, stock/payment rules, durable intent, state transitions and the actual local deployment. Conceptual Customer and optional report-output inheritance are explicitly qualified.</td></tr>
+<tr><td>Official draw.io schema</td><td>All seven uncompressed native draw.io files validated against the draw.io mxfile XSD: 20 pages, 677 cells. No duplicate page-local cell IDs or missing parent/source/target references.</td></tr>
+<tr><td>Direct editor links</td><td>All 20 gallery URL payloads decompress and parse back to mxGraphModel XML. This verifies payload structure, not an automated interactive editor session.</td></tr>
+<tr><td>Diagram rendering</td><td>All 20 SVG companions rendered through isolated headless Edge. All views visually inspected; corrected floating class endpoints/multiplicities, sequence label placement, activity merge/rollback flow and component routing. Final changed views re-rendered and inspected.</td></tr>
+<tr><td>Owner opening check</td><td>Owner initially reported no response in diagrams.net, then confirmed 01-use-cases.drawio opened. The agent&#x27;s browser/native UI connection was unavailable. No all-file interactive edit/save/export claim.</td></tr>
+<tr><td>Historical interface evidence</td><td>Three selected 6 November synthetic screenshots reviewed and copied unchanged; date-boundary fixtures and full synthetic phone on authorized detail are explicitly labeled. No credentials or private key material included.</td></tr>
+<tr><td>Report structure and links</td><td>Combined HTML has eight chapters, 20 diagram images and three UI images. All 216 local document/image/anchor references checked at this stage resolve in the repository; selected image hashes match their original captures.</td></tr>
+<tr><td>Report rendering</td><td>Report opening views at 1366 and 768 pixels and gallery opening view inspected. Headless deep-fragment captures were blank even after a paint-delay retry and are not counted as interactive navigation verification. Diagram views were inspected separately at full size. No physical-print or all-viewport report certification claimed.</td></tr>
+<tr><td>Application correctness</td><td>Prior results mapped to representative test cases and their recorded limits. No app build, SQL probe, migration or business test suite was rerun for this documentation-only change.</td></tr>
+</tbody></table></div>
+<p>Schema source: <a href="https://github.com/jgraph/drawio-mcp/blob/main/shared/mxfile.xsd">official mxfile.xsd</a>; downloaded schema SHA-256 <code>905DB85D4E8EBEC0E91518CDD62982E0AFB3F09EBDCAF9E6B1952957A606639A</code>. Format/editor references: <a href="https://www.drawio.com/docs/reference/diagram-generation/">diagram generation</a> and <a href="https://www.drawio.com/docs/manual/open-diagram-file/">opening a diagram</a>.</p>
+<p>Local review evidence is ignored under <code>.local/ooad-preview/</code>; the final full render pass is <code>060f2b8e30654a759f8b36e6e5301e5a</code>. The committed deliverables are the editable draw.io files and readable SVGs, not a requirement to keep local render tooling. SVGs were generated from the same model/layout data as the draw.io files; they are not exports from an interactive draw.io session. Editor connector rendering may differ slightly.</p>
+<p>Report rendering resumed after an automatic approval-review usage-limit failure and the owner&#x27;s reset confirmation. Successful opening-page captures are under <code>.local/ooad-report-preview/cbf7e4547319487fa44fcd3c3e630665/</code>. The design chapter was also rendered as an isolated excerpt with identical HTML/styles and visually inspected (<code>.local/ooad-fragment-preview/design.png</code>); this checks table/text layout, not live navigation. The blocked action had not executed; no approval bypass was used. All owned render processes exited.</p>
+<h3>Acceptance meaning</h3>
+<p>AT-28&#x27;s proposal-scoped model/source/traceability review is complete. That is not instructor approval, a new application test run, full UML-tool conformance certification or completion of all release milestones. The supplied proposal is the agreed scope; an additional submission template/rubric has not been supplied. A presentation outline and viva answers are prepared; an actual presentation is still the students&#x27; work.</p>
+<p>No DOCX/PDF report or physical print-layout verification is claimed. The HTML report and gallery are intended for browser reading; the diagrams can be exported from draw.io if the instructor later requests PDF. Markdown source links to application/evidence files resolve in the full repository. In the separate academic archive, use the self-contained report/gallery; repository-only source references are shown as paths in that report.</p>
+<p>Earlier historical statements that OOAD is deferred or incomplete are superseded by this record and the current progress/roadmap entry. Separate cross-Windows key recovery, precise IDE acceptance and future hosting remain scoped in the project roadmap. The minimal Visual Studio source archive does not need regeneration for these academic-only additions.</p></section>
+<section id="viva-and-demo"><h2>Viva and demonstration guide</h2>
+<p>Use this as speaking notes, not a claim that a presentation has already taken place. The original proposal lists Syed Muhammad Nihal Raza (66044) and Muhammad Affan Mirza (66019), KIET, OOAD 120751. Confirm the instructor&#x27;s final cover/submission requirements before handing in; no extra rubric or personal contribution allocation has been supplied.</p>
+<h3>A ten-minute explanation</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Time</th><th scope="col">Show</th><th scope="col">Explain</th></tr></thead><tbody>
+<tr><td>0–1 minute</td><td>Report overview and use-case views</td><td>One-store staff application; Admin, InventoryManager and Cashier. Customers supply details but do not use it directly.</td></tr>
+<tr><td>1–3 minutes</td><td>Conceptual class view, then Orders/Inventory design</td><td>An Order owns sale snapshots and cash entries. Product identity crosses an HTTP boundary; it is not a cross-database foreign key. Customer details belong to each order.</td></tr>
+<tr><td>3–5 minutes</td><td>Checkout activity, success and recovery sequences</td><td>Persist intent, reserve all lines, persist Confirming, commit inventory, finalize sale. A missing reply is uncertain, so inspect/retry the same reservation.</td></tr>
+<tr><td>5–6 minutes</td><td>Three state views</td><td>Order state, reservation state and derived payment status answer different questions. Cancellation is allowed only while Pending.</td></tr>
+<tr><td>6–8 minutes</td><td>Running MVC application</td><td>Browse a demo product, create a small affordable sale, show Confirmed details and receipt. Use synthetic customer details and preserve the original order if a response times out.</td></tr>
+<tr><td>8–9 minutes</td><td>Component/deployment diagrams</td><td>Four independent processes and three owned databases on one workstation. Monitoring containers are supporting infrastructure; this is not a cloud deployment.</td></tr>
+<tr><td>9–10 minutes</td><td>Traceability and one real OOP example</td><td>Connect a requirement to a use case, service and recorded test. Explain ITicketStore or BackgroundService from the actual code. State evidence limits honestly.</td></tr>
+</tbody></table></div>
+<h3>Prepare and stop the demonstration</h3>
+<p>Use the repository START-HERE <small class="reference">(repository: <code>START-HERE.md</code>)</small> and Visual Studio guide <small class="reference">(repository: <code>docs/visual-studio.md</code>)</small>, or the self-contained START-HERE inside the supplied minimal source archive. A new computer needs its own explicit setup, databases, certificates and private material. Do not copy the owner&#x27;s <code>.local</code> directory or credentials into a submission.</p>
+<ol>
+<li>Complete setup beforehand and verify trusted SQL connectivity using the documented setup inspector. The missing legacy database has been replaced by service-owned migrations and synthetic seed data; it has not been recovered.</li>
+<li>Keep script-launched apps stopped. In Visual Studio open <code>CZone.sln</code>, select <strong>CZone local</strong>, then F5. Open <code>https://localhost:7100</code> once all four services are ready.</li>
+<li>Retrieve this installation&#x27;s initial access privately using <code>scripts/Show-DemoAccess.ps1</code>. Do not display passwords, reset links or secret files during the presentation.</li>
+<li>Use a synthetic customer name/mobile and a product with enough available stock. Choose an amount within the displayed balance. One checkout is sufficient; check Order history before retrying an uncertain submission.</li>
+<li>Explain the receipt and separate payment balance. If showing a second role, sign out and use the locally configured account; do not imply an InventoryManager can create orders.</li>
+<li>Stop debugging with <strong>Shift+F5</strong> and confirm all four application terminals/processes stop. Closing the browser alone is insufficient. If you used the PowerShell launcher instead, use its matching <code>scripts/Stop-CZone.ps1</code>.</li>
+</ol>
+<p>For a read-only debugger example, set breakpoints in MVC OrdersController.Index and Orders API OrdersController.List, then open Order history. Continue promptly. Pausing a process can exceed ordinary HTTP/health-check timeouts; a TaskCanceledException during a long debugger pause is not itself evidence of corrupt stock. The prior owner-reported order reached Confirmed after continuation. Avoid breakpoints during the main checkout demonstration unless explaining recovery deliberately.</p>
+<h3>Questions you should be able to answer</h3>
+<p><strong>Why use MVC and separate APIs?</strong> MVC handles forms/views/session concerns. Identity owns accounts, Inventory owns stock and Orders owns sale completion. The split makes dependencies and failure boundaries visible for the course. Four processes add operational complexity; a smaller monolith would also be a valid design for many stores.</p>
+<p><strong>Where is Customer?</strong> In the analysis it is customer details captured for a sale. In code the name and encrypted phone fields are on Order. There is no customer account or independent customer CRUD requirement.</p>
+<p><strong>Why can an Order have zero items in the design diagram?</strong> Pending intent is saved before Inventory supplies authoritative snapshots. Confirming and Confirmed orders require one or more item rows. The conceptual completed sale still has one or more items.</p>
+<p><strong>How do you avoid overselling?</strong> Inventory conditionally updates stock inside a local transaction and reserves every line or none. Reserved stock remains covered by physical stock. Concurrent requests compete in SQL, not against a stale browser value.</p>
+<p><strong>Is checkout one distributed transaction?</strong> No. Orders and Inventory commit locally. Durable intent, stable reservation identity, replay rules and reconciliation connect those commits. We claim one business effect under the implemented protocol, not exactly-once network delivery.</p>
+<p><strong>Why save Confirming before calling commit?</strong> It records that cancellation can no longer win. If Orders crashes after Inventory commits, the worker can inspect that same reservation and finish the original sale.</p>
+<p><strong>Why not mark a timeout Failed?</strong> The remote operation may have committed before its reply was lost. A terminal reservation outcome provides evidence; a timeout alone does not.</p>
+<p><strong>Why are order state and payment status different?</strong> Confirmed means stock and sale terms were committed. Paid/PartiallyPaid/Unpaid describes money received. A receipt can be printed for an unpaid Confirmed order and shows its due amount.</p>
+<p><strong>What does composition mean here?</strong> An Order owns its item snapshots, and a Reservation owns its lines. They have meaning as parts of those aggregates. A Product is independently managed and is referenced by identifier, not owned by the Order.</p>
+<p><strong>Give actual inheritance and polymorphism examples.</strong> StaffUser extends IdentityUser&lt;Guid&gt;; workers override BackgroundService.ExecuteAsync. ServerTicketStore implements ITicketStore and cookie middleware uses that interface. The three audit controllers reuse a generic base while keeping separate DbContexts. Admin and Cashier are roles, not subclasses. Print/CSV do not implement the optional common exporter proposed earlier.</p>
+<p><strong>Are the entity properties private?</strong> Mostly not: EF entities use public setters. Services, transactions, locks, rowversions and database constraints enforce persisted invariants. Do not describe this as a completely encapsulated rich-domain model.</p>
+<p><strong>Why preserve price/name snapshots?</strong> A catalog rename or price change must not rewrite old receipts. Snapshot duplication is an intentional historical-data tradeoff.</p>
+<p><strong>What security distinctions matter?</strong> Passwords are hashed; phone values are encrypted because authorized detail needs recovery. The browser keeps a session-reference cookie while JWTs remain server-side. APIs enforce roles/ownership and SQL identities are restricted. Existing JWTs have a bounded validity window rather than immediate global revocation.</p>
+<p><strong>What proves it works?</strong> Point to a concrete case in traceability.md and its recorded scope in rubric-evidence.md. Diagram/schema checks prove document structure, not application correctness. Tests run previously are dated as previous results; no business suite was rerun for OOAD authoring.</p>
+<p><strong>What remains outside this OOAD package?</strong> Instructor evaluation/presentation, any newly requested submission template, deferred public hosting, and the separately recorded cross-Windows recovery/precise IDE acceptance gaps. Those do not justify marking the entire release complete.</p>
+<h3>Suggested presentation sequence</h3>
+<p>If slides are requested later, use eight topics: problem and objectives; scope/actors; requirements/use cases; class/database design; checkout collaboration and recovery; states/components/deployment; implemented interface and test evidence; limitations and conclusions. The current report and gallery can be presented directly without requiring a new slide format.</p></section>
+<section id="diagram-atlas"><h2>Diagram atlas</h2><p>For native editable sources and direct editor links, open <a href="diagrams.html">the diagram gallery</a>. These SVG companions share their model/layout data with the draw.io sources.</p>
+<figure><figcaption>Common staff use cases</figcaption><img src="diagrams/01a-common.svg" alt="Common staff use cases"><p class="screen-only"><a href="diagrams/01-use-cases.drawio">Editable multi-page source</a> · <a href="diagrams/01a-common.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Catalog and inventory use cases</figcaption><img src="diagrams/01b-inventory.svg" alt="Catalog and inventory use cases"><p class="screen-only"><a href="diagrams/01-use-cases.drawio">Editable multi-page source</a> · <a href="diagrams/01b-inventory.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Sales and payment use cases</figcaption><img src="diagrams/01c-sales.svg" alt="Sales and payment use cases"><p class="screen-only"><a href="diagrams/01-use-cases.drawio">Editable multi-page source</a> · <a href="diagrams/01c-sales.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Staff administration and audit use cases</figcaption><img src="diagrams/01d-administration.svg" alt="Staff administration and audit use cases"><p class="screen-only"><a href="diagrams/01-use-cases.drawio">Editable multi-page source</a> · <a href="diagrams/01d-administration.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Conceptual domain model</figcaption><img src="diagrams/02a-domain.svg" alt="Conceptual domain model"><p class="screen-only"><a href="diagrams/02-class-models.drawio">Editable multi-page source</a> · <a href="diagrams/02a-domain.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Inventory design classes</figcaption><img src="diagrams/02b-inventory.svg" alt="Inventory design classes"><p class="screen-only"><a href="diagrams/02-class-models.drawio">Editable multi-page source</a> · <a href="diagrams/02b-inventory.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Orders design classes and collaborators</figcaption><img src="diagrams/02c-orders.svg" alt="Orders design classes and collaborators"><p class="screen-only"><a href="diagrams/02-class-models.drawio">Editable multi-page source</a> · <a href="diagrams/02c-orders.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Identity and MVC abstractions</figcaption><img src="diagrams/02d-identity-web.svg" alt="Identity and MVC abstractions"><p class="screen-only"><a href="diagrams/02-class-models.drawio">Editable multi-page source</a> · <a href="diagrams/02d-identity-web.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Checkout activity and alternatives</figcaption><img src="diagrams/03a-checkout-activity.svg" alt="Checkout activity and alternatives"><p class="screen-only"><a href="diagrams/03-activity-diagrams.drawio">Editable multi-page source</a> · <a href="diagrams/03a-checkout-activity.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Stock adjustment activity</figcaption><img src="diagrams/03b-stock-activity.svg" alt="Stock adjustment activity"><p class="screen-only"><a href="diagrams/03-activity-diagrams.drawio">Editable multi-page source</a> · <a href="diagrams/03b-stock-activity.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Sequence: successful checkout</figcaption><img src="diagrams/04a-checkout-success.svg" alt="Sequence: successful checkout"><p class="screen-only"><a href="diagrams/04-sequence-diagrams.drawio">Editable multi-page source</a> · <a href="diagrams/04a-checkout-success.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Sequence: lost commit response and restart recovery</figcaption><img src="diagrams/04b-checkout-recovery.svg" alt="Sequence: lost commit response and restart recovery"><p class="screen-only"><a href="diagrams/04-sequence-diagrams.drawio">Editable multi-page source</a> · <a href="diagrams/04b-checkout-recovery.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Sequence: cancellation wins while Pending</figcaption><img src="diagrams/04c-cancellation.svg" alt="Sequence: cancellation wins while Pending"><p class="screen-only"><a href="diagrams/04-sequence-diagrams.drawio">Editable multi-page source</a> · <a href="diagrams/04c-cancellation.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Sequence: additional cash payment and replay</figcaption><img src="diagrams/04d-cash-payment.svg" alt="Sequence: additional cash payment and replay"><p class="screen-only"><a href="diagrams/04-sequence-diagrams.drawio">Editable multi-page source</a> · <a href="diagrams/04d-cash-payment.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Order processing state machine</figcaption><img src="diagrams/05a-order-states.svg" alt="Order processing state machine"><p class="screen-only"><a href="diagrams/05-state-diagrams.drawio">Editable multi-page source</a> · <a href="diagrams/05a-order-states.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Reservation state machine and stock effects</figcaption><img src="diagrams/05b-reservation-states.svg" alt="Reservation state machine and stock effects"><p class="screen-only"><a href="diagrams/05-state-diagrams.drawio">Editable multi-page source</a> · <a href="diagrams/05b-reservation-states.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Derived payment status of a confirmed order</figcaption><img src="diagrams/05c-payment-status.svg" alt="Derived payment status of a confirmed order"><p class="screen-only"><a href="diagrams/05-state-diagrams.drawio">Editable multi-page source</a> · <a href="diagrams/05c-payment-status.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Business components and owned data</figcaption><img src="diagrams/06a-business-components.svg" alt="Business components and owned data"><p class="screen-only"><a href="diagrams/06-component-diagrams.drawio">Editable multi-page source</a> · <a href="diagrams/06a-business-components.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Supporting observability and local mail components</figcaption><img src="diagrams/06b-observability-components.svg" alt="Supporting observability and local mail components"><p class="screen-only"><a href="diagrams/06-component-diagrams.drawio">Editable multi-page source</a> · <a href="diagrams/06b-observability-components.svg">Full-size SVG</a></p></figure>
+<figure><figcaption>Deployment: local Windows demonstration</figcaption><img src="diagrams/07a-local-deployment.svg" alt="Deployment: local Windows demonstration"><p class="screen-only"><a href="diagrams/07-deployment-diagram.drawio">Editable multi-page source</a> · <a href="diagrams/07a-local-deployment.svg">Full-size SVG</a></p></figure>
+</section><footer>Prepared against implementation a7601c0. Prior application results retain their recorded scope. No credentials or private key material are included.</footer></main></body></html>

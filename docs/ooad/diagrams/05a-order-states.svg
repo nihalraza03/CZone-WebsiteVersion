@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000" viewBox="0 0 1500 1000"><defs><marker id="arrow" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#334155" stroke-width="1.5"/></marker><marker id="triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="white" stroke="#334155" stroke-width="1.4"/></marker><marker id="diamond" viewBox="0 0 16 12" markerWidth="16" markerHeight="12" refX="0" refY="6" orient="auto"><path d="M0 6 L8 0 L16 6 L8 12 Z" fill="#17212b"/></marker></defs><rect width="100%" height="100%" fill="white"/><g fill="#17212b" font-family="Arial, sans-serif">
+<text x="35" y="42" text-anchor="start" font-size="25" font-weight="700"><tspan x="35" dy="0">Order processing state machine</tspan></text>
+<polyline points="94,224 210,224" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="490,225 650,225" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="930,225 1130,225" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="350,270 350,610" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="490,250 560,250 560,655 650,655" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="790,270 790,610" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="930,200 1010,200 1010,110 790,110 790,180" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<circle cx="82" cy="224" r="12" fill="#17212b" stroke="#17212b" stroke-width="2"/>
+<rect x="210" y="180" width="280" height="90" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="350" y="219.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="350" dy="0">Pending</tspan><tspan x="350" dy="23">Intent = Reserve</tspan></text>
+<rect x="650" y="180" width="280" height="90" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="790" y="219.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="790" dy="0">Confirming</tspan><tspan x="790" dy="23">Intent = Commit</tspan></text>
+<rect x="1130" y="180" width="280" height="90" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1270" y="219.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1270" dy="0">Confirmed</tspan><tspan x="1270" dy="23">Intent = Done</tspan></text>
+<rect x="210" y="610" width="280" height="90" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="350" y="649.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="350" dy="0">Cancelled</tspan><tspan x="350" dy="23">Intent = Release / Done</tspan></text>
+<rect x="650" y="610" width="280" height="90" rx="14" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="790" y="649.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="790" dy="0">Failed</tspan><tspan x="790" dy="23">Intent = Release / Done</tspan></text>
+<text x="155" y="195" text-anchor="middle" font-size="15" font-weight="400"><tspan x="155" dy="0">accept</tspan></text>
+<text x="570" y="150" text-anchor="middle" font-size="17" font-weight="400"><tspan x="570" dy="0">valid snapshots /</tspan><tspan x="570" dy="23">persist commit intent</tspan></text>
+<text x="1030" y="300" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1030" dy="0">Inventory Committed /</tspan><tspan x="1030" dy="23">finalize payment + sale</tspan></text>
+<text x="225" y="410" text-anchor="middle" font-size="17" font-weight="400"><tspan x="225" dy="0">cancel wins</tspan><tspan x="225" dy="23">[still Pending]</tspan></text>
+<text x="645" y="490" text-anchor="middle" font-size="15" font-weight="400"><tspan x="645" dy="0">invalid terms /</tspan><tspan x="645" dy="23">stock unavailable</tspan></text>
+<text x="970" y="480" text-anchor="middle" font-size="17" font-weight="400"><tspan x="970" dy="0">Inventory Released or Expired</tspan><tspan x="970" dy="23">[commit definitively did not happen]</tspan></text>
+<text x="1110" y="100" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1110" dy="0">timeout / retain state</tspan><tspan x="1110" dy="23">and retry inspection</tspan></text>
+<text x="60" y="810" text-anchor="start" font-size="18" font-weight="400"><tspan x="60" dy="0">Order state and retry intent are different fields. Cancelled/Failed may still need durable release work.</tspan><tspan x="60" dy="23">Confirmed orders cannot be edited or cancelled. Additional cash changes the balance, not processing state.</tspan><tspan x="60" dy="23">No transition to Failed is justified solely by a timeout. Failed/Cancelled orders use a new key for a fresh checkout.</tspan></text>
+<text x="35" y="982" text-anchor="start" font-size="13" font-weight="400"><tspan x="35" dy="0">CZone | OOAD 120751 | 05a-order-states | 9 November 2026</tspan></text>
+</g></svg>

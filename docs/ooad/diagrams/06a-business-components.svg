@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1550" height="1170" viewBox="0 0 1550 1170"><defs><marker id="arrow" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#334155" stroke-width="1.5"/></marker><marker id="triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="white" stroke="#334155" stroke-width="1.4"/></marker><marker id="diamond" viewBox="0 0 16 12" markerWidth="16" markerHeight="12" refX="0" refY="6" orient="auto"><path d="M0 6 L8 0 L16 6 L8 12 Z" fill="#17212b"/></marker></defs><rect width="100%" height="100%" fill="white"/><g fill="#17212b" font-family="Arial, sans-serif">
+<text x="35" y="42" text-anchor="start" font-size="25" font-weight="700"><tspan x="35" dy="0">Business components and owned data</tspan></text>
+<polyline points="390,155 600,155" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+<polyline points="650,220 650,270 235,270 235,440" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="775,220 775,440" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="950,185 1315,185 1315,440" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="1140,500 950,500" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="1315,560 1315,735 235,735 235,560" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="130,560 130,870" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="775,560 775,870" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="1420,560 1420,870" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<rect x="60" y="110" width="330" height="90" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="225" y="149.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="225" dy="0">«client»</tspan><tspan x="225" dy="23">Staff web browser</tspan></text>
+<rect x="600" y="110" width="350" height="110" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="775" y="148" text-anchor="middle" font-size="17" font-weight="400"><tspan x="775" dy="0">«component» CZone.Web</tspan><tspan x="775" dy="23">Razor MVC + API client</tspan><tspan x="775" dy="23">server session / antiforgery</tspan></text>
+<rect x="60" y="440" width="350" height="120" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="235" y="483" text-anchor="middle" font-size="17" font-weight="400"><tspan x="235" dy="0">«component» Identity API</tspan><tspan x="235" dy="23">Accounts, roles, password recovery</tspan><tspan x="235" dy="23">signed user / machine tokens</tspan></text>
+<rect x="600" y="440" width="350" height="120" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="775" y="483" text-anchor="middle" font-size="17" font-weight="400"><tspan x="775" dy="0">«component» Inventory API</tspan><tspan x="775" dy="23">Catalog, images, stock, reservations</tspan><tspan x="775" dy="23">expiry worker</tspan></text>
+<rect x="1140" y="440" width="350" height="120" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1315" y="483" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1315" dy="0">«component» Orders API</tspan><tspan x="1315" dy="23">Checkout, payments, sales, receipts</tspan><tspan x="1315" dy="23">reconciliation worker</tspan></text>
+<rect x="60" y="870" width="350" height="90" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="235" y="909.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="235" dy="0">«database» CZoneIdentityDb</tspan><tspan x="235" dy="23">identity schema</tspan></text>
+<rect x="600" y="870" width="350" height="90" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="775" y="909.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="775" dy="0">«database» CZoneInventoryDb</tspan><tspan x="775" dy="23">inventory schema</tspan></text>
+<rect x="1140" y="870" width="350" height="90" rx="0" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1315" y="909.5" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1315" dy="0">«database» CZoneOrdersDb</tspan><tspan x="1315" dy="23">orders schema</tspan></text>
+<text x="490" y="135" text-anchor="middle" font-size="17" font-weight="400"><tspan x="490" dy="0">HTTPS + cookie</tspan></text>
+<text x="400" y="250" text-anchor="middle" font-size="17" font-weight="400"><tspan x="400" dy="0">HTTPS / accounts</tspan></text>
+<text x="900" y="340" text-anchor="middle" font-size="17" font-weight="400"><tspan x="900" dy="0">HTTPS / catalog</tspan></text>
+<text x="1410" y="300" text-anchor="middle" font-size="15" font-weight="400"><tspan x="1410" dy="0">HTTPS / sales</tspan></text>
+<text x="1040" y="455" text-anchor="middle" font-size="15" font-weight="400"><tspan x="1040" dy="0">reserve / inspect</tspan><tspan x="1040" dy="23">commit / release</tspan></text>
+<text x="750" y="710" text-anchor="middle" font-size="17" font-weight="400"><tspan x="750" dy="0">HTTPS: acquire scoped machine token from Identity</tspan></text>
+<text x="255" y="820" text-anchor="middle" font-size="17" font-weight="400"><tspan x="255" dy="0">EF / SQL TLS</tspan></text>
+<text x="900" y="820" text-anchor="middle" font-size="17" font-weight="400"><tspan x="900" dy="0">EF / SQL TLS</tspan></text>
+<text x="1280" y="820" text-anchor="middle" font-size="17" font-weight="400"><tspan x="1280" dy="0">EF / SQL TLS</tspan></text>
+<text x="60" y="1030" text-anchor="start" font-size="17" font-weight="400"><tspan x="60" dy="0">Dependencies point from caller to provider. Each API uses its own restricted SQL identity; MVC has no business SQL.</tspan><tspan x="60" dy="23">CZone.Contracts supplies DTOs and role names. Shared source supplies hosting/telemetry helpers, not a shared business DbContext.</tspan><tspan x="60" dy="23">Product/user references across services are identifiers and snapshots. No cross-database foreign keys or joins.</tspan></text>
+<text x="35" y="1152" text-anchor="start" font-size="13" font-weight="400"><tspan x="35" dy="0">CZone | OOAD 120751 | 06a-business-components | 9 November 2026</tspan></text>
+</g></svg>

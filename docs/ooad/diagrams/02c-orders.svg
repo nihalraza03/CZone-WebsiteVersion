@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1330" viewBox="0 0 1600 1330"><defs><marker id="arrow" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#334155" stroke-width="1.5"/></marker><marker id="triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="white" stroke="#334155" stroke-width="1.4"/></marker><marker id="diamond" viewBox="0 0 16 12" markerWidth="16" markerHeight="12" refX="0" refY="6" orient="auto"><path d="M0 6 L8 0 L16 6 L8 12 Z" fill="#17212b"/></marker></defs><rect width="100%" height="100%" fill="white"/><g fill="#17212b" font-family="Arial, sans-serif">
+<text x="35" y="42" text-anchor="start" font-size="25" font-weight="700"><tspan x="35" dy="0">Orders design classes and collaborators</tspan></text>
+<polyline points="490,190 620,190" fill="none" stroke="#334155" stroke-width="1.4" marker-start="url(#diamond)"/>
+<polyline points="275,110 275,75 1345,75 1345,110" fill="none" stroke="#334155" stroke-width="1.4" marker-start="url(#diamond)"/>
+<polyline points="275,570 275,370" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="620,650 545,650 545,350 490,350" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="1345,570 1345,301" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="820,950 820,715" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="1020,690 1090,690 1090,1020 1150,1020" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="275,761 275,950" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<rect x="60" y="110" width="430" height="260" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="275" y="137" text-anchor="middle" font-size="18" font-weight="700"><tspan x="275" dy="0">Order</tspan></text>
+<path d="M60 150 H490 M60 325 H490" fill="none" stroke="#334155"/>
+<text x="72" y="174" text-anchor="start" font-size="16" font-weight="400"><tspan x="72" dy="0">+ Id, CreatedByUserId: Guid</tspan><tspan x="72" dy="23">+ CustomerName: string</tspan><tspan x="72" dy="23">+ PhoneCiphertext, PhoneNonce: byte[]</tspan><tspan x="72" dy="23">+ PhoneTag: byte[]; PhoneKeyId: string</tspan><tspan x="72" dy="23">+ State, Intent, CartJson: string</tspan><tspan x="72" dy="23">+ GrandTotal, PaidAmount: decimal</tspan><tspan x="72" dy="23">+ Items: List&lt;OrderItem&gt;; Version: byte[]</tspan></text>
+<text x="72" y="349" text-anchor="start" font-size="16" font-weight="400"></text>
+<rect x="620" y="110" width="400" height="191" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="820" y="137" text-anchor="middle" font-size="18" font-weight="700"><tspan x="820" dy="0">OrderItem</tspan></text>
+<path d="M620 150 H1020 M620 256 H1020" fill="none" stroke="#334155"/>
+<text x="632" y="174" text-anchor="start" font-size="16" font-weight="400"><tspan x="632" dy="0">+ OrderId, ProductId: Guid</tspan><tspan x="632" dy="23">+ Sku, Name: string</tspan><tspan x="632" dy="23">+ Quantity: int</tspan><tspan x="632" dy="23">+ UnitPrice, LineTotal: decimal</tspan></text>
+<text x="632" y="280" text-anchor="start" font-size="16" font-weight="400"></text>
+<rect x="1150" y="110" width="390" height="191" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1345" y="137" text-anchor="middle" font-size="18" font-weight="700"><tspan x="1345" dy="0">Payment</tspan></text>
+<path d="M1150 150 H1540 M1150 256 H1540" fill="none" stroke="#334155"/>
+<text x="1162" y="174" text-anchor="start" font-size="16" font-weight="400"><tspan x="1162" dy="0">+ Id, OrderId, IdempotencyKey: Guid</tspan><tspan x="1162" dy="23">+ Amount: decimal; Kind: string</tspan><tspan x="1162" dy="23">+ RecordedByUserId: Guid</tspan><tspan x="1162" dy="23">+ OccurredAtUtc: DateTimeOffset</tspan></text>
+<text x="1162" y="280" text-anchor="start" font-size="16" font-weight="400"></text>
+<rect x="60" y="570" width="430" height="191" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="275" y="597" text-anchor="middle" font-size="18" font-weight="700"><tspan x="275" dy="0">CheckoutService</tspan></text>
+<path d="M60 610 H490 M60 670 H490" fill="none" stroke="#334155"/>
+<text x="72" y="634" text-anchor="start" font-size="16" font-weight="400"><tspan x="72" dy="0">- database: OrdersDbContext</tspan><tspan x="72" dy="23">- phones: PhoneCipher</tspan></text>
+<text x="72" y="694" text-anchor="start" font-size="16" font-weight="400"><tspan x="72" dy="0">+ AcceptAsync(...): Task&lt;(Guid, bool)&gt;</tspan><tspan x="72" dy="23">+ StatusAsync(...): Task&lt;OrderStatusDto&gt;</tspan><tspan x="72" dy="23">+ CancelAsync(...): Task&lt;OrderStatusDto&gt;</tspan></text>
+<rect x="620" y="570" width="400" height="145" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="820" y="597" text-anchor="middle" font-size="18" font-weight="700"><tspan x="820" dy="0">OrderWorkflow</tspan></text>
+<path d="M620 610 H1020 M620 670 H1020" fill="none" stroke="#334155"/>
+<text x="632" y="634" text-anchor="start" font-size="16" font-weight="400"><tspan x="632" dy="0">- database: OrdersDbContext</tspan><tspan x="632" dy="23">- inventory: InventoryClient</tspan></text>
+<text x="632" y="694" text-anchor="start" font-size="16" font-weight="400"><tspan x="632" dy="0">+ AdvanceAsync(...): Task</tspan></text>
+<rect x="1150" y="570" width="390" height="168" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1345" y="597" text-anchor="middle" font-size="18" font-weight="700"><tspan x="1345" dy="0">OrderHistoryService</tspan></text>
+<path d="M1150 610 H1540 M1150 670 H1540" fill="none" stroke="#334155"/>
+<text x="1162" y="634" text-anchor="start" font-size="16" font-weight="400"><tspan x="1162" dy="0">- database: OrdersDbContext</tspan><tspan x="1162" dy="23">- checkout: CheckoutService</tspan></text>
+<text x="1162" y="694" text-anchor="start" font-size="16" font-weight="400"><tspan x="1162" dy="0">+ PayAsync(...): Task&lt;PaymentDto&gt;</tspan><tspan x="1162" dy="23">+ ReceiptAsync(...): Task&lt;ReceiptDto&gt;</tspan></text>
+<rect x="620" y="950" width="400" height="122" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="820" y="977" text-anchor="middle" font-size="18" font-weight="700"><tspan x="820" dy="0">CheckoutWorker</tspan></text>
+<path d="M620 990 H1020 M620 1027 H1020" fill="none" stroke="#334155"/>
+<text x="632" y="1014" text-anchor="start" font-size="16" font-weight="400"><tspan x="632" dy="0">- scopes: IServiceScopeFactory</tspan></text>
+<text x="632" y="1051" text-anchor="start" font-size="16" font-weight="400"><tspan x="632" dy="0"># ExecuteAsync(token): Task</tspan></text>
+<rect x="1150" y="950" width="390" height="122" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1345" y="977" text-anchor="middle" font-size="18" font-weight="700"><tspan x="1345" dy="0">InventoryClient</tspan></text>
+<path d="M1150 990 H1540 M1150 1027 H1540" fill="none" stroke="#334155"/>
+<text x="1162" y="1014" text-anchor="start" font-size="16" font-weight="400"><tspan x="1162" dy="0">- clients: IHttpClientFactory</tspan></text>
+<text x="1162" y="1051" text-anchor="start" font-size="16" font-weight="400"><tspan x="1162" dy="0">+ CallAsync(...): Task&lt;ReservationDto&gt;</tspan></text>
+<rect x="60" y="950" width="430" height="168" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="275" y="977" text-anchor="middle" font-size="18" font-weight="700"><tspan x="275" dy="0">CheckoutRules {static}</tspan></text>
+<path d="M60 990 H490 M60 1027 H490" fill="none" stroke="#334155"/>
+<text x="72" y="1014" text-anchor="start" font-size="16" font-weight="400"><tspan x="72" dy="0">+ MaxMoney: decimal</tspan></text>
+<text x="72" y="1051" text-anchor="start" font-size="16" font-weight="400"><tspan x="72" dy="0">+ Normalize(...): CheckoutRequest</tspan><tspan x="72" dy="23">+ Money(value): decimal</tspan><tspan x="72" dy="23">+ Totals(...): (decimal, decimal)</tspan></text>
+<text x="510" y="166" text-anchor="middle" font-size="16" font-weight="400"><tspan x="510" dy="0">1</tspan></text>
+<text x="595" y="166" text-anchor="middle" font-size="16" font-weight="400"><tspan x="595" dy="0">0..*</tspan></text>
+<text x="1080" y="95" text-anchor="middle" font-size="16" font-weight="400"><tspan x="1080" dy="0">1 Order owns 0..* Payments</tspan></text>
+<text x="60" y="1210" text-anchor="start" font-size="17" font-weight="400"><tspan x="60" dy="0">Confirming/Confirmed Orders require 1..* item snapshots. Initial Pending Orders may have none.</tspan><tspan x="60" dy="23">OrderItem.ProductId and actor identifiers are logical references, not cross-service foreign keys.</tspan><tspan x="60" dy="23">CheckoutWorker extends BackgroundService. Classes show selected members; signatures abbreviate parameters.</tspan></text>
+<text x="35" y="1312" text-anchor="start" font-size="13" font-weight="400"><tspan x="35" dy="0">CZone | OOAD 120751 | 02c-orders | 9 November 2026</tspan></text>
+</g></svg>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100"><defs><marker id="arrow" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#334155" stroke-width="1.5"/></marker><marker id="triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M1 1 L13 7 L1 13 Z" fill="white" stroke="#334155" stroke-width="1.4"/></marker><marker id="diamond" viewBox="0 0 16 12" markerWidth="16" markerHeight="12" refX="0" refY="6" orient="auto"><path d="M0 6 L8 0 L16 6 L8 12 Z" fill="#17212b"/></marker></defs><rect width="100%" height="100%" fill="white"/><g fill="#17212b" font-family="Arial, sans-serif">
+<text x="35" y="42" text-anchor="start" font-size="25" font-weight="700"><tspan x="35" dy="0">Identity and MVC abstractions</tspan></text>
+<polyline points="290,450 290,255" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#triangle)"/>
+<polyline points="835,900 835,748" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#triangle)"/>
+<polyline points="620,255 560,255 560,510 500,510" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<polyline points="500,565 1100,565 1100,200 1180,200" fill="none" stroke="#334155" stroke-width="1.4"/>
+<polyline points="1050,300 1120,300 1120,530 1180,530" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<rect x="80" y="110" width="420" height="145" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="290" y="137" text-anchor="middle" font-size="18" font-weight="700"><tspan x="290" dy="0">IdentityUser&lt;Guid&gt; {framework}</tspan></text>
+<path d="M80 150 H500 M80 210 H500" fill="none" stroke="#334155"/>
+<text x="92" y="174" text-anchor="start" font-size="16" font-weight="400"><tspan x="92" dy="0">+ Id, UserName, Email</tspan><tspan x="92" dy="23">+ PasswordHash, SecurityStamp</tspan></text>
+<text x="92" y="234" text-anchor="start" font-size="16" font-weight="400"><tspan x="92" dy="0">Identity account base type</tspan></text>
+<rect x="80" y="450" width="420" height="145" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="290" y="477" text-anchor="middle" font-size="18" font-weight="700"><tspan x="290" dy="0">StaffUser</tspan></text>
+<path d="M80 490 H500 M80 550 H500" fill="none" stroke="#334155"/>
+<text x="92" y="514" text-anchor="start" font-size="16" font-weight="400"><tspan x="92" dy="0">+ IsActive: bool</tspan><tspan x="92" dy="23">+ CreatedAtUtc: DateTimeOffset</tspan></text>
+<text x="92" y="574" text-anchor="start" font-size="16" font-weight="400"></text>
+<rect x="620" y="110" width="430" height="214" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="835" y="137" text-anchor="middle" font-size="18" font-weight="700"><tspan x="835" dy="0">AccountService</tspan></text>
+<path d="M620 150 H1050 M620 210 H1050" fill="none" stroke="#334155"/>
+<text x="632" y="174" text-anchor="start" font-size="16" font-weight="400"><tspan x="632" dy="0">- users: UserManager&lt;StaffUser&gt;</tspan><tspan x="632" dy="23">- tokens: TokenIssuer</tspan></text>
+<text x="632" y="234" text-anchor="start" font-size="16" font-weight="400"><tspan x="632" dy="0">+ LoginAsync(...): Task&lt;AccessTokenResponse&gt;</tspan><tspan x="632" dy="23">+ CreateAsync(...): Task&lt;StaffProfile&gt;</tspan><tspan x="632" dy="23">+ UpdateAsync(...): Task&lt;StaffProfile&gt;</tspan><tspan x="632" dy="23">+ ResetPasswordAsync(...): Task</tspan></text>
+<rect x="1180" y="110" width="350" height="122" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1355" y="137" text-anchor="middle" font-size="18" font-weight="700"><tspan x="1355" dy="0">IdentityRole&lt;Guid&gt; {framework}</tspan></text>
+<path d="M1180 150 H1530 M1180 187 H1530" fill="none" stroke="#334155"/>
+<text x="1192" y="174" text-anchor="start" font-size="16" font-weight="400"><tspan x="1192" dy="0">+ Id, Name, NormalizedName</tspan></text>
+<text x="1192" y="211" text-anchor="start" font-size="16" font-weight="400"><tspan x="1192" dy="0">Assigned through user-role membership</tspan></text>
+<rect x="620" y="580" width="430" height="168" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="835" y="607" text-anchor="middle" font-size="18" font-weight="700"><tspan x="835" dy="0">ITicketStore {interface}</tspan></text>
+<path d="M620 620 H1050 M620 634 H1050" fill="none" stroke="#334155"/>
+<text x="632" y="644" text-anchor="start" font-size="16" font-weight="400"></text>
+<text x="632" y="658" text-anchor="start" font-size="16" font-weight="400"><tspan x="632" dy="0">+ StoreAsync(ticket): Task&lt;string&gt;</tspan><tspan x="632" dy="23">+ RetrieveAsync(key)</tspan><tspan x="632" dy="23">+ RenewAsync(key, ticket): Task</tspan><tspan x="632" dy="23">+ RemoveAsync(key): Task</tspan></text>
+<rect x="620" y="900" width="430" height="122" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="835" y="927" text-anchor="middle" font-size="18" font-weight="700"><tspan x="835" dy="0">ServerTicketStore</tspan></text>
+<path d="M620 940 H1050 M620 977 H1050" fill="none" stroke="#334155"/>
+<text x="632" y="964" text-anchor="start" font-size="16" font-weight="400"><tspan x="632" dy="0">- cache: IMemoryCache</tspan></text>
+<text x="632" y="1001" text-anchor="start" font-size="16" font-weight="400"><tspan x="632" dy="0">Implements ITicketStore operations</tspan></text>
+<rect x="1180" y="480" width="350" height="168" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="1355" y="507" text-anchor="middle" font-size="18" font-weight="700"><tspan x="1355" dy="0">ServiceClient</tspan></text>
+<path d="M1180 520 H1530 M1180 603 H1530" fill="none" stroke="#334155"/>
+<text x="1192" y="544" text-anchor="start" font-size="16" font-weight="400"><tspan x="1192" dy="0">+ ClientId: string</tspan><tspan x="1192" dy="23">+ CredentialHash: string</tspan><tspan x="1192" dy="23">+ Scope: string; IsActive: bool</tspan></text>
+<text x="1192" y="627" text-anchor="start" font-size="16" font-weight="400"></text>
+<rect x="80" y="850" width="420" height="122" fill="white" stroke="#334155" stroke-width="1.4"/>
+<text x="290" y="877" text-anchor="middle" font-size="18" font-weight="700"><tspan x="290" dy="0">CZoneApiClient</tspan></text>
+<path d="M80 890 H500 M80 927 H500" fill="none" stroke="#334155"/>
+<text x="92" y="914" text-anchor="start" font-size="16" font-weight="400"><tspan x="92" dy="0">MVC HTTP boundary</tspan></text>
+<text x="92" y="951" text-anchor="start" font-size="16" font-weight="400"><tspan x="92" dy="0">+ SendAsync&lt;T&gt;(...): Task&lt;ApiResponse&lt;T&gt;&gt;</tspan></text>
+<text x="1270" y="420" text-anchor="middle" font-size="16" font-weight="400"><tspan x="1270" dy="0">0..* users</tspan><tspan x="1270" dy="23">0..* roles</tspan></text>
+<text x="300" y="720" text-anchor="middle" font-size="16" font-weight="400"><tspan x="300" dy="0">Roles are permissions, not subclasses.</tspan><tspan x="300" dy="23">StaffUser inheritance is framework reuse.</tspan></text>
+<text x="60" y="1060" text-anchor="start" font-size="17" font-weight="400"><tspan x="60" dy="0">Selected design members. Authentication middleware calls ITicketStore polymorphically; tokens stay on the MVC server.</tspan></text>
+<text x="1120" y="810" text-anchor="middle" font-size="15" font-weight="400"><tspan x="1120" dy="0">RetrieveAsync returns Task&lt;AuthenticationTicket?&gt;.</tspan></text>
+<text x="35" y="1082" text-anchor="start" font-size="13" font-weight="400"><tspan x="35" dy="0">CZone | OOAD 120751 | 02d-identity-web | 9 November 2026</tspan></text>
+</g></svg>
