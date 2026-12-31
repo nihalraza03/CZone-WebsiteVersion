@@ -17,7 +17,8 @@ public sealed class DatabaseHealthCheck<TContext>(IServiceScopeFactory scopeFact
             await database.Database.ExecuteSqlRawAsync(sql, cancellationToken);
             return HealthCheckResult.Healthy();
         }
-        catch (Exception exception) when (exception is Microsoft.Data.SqlClient.SqlException or InvalidOperationException)
+        // A check that runs out of time is also "not ready". The next check runs a few seconds later.
+        catch (Exception exception) when (exception is Microsoft.Data.SqlClient.SqlException or InvalidOperationException or OperationCanceledException)
         {
             return HealthCheckResult.Unhealthy();
         }

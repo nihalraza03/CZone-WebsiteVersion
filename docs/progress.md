@@ -1,6 +1,6 @@
 # Milestones and current status
 
-Last updated: **31 December 2026**
+Last updated: **1 January 2027**
 
 All four P&DC requirement areas are implemented. The work left is final checks and optional extras.
 
@@ -21,10 +21,8 @@ This numbering replaces the older one. In the history files, "V1.2-M1" and "M2" 
 
 ## Remaining work
 
-- [ ] Rehearse the full demo with Docker running, using the [demonstration guide](demo-operations.md).
-- [ ] Install the [.NET Runtime](https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.16/dotnet-runtime-10.0.16-win-x64.exe) 10.0.16. The matching ASP.NET Core Runtime is already installed, but CZone does not start until both are.
 - [ ] Rebuild the source archives with `scripts/New-SourceArchive.ps1` before sharing. The 6 November archives do not include the latest work.
-- [ ] Record a full Visual Studio run, with and without debugging, including stopping all four apps and the versions used (AT-27).
+- [ ] Finish the Visual Studio record (AT-27): start with debugging (F5) once more and confirm it no longer pauses on a slow database check, then note how all four apps were stopped and the versions used.
 - [ ] Optional: recover existing encrypted data under another Windows user or PC (AT-26).
 - [ ] Optional: M8 public hosting.
 
@@ -32,11 +30,13 @@ This numbering replaces the older one. In the history files, "V1.2-M1" and "M2" 
 
 | Date | Check | Result |
 | --- | --- | --- |
+| 1 Jan 2027 | Demo rehearsal with Docker: checkout trace, Inventory outage, alert and recovery | Passed, reported by the owner |
+| 1 Jan 2027 | Visual Studio run | Without debugging: sign-in, paid order and System health worked, reported by the owner. With debugging: paused on a timed-out database check. Fixed; not yet retried with F5. |
 | 31 Dec 2026 | Restore, Debug build and vulnerability scan | Passed: 0 warnings, no known vulnerable packages |
-| 31 Dec 2026 | Milestone 2, 3 and 4 suites | Passed. |
+| 1 Jan 2027 | Milestone 2, 3 and 4 suites and instrumentation, after the health check fix | Passed. |
 | 31 Dec 2026 | Interface checks (`Test-UiRedesign.ps1`) | Passed: 69 page and screen-size cases, with the monitoring tools on and off. Earlier runs failed because Edge pauses hidden pages when the screen is off; the test now handles this. |
 | 31 Dec 2026 | Live monitoring (`Test-LiveOperations.ps1`) | Passed: checkout trace, metrics, System health page, and API and database outages with alert and resolved emails |
-| 31 Dec 2026 | API reference, instrumentation and publish checks | Passed. |
+| 31 Dec 2026 | API reference and publish checks | Passed. |
 | 31 Dec 2026 | GitHub Actions on `main` (`5af8611`) | Passed, reported by the owner |
 | Oct–Nov 2026 | SQL, browser, monitoring, recovery and load suites | Passed within their recorded scope; see [rubric-evidence.md](rubric-evidence.md) |
 
