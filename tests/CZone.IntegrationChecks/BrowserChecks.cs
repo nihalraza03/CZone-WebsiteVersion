@@ -40,6 +40,7 @@ public static class BrowserChecks
             await socket.ConnectAsync(new Uri(tab.RootElement.GetProperty("webSocketDebuggerUrl").GetString()!), deadline.Token);
             var client = new BrowserProtocol(socket, deadline.Token);
             await client.Call("Page.enable");
+            await client.Call("Emulation.setFocusEmulationEnabled", new { enabled = true }); // Otherwise Edge hides the page when the screen is off or locked.
             foreach (var width in new[] { 390, 768, 1366 })
             {
                 await client.Viewport(width);
@@ -102,7 +103,22 @@ public static class BrowserChecks
             if(reports) await ReportScenarioAsync(client,credentials,outputDirectory);
             if(usability) await AccountReviewAsync(client,credentials,outputDirectory);
         }
-        finally { if (!browser.HasExited) browser.Kill(entireProcessTree: true); }
+        finally
+        {
+            if (!browser.HasExited) browser.Kill(entireProcessTree: true);
+            await DeleteProfileAsync(profile);
+        }
+    }
+
+    // An Edge profile can reach hundreds of MB. Edge may hold its files briefly after it is stopped.
+    private static async Task DeleteProfileAsync(string profile)
+    {
+        for (var attempt = 0; attempt < 20; attempt++)
+        {
+            try { Directory.Delete(profile, recursive: true); return; }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { await Task.Delay(250); }
+        }
+        Console.WriteLine("NOTE the temporary Edge profile could not be deleted: " + profile);
     }
 
     private static async Task InventoryUsabilityScenarioAsync(BrowserProtocol browser, string output, CZone.Contracts.ProductDto product)
@@ -485,13 +501,27 @@ public static class BrowserChecks
         await CheckPasswordVisibilityAsync(browser, "CurrentPassword");
         await CheckPasswordVisibilityAsync(browser, "NewPassword");
         foreach (var width in new[] { 390, 768, 1366 })
-        foreach (var page in new[] { ("staff", "/Staff"), ("stock-report", "/Reports/Stock"), ("audit", "/Audit"), ("order-history", "/Orders"), ("staff-create", "/Staff/Create") })
+        foreach (var page in new[] { ("staff", "/Staff"), ("stock-report", "/Reports/Stock"), ("audit", "/Audit"), ("order-history", "/Orders"), ("system-health", "/SystemHealth"), ("staff-create", "/Staff/Create") })
         {
             await browser.Viewport(width);
             await browser.Navigate(page.Item2);
             await CheckPage(browser, output, page.Item1, width);
         }
         await CheckPasswordVisibilityAsync(browser, "Password");
+        await browser.Navigate("/SystemHealth");
+        await WaitFor(browser, "!document.querySelector('#health-updates').hidden", "System health update control was not enabled.");
+        Require(!(await browser.Evaluate("document.hidden")).GetBoolean(), "The test browser is hidden, so System health correctly pauses its updates.");
+        var firstCheck = (await browser.Evaluate("document.querySelector('#health-latest time').dateTime")).GetString()!;
+        await browser.Evaluate("document.querySelector('#health-updates').click();document.querySelector('#health-updates').click();true");
+        await WaitFor(browser, "document.querySelector('#health-latest time').dateTime!==" + JsonSerializer.Serialize(firstCheck), "System health did not update without a page reload.");
+        Require((await browser.Evaluate("document.querySelectorAll('#health-latest .text-bg-success').length>=4 && document.querySelector('#health-latest .store-summary dd').textContent==='4 of 4' && !document.querySelector('#health-latest .alert')")).GetBoolean(), "System health did not report four running services.");
+        await browser.Call("Network.enable");
+        await browser.Call("Network.setBlockedURLs", new { urls = new[] { "*/SystemHealth/Latest*" } });
+        await browser.Evaluate("document.querySelector('#health-updates').click();document.querySelector('#health-updates').click();true");
+        await WaitFor(browser, "!!document.querySelector('[data-health-stale]')", "System health did not warn about a lost update.");
+        await browser.Call("Network.setBlockedURLs", new { urls = Array.Empty<string>() });
+        await WaitFor(browser, "!document.querySelector('[data-health-stale]') && document.querySelector('#health-updates').getAttribute('aria-pressed')==='false'", "System health did not recover by itself after a lost update.", 150);
+        await browser.Call("Network.disable");
         await SignOut(browser);
         foreach (var role in new[] { ("cashier", "Seed:CashierPassword"), ("inventory", "Seed:InventoryPassword") })
         {
@@ -503,6 +533,9 @@ public static class BrowserChecks
             await browser.Navigate("/");
             Require((await browser.Evaluate("!document.querySelector('.milestone-list') && document.querySelectorAll('.quick-actions a').length>0")).GetBoolean(), "Dashboard still shows implementation milestones or lacks role actions.");
             await CheckPage(browser, output, role.Item1 + "-overview", 1366);
+            Require((await browser.Evaluate("!document.querySelector('.sidebar a[href=\"/SystemHealth\"]')")).GetBoolean(), "System health link is shown to a non-Admin role.");
+            await browser.Navigate("/SystemHealth", "/Account/AccessDenied");
+            await browser.Navigate("/SystemHealth/Latest", "/Account/AccessDenied");
             await SignOut(browser);
         }
         foreach (var width in new[] { 390, 768, 1366 })
@@ -528,7 +561,7 @@ public static class BrowserChecks
         await WaitFor(browser, "!!document.querySelector('.validation-summary-errors') && document.activeElement.classList.contains('validation-summary-errors')", "Reset validation did not receive focus.");
         Require((await browser.Evaluate("document.querySelector('#NewPassword').value===''")).GetBoolean(), "Reset error echoed password input.");
         await CheckPage(browser, output, "reset-error", 390);
-        Pass("redesign: 66 page/viewport cases; sampled contrast/local assets, workspace and focused-account keyboard navigation, three-role controls, inventory filters/links, staff/report/audit layouts, password visibility and safe account validation; no order/stock/password changes");
+        Pass("redesign: 69 page/viewport cases; Admin-only self-updating system health; sampled contrast/local assets, workspace and focused-account keyboard navigation, three-role controls, inventory filters/links, staff/report/audit layouts, password visibility and safe account validation; no order/stock/password changes");
     }
 
     private static async Task CheckPasswordVisibilityAsync(BrowserProtocol browser, string id)
@@ -581,16 +614,15 @@ public static class BrowserChecks
                 return;
             }
             await browser.Evaluate("document.querySelector('[aria-label=\"Open navigation\"]').click(); true");
-            await Task.Delay(400);
-            Require((await browser.Evaluate("document.querySelector('#navigation').classList.contains('show') && document.activeElement.id === 'navigation'")).GetBoolean(), "Mobile navigation did not open/focus.");
-            await browser.Key("Escape", 27); await Task.Delay(400);
-            Require((await browser.Evaluate("!document.querySelector('#navigation').classList.contains('show') && document.activeElement.getAttribute('aria-label') === 'Open navigation'")).GetBoolean(), "Mobile navigation did not close/restore focus.");
+            await WaitFor(browser, "document.querySelector('#navigation').classList.contains('show') && document.activeElement.id === 'navigation'", "Mobile navigation did not open/focus.");
+            await browser.Key("Escape", 27);
+            await WaitFor(browser, "!document.querySelector('#navigation').classList.contains('show') && document.activeElement.getAttribute('aria-label') === 'Open navigation'", "Mobile navigation did not close/restore focus.");
         }
     }
 
-    private static async Task WaitFor(BrowserProtocol browser, string expression, string label)
+    private static async Task WaitFor(BrowserProtocol browser, string expression, string label, int attempts=100)
     {
-        for (var attempt=0;attempt<100;attempt++)
+        for (var attempt=0;attempt<attempts;attempt++)
         {
             try { if ((await browser.Evaluate(expression)).GetBoolean()) return; } catch (CheckFailure) { }
             await Task.Delay(100);
@@ -654,7 +686,14 @@ internal sealed class BrowserProtocol(ClientWebSocket socket, CancellationToken 
         while (true)
         {
             using var message = new MemoryStream(); WebSocketReceiveResult received;
-            do { received = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken); message.Write(buffer, 0, received.Count); } while (!received.EndOfMessage);
+            do
+            {
+                var receive = socket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
+                // With the screen off, Edge can leave a screenshot waiting a minute for a new frame. Bringing the page forward draws one.
+                while (method == "Page.captureScreenshot" && await Task.WhenAny(receive, Task.Delay(2000, cancellationToken)) != receive)
+                    await socket.SendAsync(JsonSerializer.SerializeToUtf8Bytes(new { id = ++sequence, method = "Page.bringToFront" }), WebSocketMessageType.Text, true, cancellationToken);
+                received = await receive; message.Write(buffer, 0, received.Count);
+            } while (!received.EndOfMessage);
             using var json = JsonDocument.Parse(message.ToArray());
             if (!json.RootElement.TryGetProperty("id", out var actual) || actual.GetInt32() != id) continue;
             if (json.RootElement.TryGetProperty("error", out _)) throw new CheckFailure("Browser protocol command failed: " + method);

@@ -1,0 +1,14 @@
+@model SystemHealthViewModel
+@{ ViewData["Title"] = "System health"; }
+<div class="page-heading">
+    <div>
+        <h1>System health</h1>
+        <p class="text-secondary mb-0">Whether each service is running, how fast it responds and what needs attention.</p>
+    </div>
+    <button type="button" class="btn btn-outline-secondary" id="health-updates" aria-pressed="false" hidden>Pause updates</button>
+</div>
+<div id="health-latest" data-url="@Url.Action("Latest")">
+    <partial name="_Latest" model="Model" />
+</div>
+<p class="visually-hidden" id="health-message" role="status"></p>
+@section Scripts { <script src="~/js/system-health.js" asp-append-version="true"></script> }

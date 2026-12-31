@@ -1,0 +1,106 @@
+@model SystemHealthViewModel
+@functions {
+    static string Time(DateTimeOffset value) => TimeZoneInfo.ConvertTimeBySystemTimeZoneId(value, "Asia/Karachi").ToString("dd MMM, HH:mm:ss");
+    static string Duration(double? seconds) => seconds is not double value ? "—" : value < 1 ? $"{value * 1000:N0} ms" : $"{value:N2} s";
+}
+@{
+    var down = Model.Services.Count(service => !service.Live);
+    var breached = Model.Alerts.Count(alert => alert.State == AlertState.Breached);
+    var rate = Model.Services.Any(service => service.RequestsPerSecond is not null) ? Model.Services.Sum(service => service.RequestsPerSecond ?? 0).ToString("N1") : "—";
+}
+@if (!Model.MetricsAvailable)
+{
+    <div class="notice mb-4" role="note"><i class="bi bi-info-circle" aria-hidden="true"></i><div><strong>Monitoring tools are not running</strong><p class="mb-0">Service and database status below is live. To see speed, errors and traces, start Docker monitoring using docs/monitoring-setup.md.</p></div></div>
+}
+else if (!Model.AppsReporting)
+{
+    <div class="notice mb-4" role="note"><i class="bi bi-info-circle" aria-hidden="true"></i><div><strong>The tools are running, but CZone is not sending data</strong><p class="mb-0">If you just started, wait 20 seconds. Otherwise stop the apps and start them again with the -WithObservability option.</p></div></div>
+}
+<dl class="store-summary">
+    <div><dt>Services running</dt><dd>@(Model.Services.Count - down) of @Model.Services.Count</dd><p>@(down == 0 ? "All answering" : "Check the table below")</p></div>
+    <div><dt>Alert conditions</dt><dd>@breached</dd><p>@(breached > 0 ? "Need attention now" : Model.MetricsAvailable ? "Nothing needs attention" : "Only database status checked")</p></div>
+    <div><dt>Requests per second</dt><dd>@rate</dd><p>All services, last minute</p></div>
+    <div><dt>Unfinished checkouts</dt><dd>@(Model.UnfinishedCheckouts?.ToString("N0") ?? "—")</dd><p>Being completed in the background</p></div>
+</dl>
+<section class="panel mb-4">
+    <div class="panel-heading"><div><h2>Services</h2><p>Speed and errors cover the last minute.</p></div></div>
+    <div class="table-responsive" role="region" aria-label="Services" tabindex="0">
+        <table class="table catalog-table mb-0">
+            <thead><tr><th scope="col">Service</th><th scope="col">Status</th><th scope="col">Database</th><th scope="col" class="text-end">Requests / s</th><th scope="col" class="text-end">Typical time</th><th scope="col" class="text-end">Slowest 5%</th><th scope="col" class="text-end">Errors</th></tr></thead>
+            <tbody>
+                @foreach (var service in Model.Services)
+                {
+                    <tr>
+                        <td><strong>@service.Name</strong></td>
+                        <td><span class="badge @(service.Live ? "text-bg-success" : "text-bg-danger")">@(service.Live ? "Running" : "Unreachable")</span></td>
+                        <td>@(service.Ready switch { true => "Ready", false => "Not ready", null => "Not used" })</td>
+                        <td class="money text-end">@(service.RequestsPerSecond?.ToString("N1") ?? "—")</td>
+                        <td class="money text-end">@Duration(service.TypicalSeconds)</td>
+                        <td class="money text-end">@Duration(service.SlowSeconds)</td>
+                        <td class="money text-end">@(service.ErrorFraction?.ToString("P1") ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="panel-footnote">Checked <time datetime="@Model.CheckedAt.ToString("O")">@Time(Model.CheckedAt) PKT</time>. A dash means no data, for example when there was no traffic.</div>
+</section>
+<div class="row g-4 mb-4">
+    <div class="col-xl-7">
+        <section class="panel h-100">
+            <div class="panel-heading"><div><h2>Alert conditions</h2><p>Grafana emails an alert if one lasts 30 seconds, or 2 minutes for errors and slow responses.</p></div></div>
+            <ul class="health-list">
+                @foreach (var alert in Model.Alerts)
+                {
+                    <li>
+                        <div><strong>@alert.Name</strong><small>@alert.Rule</small><small>@alert.Detail</small></div>
+                        <span class="badge @(alert.State switch { AlertState.Breached => "text-bg-danger", AlertState.Ok => "text-bg-success", _ => "text-bg-secondary" })">@(alert.State switch { AlertState.Breached => "Needs attention", AlertState.Ok => "OK", _ => "Unknown" })</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    </div>
+    <div class="col-xl-5">
+        <section class="panel h-100">
+            <div class="panel-heading"><div><h2>Latest alert emails</h2><p>Sent by Grafana and kept on this computer.</p></div></div>
+            @if (Model.AlertEmails is null) { <p class="health-empty">Mailpit is not running.</p> }
+            else if (Model.AlertEmails.Count == 0) { <p class="health-empty">No alert emails yet.</p> }
+            else
+            {
+                <ul class="health-list">
+                    @foreach (var email in Model.AlertEmails) { <li><div><strong class="text-break">@email.Subject</strong><small>@Time(email.ReceivedAt) PKT</small></div></li> }
+                </ul>
+            }
+        </section>
+    </div>
+</div>
+<section class="panel mb-4">
+    <div class="panel-heading"><div><h2>Recent checkout traces</h2><p>Each row follows one checkout through every service it used, over the last 24 hours.</p></div></div>
+    @if (Model.Traces is null) { <p class="health-empty">Jaeger is not running.</p> }
+    else if (Model.Traces.Count == 0) { <p class="health-empty">No checkouts traced yet. Create an order, then wait a few seconds.</p> }
+    else
+    {
+        <div class="table-responsive" role="region" aria-label="Recent checkout traces" tabindex="0">
+            <table class="table catalog-table mb-0">
+                <thead><tr><th scope="col">Started · Karachi</th><th scope="col">Path</th><th scope="col" class="text-end">Steps</th><th scope="col" class="text-end">Total time</th><th scope="col">Result</th><th scope="col">Trace</th></tr></thead>
+                <tbody>
+                    @foreach (var trace in Model.Traces)
+                    {
+                        <tr>
+                            <td class="money">@Time(trace.StartedAt)</td>
+                            <td>@string.Join(" → ", trace.Services)</td>
+                            <td class="money text-end">@trace.Steps</td>
+                            <td class="money text-end">@Duration(trace.Milliseconds / 1000)</td>
+                            <td>@(trace.Failed ? "Has errors" : "No errors")</td>
+                            <td><a href="@Model.JaegerUrl/trace/@trace.Id" target="_blank" rel="noopener" aria-label="Open trace @trace.Id[..8] in Jaeger">@trace.Id[..8]</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+@if (Model.MetricsAvailable)
+{
+    <p class="mb-0">Open the full tools: <a href="@Model.GrafanaUrl" target="_blank" rel="noopener">Grafana charts</a> · <a href="@Model.JaegerUrl" target="_blank" rel="noopener">Jaeger traces</a> · <a href="@Model.MailUrl" target="_blank" rel="noopener">Mailpit inbox</a></p>
+}

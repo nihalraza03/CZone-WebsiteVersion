@@ -56,6 +56,7 @@
                         {
                         <a class="nav-link @(controller=="Audit"?"active":"")" asp-controller="Audit" asp-action="Index"><i class="bi bi-journal-check" aria-hidden="true"></i>Audit records</a>
                         <a class="nav-link @(controller == "Staff" ? "active" : "")" asp-controller="Staff" asp-action="Index"><i class="bi bi-people" aria-hidden="true"></i>Staff &amp; access</a>
+                        <a class="nav-link @(controller == "SystemHealth" ? "active" : "")" aria-current="@(controller == "SystemHealth" ? "page" : null)" asp-controller="SystemHealth" asp-action="Index"><i class="bi bi-activity" aria-hidden="true"></i>System health</a>
                         }
                         @if (User.Identity?.IsAuthenticated == true)
                         {

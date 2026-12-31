@@ -4,6 +4,8 @@ This demonstrates separately running Windows applications and Linux monitoring c
 
 ## Start the demonstration
 
+For short setup steps, see [Turn on Docker monitoring](monitoring-setup.md). During the demo, open **System health** as Admin first: it shows service status, speed, errors, alert conditions and recent checkout traces on one page.
+
 UI walkthrough after the 6 November redesign: open **Inventory**, then **New order**. Find and add a product, enter synthetic customer details and set **Cash received · PKR** (zero or a partial amount leaves a balance due). Confirm once and let the status page follow the same order. In **Order history**, open its details, record any additional cash, then open **Receipt**; the receipt masks the mobile number and has a print action. **Reports → Sales & cash / Stock** uses real permitted figures. The full local workflow checks passed; print-media layout was reviewed, but a physical printer/paginated PDF was not tested.
 
 Open Docker Desktop, then use the repository's Windows PowerShell terminal:

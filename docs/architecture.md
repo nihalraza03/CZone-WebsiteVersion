@@ -1,6 +1,6 @@
 # Architecture and viva notes
 
-Current forward plan: [CZone Web v1.2](roadmap-v1.2.md). The owner selected inventory/catalog first, including safe deletion of unreferenced brands/categories, then workflow polish and remaining operational/release proof. Visual Studio is an additional development path; friend sharing uses a clean source RAR/ZIP with per-machine setup and fresh local keys/data. The four application/service boundaries, database ownership, immutable confirmed orders, history and concurrency guarantees remain. This planning update does not implement new deletion routes or change the runtime.
+Current forward plan: [CZone Web v1.2](history/roadmap-v1.2.md). The owner selected inventory/catalog first, including safe deletion of unreferenced brands/categories, then workflow polish and remaining operational/release proof. Visual Studio is an additional development path; friend sharing uses a clean source RAR/ZIP with per-machine setup and fresh local keys/data. The four application/service boundaries, database ownership, immutable confirmed orders, history and concurrency guarantees remain. This planning update does not implement new deletion routes or change the runtime.
 
 Handover priority clarified: Visual Studio IDE is the primary eventual run/debug path for the owner and archive recipients. VS Code/PowerShell stay supported. IDE launch configuration changes process startup/debugging, not the four-service architecture; setup still provisions each recipient's own local dependencies, data and keys.
 
@@ -8,7 +8,7 @@ Milestone 4 part 2 adds sales reports by confirmation time, cash totals by payme
 
 Milestone 4 part 1 adds an owned history/receipt/payment service inside Orders. A per-order SQL transaction lock protects additional payments, and the ledger row, paid balance and audit commit together. Ownership is checked before replay; same keys compare amount/recorder/kind, including after settlement. History is paginated and phone-masked; detail is authorized and decrypts phone; receipts never decrypt it. Receipt item terms are snapshots while paid/due reflect the moment opened. History date boundaries use Karachi midnight. No new schema/dependency was needed. Reports/CSV/audit views remain in the paused second half.
 
-The implementation baseline is the root SRS v1.2. Milestone 3 extends the secured catalog with durable checkout. Progress.md records actual verification and remaining scope. Four separate Windows processes communicate over trusted HTTPS; local SQL transactions never span an HTTP call.
+The implementation baseline is [SRS v1.2](requirements/CZone_SRS_v1.2_Windows_VSCode.md). Milestone 3 extends the secured catalog with durable checkout. Progress.md records actual verification and remaining scope. Four separate Windows processes communicate over trusted HTTPS; local SQL transactions never span an HTTP call.
 
 | Process | HTTPS URL | Responsibility | Owned database |
 | --- | --- | --- | --- |

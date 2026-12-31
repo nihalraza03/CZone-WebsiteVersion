@@ -2,6 +2,8 @@
 
 The digest-pinned stack and final live operations suite passed after reboot: real MVC/API/SQL checkout tracing, private-value checks, live metrics/Grafana queries, API/database outage alerts with Firing/Resolved SMTP delivery and Identity reset mail. Exported recovery links, sustained 5xx/latency alerts and the [reference-data API benchmark](reference-benchmark.md) subsequently passed within their documented profiles, completing V1.2-M3. See progress.md for exact scope and corrected failures. Full recovery, fresh setup, Visual Studio/friend handover, hosted CI and OOAD remain M4/M5.
 
+For the short version, follow [Turn on Docker monitoring](monitoring-setup.md).
+
 ## One-time Docker setup
 
 The initial 31 October check found neither Docker Desktop nor an installed WSL runtime; installation and post-reboot readiness were subsequently verified. The recovery-trace run on 1 November used the installed Engine 29.9.2 and Compose 5.6.1 successfully. For a fresh machine, follow [Docker's Windows instructions](https://docs.docker.com/desktop/setup/install/windows-install/) and [WSL backend requirements](https://docs.docker.com/desktop/features/wsl/) for current prerequisites. Use the WSL 2 backend and Linux containers; a separate Ubuntu distribution is unnecessary. Keep the repository in Windows.

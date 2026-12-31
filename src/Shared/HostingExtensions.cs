@@ -67,7 +67,9 @@ public static class HostingExtensions
             {
                 traces.AddSource("CZone.Checkout").AddAspNetCoreInstrumentation(options =>
                     // Reset links contain single-use secrets in the browser URL; omit that GET from traces.
-                    options.Filter = context => !context.Request.Path.Equals("/Account/ResetPassword", StringComparison.OrdinalIgnoreCase))
+                    // The System health page refreshes itself; leaving it out stops monitoring from measuring its own requests.
+                    options.Filter = context => !context.Request.Path.Equals("/Account/ResetPassword", StringComparison.OrdinalIgnoreCase)
+                        && !context.Request.Path.StartsWithSegments("/SystemHealth"))
                     .AddHttpClientInstrumentation().AddProcessor<TelemetryPrivacy>();
                 if (endpoint is not null)
                     traces.AddOtlpExporter(options => { options.Endpoint = endpoint; options.Protocol = OtlpExportProtocol.Grpc; options.TimeoutMilliseconds = 2000; });
@@ -120,7 +122,7 @@ public static class HostingExtensions
             {
                 var status = failed ? 500 : context.Response.StatusCode;
                 var elapsed = Stopwatch.GetElapsedTime(started);
-                if (firstPass && !context.Request.Path.StartsWithSegments("/health"))
+                if (firstPass && !context.Request.Path.StartsWithSegments("/health") && !context.Request.Path.StartsWithSegments("/SystemHealth"))
                     BusinessMetrics.RequestDuration.Record(elapsed.TotalSeconds, new KeyValuePair<string, object?>("status_group", (status / 100) + "xx"));
                 // No request bodies, query strings, tokens or personal identifiers.
                 if (firstPass) app.Logger.LogInformation(new EventId(1001, "RequestCompleted"),

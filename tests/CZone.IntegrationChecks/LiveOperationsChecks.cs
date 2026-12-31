@@ -158,7 +158,20 @@ public sealed partial class Milestone3Checks
             { await Expect(rules, 200, "provisioned operational alerts"); Require(JsonNode.Parse(await rules.Content.ReadAsStringAsync())!.AsArray().Count >= 4, "Four versioned alert rules were not provisioned."); }
             Pass("actual readiness/confirmed/request metrics through Collector and Prometheus; real concurrent reads changed counters; Grafana dashboard and four rules provisioned");
 
-            await LiveAlertProofAsync(grafana, tools, evidence);
+            using var adminBrowser = new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer(), AllowAutoRedirect = false })
+                { BaseAddress = new Uri(WebUrl), Timeout = TimeSpan.FromSeconds(15) };
+            using (var login = await adminBrowser.PostAsync("/Account/SignIn", new FormUrlEncodedContent(new Dictionary<string, string>
+            { ["Username"] = "admin", ["Password"] = check.Identity["Seed:AdminPassword"]!, ["__RequestVerificationToken"] = Antiforgery(await adminBrowser.GetStringAsync("/Account/SignIn")) })))
+                await Expect(login, 302, "system health Admin sign-in");
+            var health = WebUtility.HtmlDecode(await adminBrowser.GetStringAsync("/SystemHealth"));
+            await File.WriteAllTextAsync(Path.Combine(directory, "system-health.html"), health);
+            Require(health.Contains("/trace/" + traceId, StringComparison.Ordinal) && health.Contains("Web → Orders → Inventory", StringComparison.Ordinal), "System health did not list the real checkout trace across all three services.");
+            Require(health.Contains("4 of 4", StringComparison.Ordinal) && !health.Contains("not running", StringComparison.Ordinal) && !health.Contains("not sending data", StringComparison.Ordinal), "System health did not read the running services and tools.");
+            Require(Regex.IsMatch(health, @"Inventory API</strong>.*?>[\d.,]+</td>\s*<td[^>]*>[\d.,]+ m?s</td>\s*<td[^>]*>[\d.,]+ m?s</td>\s*<td[^>]*>0\.0\s?%", RegexOptions.Singleline), "System health did not show real request rate, latency and errors.");
+            Require(privateValues.All(value => !health.Contains(value, StringComparison.Ordinal)), "System health exposed a private value.");
+            Pass("System health page shows the actual checkout trace, four live services and measured request speed/errors from the running tools");
+
+            await LiveAlertProofAsync(grafana, tools, evidence, adminBrowser);
             await File.WriteAllTextAsync(Path.Combine(directory, "last-result.json"), evidence.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
         }
         finally { await CleanupAsync(); }
@@ -175,7 +188,7 @@ public sealed partial class Milestone3Checks
         throw new CheckFailure("Timed out waiting for " + label + ".");
     }
 
-    private async Task LiveAlertProofAsync(HttpClient grafana, HttpClient tools, JsonObject evidence)
+    private async Task LiveAlertProofAsync(HttpClient grafana, HttpClient tools, JsonObject evidence, HttpClient adminBrowser)
     {
         var folder = "czone-ops-" + suffix;
         var created = new List<string>();
@@ -223,6 +236,9 @@ public sealed partial class Milestone3Checks
                     string? message = null;
                     await EventuallyAsync(async () => (message = await Notification(title, "FIRING")) is not null, title + " firing notification delivery", 45);
                     evidence[uid + "-firing-message"] = message;
+                    var health = WebUtility.HtmlDecode(await adminBrowser.GetStringAsync("/SystemHealth/Latest"));
+                    Require(health.Contains("Needs attention", StringComparison.Ordinal) && health.Contains(title, StringComparison.Ordinal) &&
+                        health.Contains(uid.EndsWith("-0", StringComparison.Ordinal) ? "Unreachable" : "Not ready", StringComparison.Ordinal), "System health did not show the real outage and its alert email.");
                 }
                 finally { await restore(); }
                 await EventuallyAsync(() => RuleState(uid, false), title + " resolved", 90);

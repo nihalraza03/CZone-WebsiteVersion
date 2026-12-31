@@ -120,7 +120,7 @@
                     </div>
                 }
             </div>
-            <div class="panel-footnote">Checked <time datetime="@Model.CheckedAtUtc.ToString("O")">@TimeZoneInfo.ConvertTimeBySystemTimeZoneId(Model.CheckedAtUtc, "Asia/Karachi").ToString("dd MMM yyyy, HH:mm:ss") PKT</time>. For detailed monitoring, use the operational dashboards.</div>
+            <div class="panel-footnote">Checked <time datetime="@Model.CheckedAtUtc.ToString("O")">@TimeZoneInfo.ConvertTimeBySystemTimeZoneId(Model.CheckedAtUtc, "Asia/Karachi").ToString("dd MMM yyyy, HH:mm:ss") PKT</time>.@if (User.IsInRole(StaffRoles.Admin)) { <text> See <a asp-controller="SystemHealth" asp-action="Index">System health</a> for speed, errors and alerts.</text> }</div>
         </section>
     </div>
 </div>

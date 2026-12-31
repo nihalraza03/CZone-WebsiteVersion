@@ -5,9 +5,9 @@
     <ProjectReference Include="../../src/CZone.Contracts/CZone.Contracts.csproj" />
     <ProjectReference Include="../../src/CZone.Orders.Api/CZone.Orders.Api.csproj" />
     <ProjectReference Include="../../tools/CZone.KeyRecovery/CZone.KeyRecovery.csproj" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.7" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
     <PackageReference Include="SkiaSharp" Version="4.154.0" />
   </ItemGroup>
 </Project>
