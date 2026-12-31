@@ -17,7 +17,7 @@ All four P&DC requirement areas are implemented. The work left is final checks a
 | M7. Handover | In progress | Visual Studio profile, source archives, backup/recovery, API reference, CI, OOAD package | `4b58314` to `d6eb0d7` |
 | M8. Public hosting | Optional, not started | None | None |
 
-This numbering replaces the older one. In the history files, "V1.2-M1" and "M2" are now part of M6, "V1.2-M3" is part of M5, "V1.2-M4" and "M5" are M7, "V1.2-M6" is M8, and "V1.2-M7" is part of M6.
+This numbering replaces the older one. In older notes, "V1.2-M1" and "M2" are now part of M6, "V1.2-M3" is part of M5, "V1.2-M4" and "M5" are M7, "V1.2-M6" is M8, and "V1.2-M7" is part of M6.
 
 ## Remaining work
 
@@ -57,4 +57,4 @@ This is the only milestone page to update. After a piece of work:
 3. Replace the matching row in **Latest checks**. Record failures too.
 4. Update the date at the top.
 
-Put test evidence in [rubric-evidence.md](rubric-evidence.md) and design choices in [decisions/](decisions/). Older detail is in the [progress log](history/progress-log.md), [evidence log](history/evidence-log.md) and [v1.2 roadmap](history/roadmap-v1.2.md). These are not updated.
+Put test evidence in [rubric-evidence.md](rubric-evidence.md) and design choices in [decisions/](decisions/). Older logs were removed on 1 January 2027; read them in Git history, up to commit `7a1875e`.

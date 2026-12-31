@@ -1,8 +1,8 @@
 # CZone v1.2 — run in Visual Studio
 
-This source archive is ready for a friend's first-run check. It contains the MVC website, three APIs and required setup files. It generates your own synthetic demo data and credentials; it contains no original database or owner's private state. The clean-PC/IDE result must still be reported. Docker, WSL, Git and VS Code are not required for this package.
+This package contains the CZone website, its three APIs and the setup files. During setup it creates its own sample data and passwords; none are included. Docker, WSL, Git and VS Code are not needed.
 
-This revision includes the redesigned inventory, catalog, account, checkout, payment, receipt, report and administration screens. The UI update introduces no database migration.
+It does not include Docker monitoring, tests or course documents. Those are in the full project ZIP. Without Docker, the **System health** page still shows whether each service and database is working.
 
 ## Updating an installation that already works
 

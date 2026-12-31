@@ -24,6 +24,6 @@ Sales totals and cash receipts are distinct because an order may be confirmed an
 
 ## Provenance and scope
 
-Source captures: `.local/redesign-pass3-proof/0467862cc1c54e4aa05dde1e79484708/`, recorded verification timestamp `2026-11-06T15:52:13.0040019Z`. Selected images were inspected before inclusion and copied without alteration. The full M7 evidence includes 66 focused viewport cases and business/usability checks, as recorded in [UI redesign](../ui-redesign.md) and [progress](../progress.md). Those tests were not rerun for this report. No physical-printer or complete accessibility-certification result is inferred.
+Source captures: `.local/redesign-pass3-proof/0467862cc1c54e4aa05dde1e79484708/`, recorded verification timestamp `2026-11-06T15:52:13.0040019Z`. Selected images were inspected before inclusion and copied without alteration. The full M7 evidence includes 66 focused viewport cases and business/usability checks, as recorded in the [evidence register](../rubric-evidence.md). Those tests were not rerun for this report. No physical-printer or complete accessibility-certification result is inferred.
 
 Razor sources: [checkout](../../src/CZone.Web/Views/Orders/Index.cshtml), [order views](../../src/CZone.Web/Views/Orders), [report views](../../src/CZone.Web/Views/Reports). Use [the diagram gallery](diagrams.html) to connect these screens to the modeled behavior.

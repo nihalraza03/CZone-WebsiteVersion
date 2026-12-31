@@ -86,7 +86,7 @@ Stop the apps first, and run these one at a time. They use separate test databas
 | `Test-LiveOperations.ps1` | Tracing, metrics and outage alerts; needs Docker and must not be interrupted |
 | `Test-PublishAssets.ps1` | Published website files |
 
-`dotnet test` does not run these checks. GitHub Actions covers the build, instrumentation and published files only; see [ci.md](docs/ci.md).
+`dotnet test` does not run these checks. GitHub Actions runs on every push and pull request. It covers the build, instrumentation and published files only, not SQL, browser, Docker or recovery tests.
 
 ## Folders
 
@@ -101,7 +101,7 @@ Stop the apps first, and run these one at a time. They use separate test databas
 
 ## Documentation
 
-- [Milestones and current status](docs/progress.md); older detailed logs are in [docs/history/](docs/history/)
+- [Milestones and current status](docs/progress.md)
 - [API reference](docs/api-reference.md), with a [PowerShell example](examples/api/Read-CZoneApi.ps1)
 - [OOAD report](docs/ooad/report.html), [diagrams](docs/ooad/diagrams.html) and [viva guide](docs/ooad/viva-and-demo.md)
 - [Visual Studio guide](docs/visual-studio.md), [backup and recovery](docs/recovery.md) and [source archives for sharing](docs/archive-scope.md)

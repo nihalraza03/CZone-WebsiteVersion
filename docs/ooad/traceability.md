@@ -46,7 +46,7 @@ Diagram prefixes identify files in `diagrams/`: 01 use cases; 02 classes; 03 act
 
 ## Evidence sources and reproduction
 
-Authoritative recorded status is in [rubric-evidence.md](../rubric-evidence.md), [progress.md](../progress.md), [ui-redesign.md](../ui-redesign.md), [operations.md](../operations.md) and [reference-benchmark.md](../reference-benchmark.md). Some older paragraphs are historical; the newest checkpoints supersede them.
+Authoritative recorded status is in [rubric-evidence.md](../rubric-evidence.md), [progress.md](../progress.md), [monitoring-setup.md](../monitoring-setup.md) and [reference-benchmark.md](../reference-benchmark.md). Some older paragraphs are historical; the newest checkpoints supersede them.
 
 The console integration runner is not executed merely by `dotnet test`. Repository scripts select its real scenarios. Inspect script headers and use isolated test databases before rerunning: `Test-Milestone2.ps1`, `Test-Milestone3.ps1`, `Test-Milestone4.ps1`, `Test-Usability.ps1`, `Test-UiRedesign.ps1` and `Test-ApiReference.ps1`. Do not run these concurrently against shared test fixtures or use normal business data as disposable fixtures. No new application test result is asserted by the diagram generation checks.
 

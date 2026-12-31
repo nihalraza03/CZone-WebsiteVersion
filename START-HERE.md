@@ -1,75 +1,122 @@
-# Run CZone in Visual Studio — repository guide
+# Start here
 
-This is the owner/developer setup guide. The earlier source ZIP passed a fresh-PC setup/sign-in/Confirmed-order/stop/restart workflow by owner report. The redesigned 6 November RAR/ZIP passed exact local extraction/build/inspection/runtime checks; recipient IDE acceptance of that exact revision and cross-Windows encrypted-data recovery remain separate open checks.
+Follow this once on each computer. Afterwards, go straight to [Run CZone](#5-run-czone).
 
-The friend RAR/ZIP is a **minimal Visual Studio package with concise first-run/update instructions**, not this full repository. See [archive-scope.md](docs/archive-scope.md) for the current artifacts and exact evidence. Friends should follow the `START-HERE.md` inside their archive (template: [recipient guide](docs/packaging/START-HERE.md)). This repository guide retains developer/monitoring links that are intentionally outside the package.
+If CZone already works on this computer, do not repeat the setup. Keep your databases and the `%LOCALAPPDATA%\CZone` folder: they hold your data and encryption keys.
 
-## 1. Prepare the computer
+## 1. Install the tools
 
-- Windows 11 x64, **.NET SDK 10.0.403** selected by `global.json`, and Visual Studio 2026 with the **ASP.NET and web development** workload. Install the SDK, not just a runtime. A different SDK bundled with the IDE does not override the exact repository pin.
-- The current SQL setup supports a **native default SQL Server 2025 Developer instance**, encrypted TCP on **127.0.0.1:1433**, certificate name **localhost**, and mixed authentication for three separate restricted application logins. Named instances and alternate ports are not supported by these helpers. SSMS alone does not install the SQL engine.
-- Initial SQL provisioning/migrations use the current Windows identity's SQL **sysadmin** access. The application itself uses restricted SQL logins. Ordinary PowerShell does not need Windows elevation merely because SQL setup permissions are required.
-- A trusted ASP.NET HTTPS development certificate. Inspect with `dotnet dev-certs https --check --trust`; if it is missing/untrusted, explicitly run `dotnet dev-certs https --trust` and accept the Windows trust prompt yourself.
-- Network access for the pinned NuGet and local-tool restore. Frontend libraries/fonts/licenses are already in the source. Git is useful for development but unnecessary to build an extracted source archive.
+| Tool | Notes |
+| --- | --- |
+| Windows 11 (64-bit) | |
+| [.NET SDK 10.0.403](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) | This exact version. CZone does not build with another one. |
+| [Visual Studio 2026](https://visualstudio.microsoft.com/downloads/) | Select the **ASP.NET and web development** workload. Tested with Community 18.11. |
+| [SQL Server 2025 Standard Developer](https://learn.microsoft.com/en-us/sql/database-engine/install-windows/install-sql-server-from-the-installation-wizard-setup?view=sql-server-ver17) | Install Database Engine Services as the **default instance** (`MSSQLSERVER`) and choose **Add Current User** as an administrator. SSMS alone is not enough. |
 
-Visual Studio Community 2026 **18.11.12324.101 / MSBuild 18.11.1.51303** is the installed toolchain tested here. The doctor checks Microsoft's minimum **18.0** for .NET 10 when `-ForVisualStudio` is supplied; use a current compatible 2026 installation. SDK 10.0.4xx ships with the 18.9 band, which is different from the minimum supported IDE version. Actual IDE run/debug/stop is a separate acceptance check. See [the SDK/IDE compatibility reference](https://learn.microsoft.com/en-us/dotnet/core/porting/versioning-sdk-msbuild-vs).
+You also need internet access the first time. Docker is only needed for the [monitoring demo](#6-turn-on-monitoring-optional).
 
-For SQL TLS/network preparation, read [docs/sql-setup.md](docs/sql-setup.md). That is a separate reviewed administrator action which can restart SQL. The setup commands below do not install software, change certificates/firewalls/authentication settings, restart SQL, or disable certificate validation. Do not rerun the SQL configuration helper on the owner's already working machine merely to try this guide.
+## 2. Prepare the folder
 
-## 2. Inspect before initializing
+1. If you have a ZIP, extract all of it to a normal local folder, not OneDrive.
+2. Open **PowerShell** in the folder that contains `CZone.sln`. Every command below runs from there.
+3. Check the SDK. This must print `10.0.403`:
 
-Extract/open the source directory in PowerShell, then run:
+   ```powershell
+   dotnet --version
+   ```
+
+4. Trust the local HTTPS certificate, and accept the Windows prompt:
+
+   ```powershell
+   dotnet dev-certs https --trust
+   ```
+
+5. If you downloaded the ZIP and trust where it came from, allow its scripts to run:
+
+   ```powershell
+   Get-ChildItem .\scripts -Filter *.ps1 | Unblock-File
+   ```
+
+6. Build CZone:
+
+   ```powershell
+   dotnet restore CZone.sln --locked-mode
+   dotnet build CZone.sln --no-restore
+   ```
+
+## 3. Prepare SQL Server
+
+Run the check. It changes nothing:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Setup-CZone.ps1 -ForVisualStudio
 ```
 
-Without `-Initialize`, this only inspects CZone configuration/SQL state. If its setup inspector has not been built, it restores/builds that repository tool first; `bin/obj` outputs may be created. It does not generate CZone credentials/keys, provision databases or start apps.
+If **SQL TLS** passes, go to step 4. On a new SQL Server it usually fails, so:
 
-The doctor checks the pinned SDK, frontend hashes, HTTPS trust, optional IDE workload, app ports, local signer/public certificate/phone-key material, trusted SQL connectivity, ownership markers and existing restricted application connections. It recognizes:
+1. Close anything using SQL Server, because the next step restarts it.
+2. Open **PowerShell as Administrator** in the same folder.
+3. Run the first command to preview the changes, then the second to apply them:
 
-| State | Meaning and next action |
-| --- | --- |
-| Fresh local material, no expected SQL databases/logins | Ready for explicit initialization once prerequisites pass. |
-| Complete matching local material and three owned databases/logins | Existing setup; checks its restricted SQL connections. Repeat initialization preserves existing state. |
-| Missing/partial/mismatched local material, unowned database, partial server state or databases without matching local secrets | Stop for recovery/inspection. No replacement keys or credentials are generated by the wrapper. |
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Configure-LocalSql.ps1 -EnableSqlLogins
+   powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Configure-LocalSql.ps1 -Apply -EnableSqlLogins
+   ```
 
-`Configured` does not prove that all migrations or running APIs are healthy. SQL marked as owned is still refused when matching private material is missing. Do not delete secrets, keys or databases to silence a failed check. Preserve the matching set and follow [recovery.md](docs/recovery.md).
+It worked if it prints `TCP / TRUE`. [SQL setup](docs/sql-setup.md) explains what this changes.
 
-For configuration-only checks without contacting SQL, use `scripts/Test-CZoneEnvironment.ps1` directly. SQL remains unverified unless `-ProbeSql` is supplied.
+## 4. Create the databases and demo accounts
 
-## 3. Explicit setup
-
-Stop any IDE/script app instances first; setup refuses when its four app ports are occupied. After the inspection passes:
+In a normal PowerShell window:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Setup-CZone.ps1 -Initialize -ForVisualStudio
 ```
 
-This performs a locked restore/build, repeats the preflight, preserves/creates local private material, provisions only the intended marked databases/restricted logins, applies each service's migrations and seeds missing synthetic demo records. It verifies the resulting configuration/SQL isolation again. It has no reset/drop operation and starts no apps or Docker. `-NoBuild` is for current Debug outputs only.
+This creates three databases, this computer's own passwords and keys, and sample products. Running it again keeps existing data.
 
-A fresh friend installation must generate **its own** passwords, signer, phone keys and synthetic databases. Do not copy `.local`, user-secrets, private certificates, phone keys, databases or the legacy extraction into a friend source archive. Copying existing business data requires a separate recovery procedure; fresh installation is not that procedure.
+## 5. Run CZone
 
-The wrapper works from another current directory when invoked by its absolute script path: it locates the repository from its own location before selecting `global.json`, the tool manifest and migrations. `-ForTests` selects the separate TestDb configuration/storage/ports; leave it off for ordinary owner/friend use.
+1. Open `CZone.sln` in Visual Studio.
+2. Choose **CZone local** next to the green ▶ button, then press **F5**. Four black windows open, one for each app.
+3. Open https://localhost:7100. The browser does not open by itself.
+4. Sign in as `admin`, `inventory` or `cashier`. To see the starting passwords, run this privately:
 
-## 4. Build/run/debug in Visual Studio
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Show-DemoAccess.ps1
+   ```
 
-1. Open **CZone.sln** and select **Debug / Any CPU → CZone local**.
-2. Press **F5**, wait for the four services, and open **https://localhost:7100**. No browser is opened automatically. Confirm all three API `/health/ready` URLs on ports 7101–7103 show Healthy while freely running.
-3. Retrieve this installation's initial passwords privately when needed:
+5. As `admin`, open **System health**. It should show **4 of 4** services running.
+
+**To stop:** press **Shift+F5** in Visual Studio. If you started with Ctrl+F5, press **Ctrl+C** in each black window instead. Closing the browser does not stop CZone.
+
+To run without Visual Studio:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Show-DemoAccess.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Start-CZone.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\Stop-CZone.ps1
 ```
 
-Changed account passwords cannot be recovered by this helper; use account recovery. Do not share the printed credentials or reset links.
+Use Visual Studio or the scripts, not both at once. They use the same ports.
 
-4. Follow [docs/visual-studio.md](docs/visual-studio.md) for the two-breakpoint exercise, expected cancellation pauses and the outstanding Ctrl+F5 check. Use **Shift+F5** to stop debugging and verify all four services exit. Closing the browser does not stop them. IDE processes have different ownership from script-started processes.
+## 6. Turn on monitoring (optional)
 
-Keep script and IDE launches separate. The tested CLI alternative remains `scripts/Start-CZone.ps1` / `Stop-CZone.ps1`; VS Code can attach using its existing launch configuration. The setup wrapper intentionally does not choose an IDE or launch processes.
+Traces, speed and error numbers, and alert emails need Docker Desktop. Follow [Turn on Docker monitoring](docs/monitoring-setup.md). Starting from Visual Studio does not turn them on.
 
-## 5. Optional monitoring and remaining acceptance
+## If something is wrong
 
-Ordinary app startup does not require Docker. The full tracing/monitoring/alert demo does: follow [docs/operations.md](docs/operations.md) and [demo-operations.md](docs/demo-operations.md) for the separate Docker/WSL path.
+| Problem | Fix |
+| --- | --- |
+| SDK not found, or `NETSDK1045` | Install .NET SDK 10.0.403 and open a new PowerShell window. Do not edit `global.json`. |
+| SQL timeout or untrusted certificate | Check that the `MSSQLSERVER` service is running, then repeat step 3. |
+| SQL permission denied during setup | Use the Windows account you added as SQL administrator. |
+| "Recovery required" or "Refusing initialization" | Some keys or settings are missing. Do not delete databases or keys. See [backup and recovery](docs/recovery.md). |
+| "Stop the four app instances" or a port is in use | Stop CZone in Visual Studio, or run `Stop-CZone.ps1`, then try again. |
+| **CZone local** is missing | See the [Visual Studio guide](docs/visual-studio.md#if-czone-local-is-missing). |
+| Packages cannot be restored | Check your internet connection and try again. |
 
-Current limitations remain in [progress.md](docs/progress.md) and [roadmap-v1.2.md](docs/history/roadmap-v1.2.md): portable recovery after losing Windows DPAPI credentials, a genuine fresh Windows/user setup, remaining IDE checks and exact friend-machine acceptance. The same-user restored runtime/reset/fresh-sign-in checks now pass within the scope in [recovery.md](docs/recovery.md). Locally checked RAR/ZIP artifacts are available for the friend's next test; they do not establish clean-recipient success yet.
+## More guides
+
+- [Visual Studio guide](docs/visual-studio.md): debugging, breakpoints and stopping
+- [Demonstration guide](docs/demo-operations.md): what to show and say
+- [Milestones and current status](docs/progress.md)

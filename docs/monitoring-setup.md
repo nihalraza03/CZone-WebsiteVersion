@@ -91,4 +91,20 @@ Your data, charts and emails are kept. You can then quit Docker Desktop.
 | A port is already in use | Close the other program using 7100–7103, 3000, 4317, 8025, 9090 or 16686. |
 | Build output is missing | Run `dotnet build CZone.sln`, then repeat step 4. |
 
-For how it works, see the [operations guide](operations.md). For a presentation walkthrough, see the [demonstration guide](demo-operations.md).
+## How it works
+
+- Each app sends traces and metrics to a collector in Docker. Jaeger stores the traces and Prometheus stores the metrics. Grafana draws charts and sends alerts to Mailpit.
+- CZone runs normally without these tools. Only `Start-CZone.ps1 -WithObservability` turns on sending.
+- All tools listen on this computer only, and Mailpit never sends email to the internet. Prometheus is at http://localhost:9090.
+- "Service not reporting" means no recent data arrived. The app may have stopped, or the collector may be down.
+- Grafana's charts have a **Data profile** setting. Use **development** for normal use and **test** for test runs.
+- The first start creates Grafana's password. If the password file is lost, restore it; a new file will not match the saved Grafana data.
+
+| Alert | Sent when |
+| --- | --- |
+| Service not reporting | No fresh data, for 30 seconds |
+| Database not ready | An API cannot use its database, for 30 seconds |
+| Too many errors | Over 5% server errors, for 2 minutes, with at least 20 requests a minute |
+| Slow responses | Slowest 5% take over 2 seconds, for 2 minutes, with at least 20 requests a minute |
+
+The reasons behind this design are in [decision 0005](decisions/0005-local-observability.md). For a presentation, use the [demonstration guide](demo-operations.md).

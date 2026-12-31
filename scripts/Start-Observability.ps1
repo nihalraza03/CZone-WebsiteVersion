@@ -3,7 +3,7 @@ param([ValidateSet('observability','mail')][string]$Profile = 'observability', [
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = Split-Path $PSScriptRoot -Parent
 $compose = Join-Path $repositoryRoot 'infra/compose.yaml'
-if (!(Get-Command docker -ErrorAction SilentlyContinue)) { throw 'Docker is not installed/on PATH. Follow docs/operations.md, then reopen the terminal.' }
+if (!(Get-Command docker -ErrorAction SilentlyContinue)) { throw 'Docker is not installed/on PATH. Follow docs/monitoring-setup.md, then reopen the terminal.' }
 docker version --format '{{.Server.Version}}'
 if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop with its WSL 2 backend and Linux containers.' }
 docker compose version
@@ -46,5 +46,5 @@ Write-Host 'Mail/alert receiver: http://localhost:8025 (local capture only, no r
 if ($Profile -eq 'observability') {
     Write-Host 'Grafana: http://localhost:3000 ; username: czone-operator ; password is in ignored .local/observability/grafana-password.'
     Write-Host 'Jaeger: http://localhost:16686 ; Prometheus: http://localhost:9090 .'
-    Write-Host 'Start the apps with scripts/Start-CZone.ps1 -WithObservability. Startup is not proof of trace/alert acceptance; follow docs/operations.md.'
+    Write-Host 'Start the apps with scripts/Start-CZone.ps1 -WithObservability. Startup is not proof of trace/alert acceptance; follow docs/monitoring-setup.md.'
 }
