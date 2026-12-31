@@ -11,7 +11,7 @@
   </ItemGroup>
   <ItemGroup Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true' And '$(MSBuildProjectName)' != 'CZone.Web'">
     <Compile Include="$(MSBuildThisFileDirectory)Shared/Api/*.cs" Link="Hosting/%(Filename)%(Extension)" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <PackageReference Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.20.1" />
   </ItemGroup>
 </Project>

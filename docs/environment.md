@@ -14,13 +14,13 @@ All five operations images were pulled and their actual repository digests pinne
 
 The earlier missing-Docker/pre-reboot statements below are historical. SDK/package/database/key versions remain as previously recorded. Full milestone 5 acceptance is not inferred from tool startup.
 
-Historical pre-reboot owner update (superseded above): WSL and Docker had been installed according to the owner; a PC restart was required. Installation versions, Docker Client/Server and Compose readiness have not yet been verified after reboot. All owned CZone app sets are stopped; resume from resume-milestone5.md.
+Historical pre-reboot owner update (superseded above): WSL and Docker had been installed according to the owner; a PC restart was required. Installation versions, Docker Client/Server and Compose readiness have not yet been verified after reboot. All owned CZone app sets are stopped; see progress.md.
 
 Milestone 5 prerequisite recheck, 31 October 2026: SDK remains 10.0.403. Docker is absent from PATH and both standard install paths; `wsl --version` reports WSL not installed. The owner is installing them. Read-only native `CZone.DatabaseSetup verify-tests` passed all three existing test connections: trusted encrypted TCP, restricted own-schema DML, no DDL/db_owner/sysadmin, denied other service databases. No SQL/certificate/firewall reconfiguration was performed. Initial instrumentation Debug build passed with zero warnings/errors; Docker/container/SMTP acceptance is not claimed.
 
 Milestone 4 complete: full report/export/audit SQL/browser checks, clean Debug/Release builds, publish/assets and normal authorized report/audit smoke passed. No new migration/package/key or server setting was required. The generic minimal-route analyzer warning was resolved through MVC controller routing. Existing SQL TLS/isolation passed again; all test mutations remained in dedicated TestDb fixtures.
 
-Milestone 4 part 1: existing trusted SQL test connections/isolation and migrations were rechecked; no new migration/dependency/key was needed. Scoped SQL/browser, Debug/Release and publish checks passed. Work is paused with app sets stopped and SQL retained; see resume-milestone4.md. Development business data was not mutated by this verification.
+Milestone 4 part 1: existing trusted SQL test connections/isolation and migrations were rechecked; no new migration/dependency/key was needed. Scoped SQL/browser, Debug/Release and publish checks passed. Work is paused with app sets stopped and SQL retained; see progress.md. Development business data was not mutated by this verification.
 
 Milestone 3 update: test and development databases have additive reservation/checkout migrations. Orders loads a separate DPAPI-protected AES key ring and reports ready=200 with its initialized database. Final checkout, recovery, same-Windows-identity backup/restore, browser and accounts/catalog regressions passed; normal startup/private sign-in/catalog/checkout shell/outage checks passed. Debug/Release builds and locked restore passed without warnings. See progress.md for exact scope; Docker/WSL/full monitoring were not installed as part of this milestone.
 
@@ -44,7 +44,7 @@ Inspected 31 October 2026 (Asia/Karachi), before the new application was built.
 | Decompiler | No ILSpy CLI found initially. Restored repository-local ilspycmd 9.1.0.7988, with runtime roll-forward, for static inspection. |
 | Browser QA | Installed Edge available; used headless with a separate ignored local profile. No browser installation or TLS bypass. |
 | Script policy | Saved policy blocks scripts. Explicit invocation with process-only RemoteSigned works; saved policy unchanged. |
-| Archive | Extracted legacy project exists; original RAR is absent. DLL size/hash match the handoff. |
+| Archive | The legacy project was removed from this folder on 31 December 2026; nothing in CZone uses it. Before removal, its DLL size and hash matched the handoff. |
 
 Recheck SQL without changing server settings:
 

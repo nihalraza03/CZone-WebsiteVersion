@@ -1,5 +1,7 @@
 # Legacy reference review
 
+> The legacy project folder was removed on 31 December 2026. This review is kept as a record; the paths and commands below no longer work here.
+
 Reviewed statically on 31 October 2026. Original extraction: `CZone 2nd cleaned for gpt upload [LEGACY PROJECT]`. New code lives only under `src/`. No archive file is present in the supplied workspace, so the handoff's RAR hash cannot be rechecked. The extracted material is retained in place and excluded from future Git publication because it contains old binaries/configuration.
 
 `Computer.dll` is 19,456 bytes; SHA-256 `d0564a4f35623926c67a26d42935e1d9826ec83e1cb9a35fe4ed557382e92d18`, matching the handoff. Repository-local ILSpy CLI 9.1.0.7988 decoded 74 managed method bodies; the Computer helper class was also decompiled to C# and read. The tool reads metadata/IL; no legacy method or bundled executable was run. Decompiled code is not the original library source.

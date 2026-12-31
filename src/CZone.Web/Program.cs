@@ -13,6 +13,7 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new ResponseCacheAttribute { NoStore = true, Location = ResponseCacheLocation.None });
 });
 builder.Services.AddHttpClient<ServiceStatusClient>(client => client.Timeout = TimeSpan.FromSeconds(3));
+builder.Services.AddHttpClient<MonitoringClient>(client => client.Timeout = TimeSpan.FromSeconds(3));
 builder.Services.AddHttpClient<CZoneApiClient>(client => client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddMemoryCache();
