@@ -1,6 +1,13 @@
 # Minimal Visual Studio handover archive
 
-**Current update, 6 November:** the redesigned UI is now included in new, locally verified minimal Visual Studio archives. Use the current package below. Earlier artifacts remain preserved as historical versions. The new package includes uncommitted working-tree changes; the older hosted CI pass does not cover it.
+**Current package, 1 January 2027:** use `artifacts/handover/20261231-205441-2bd68f72/` (the folder name uses UTC). It holds:
+
+- `CZone-full-project.zip`: every file in the repository, including monitoring, tests and docs. Use this for the course submission. Extracted and built with 0 warnings; its apps were not started from the extracted copy.
+- `CZone-Web-v1.2-source.zip` and `.rar`: the smaller package for running CZone in Visual Studio only. Passed `Test-SourceArchive.ps1`.
+
+The packages described below are older.
+
+**Update, 6 November:** the redesigned UI is now included in new, locally verified minimal Visual Studio archives. Use the current package below. Earlier artifacts remain preserved as historical versions. The new package includes uncommitted working-tree changes; the older hosted CI pass does not cover it.
 
 Owner requirement, 1 November 2026: the friend archive contains **only what is necessary to set up, restore/build, run/debug and stop CZone in Visual Studio**, with clear instructions. It is not a copy of this development repository. Minimal RAR/ZIP archives are now prepared and locally checked; actual clean-friend Visual Studio acceptance remains pending. The owner requested packaging now so their friend can supply that evidence; this does not close M4/M5's outstanding gates.
 

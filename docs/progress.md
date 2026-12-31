@@ -21,8 +21,7 @@ This numbering replaces the older one. In the history files, "V1.2-M1" and "M2" 
 
 ## Remaining work
 
-- [ ] Rebuild the source archives with `scripts/New-SourceArchive.ps1` before sharing. The 6 November archives do not include the latest work.
-- [ ] Finish the Visual Studio record (AT-27): start with debugging (F5) once more and confirm it no longer pauses on a slow database check, then note how all four apps were stopped and the versions used.
+- [ ] Finish the Visual Studio record (AT-27): note how all four apps were stopped and the versions used.
 - [ ] Optional: recover existing encrypted data under another Windows user or PC (AT-26).
 - [ ] Optional: M8 public hosting.
 
@@ -31,13 +30,14 @@ This numbering replaces the older one. In the history files, "V1.2-M1" and "M2" 
 | Date | Check | Result |
 | --- | --- | --- |
 | 1 Jan 2027 | Demo rehearsal with Docker: checkout trace, Inventory outage, alert and recovery | Passed, reported by the owner |
-| 1 Jan 2027 | Visual Studio run | Without debugging: sign-in, paid order and System health worked, reported by the owner. With debugging: paused on a timed-out database check. Fixed; not yet retried with F5. |
+| 1 Jan 2027 | Source archives rebuilt | Passed `Test-SourceArchive.ps1`: contents, build, sign-in and main pages. A separate full-project ZIP also includes monitoring, tests and docs. |
+| 1 Jan 2027 | Visual Studio run | Sign-in, paid order and System health worked. An earlier run paused on a timed-out database check; after the fix it ran without the exception. Reported by the owner. |
 | 31 Dec 2026 | Restore, Debug build and vulnerability scan | Passed: 0 warnings, no known vulnerable packages |
 | 1 Jan 2027 | Milestone 2, 3 and 4 suites and instrumentation, after the health check fix | Passed. |
 | 31 Dec 2026 | Interface checks (`Test-UiRedesign.ps1`) | Passed: 69 page and screen-size cases, with the monitoring tools on and off. Earlier runs failed because Edge pauses hidden pages when the screen is off; the test now handles this. |
 | 31 Dec 2026 | Live monitoring (`Test-LiveOperations.ps1`) | Passed: checkout trace, metrics, System health page, and API and database outages with alert and resolved emails |
 | 31 Dec 2026 | API reference and publish checks | Passed. |
-| 31 Dec 2026 | GitHub Actions on `main` (`5af8611`) | Passed, reported by the owner |
+| 1 Jan 2027 | GitHub Actions on `main` (`706e250`) | Passed, reported by the owner |
 | Oct–Nov 2026 | SQL, browser, monitoring, recovery and load suites | Passed within their recorded scope; see [rubric-evidence.md](rubric-evidence.md) |
 
 ## Facts worth knowing
