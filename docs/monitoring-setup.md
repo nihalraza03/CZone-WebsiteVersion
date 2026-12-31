@@ -11,7 +11,7 @@ Docker is only needed for tracing, charts and alert emails. CZone itself runs wi
    ```
 
 2. **Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/)** and keep the WSL 2 option selected.
-3. **Install the [.NET 10.0.16 runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) or later.** Choose *ASP.NET Core Runtime* for Windows x64. It fixes security flaws in 10.0.14.
+3. **Install both parts of .NET 10.0.16 (Windows x64):** [.NET Runtime](https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.16/dotnet-runtime-10.0.16-win-x64.exe) and [ASP.NET Core Runtime](https://builds.dotnet.microsoft.com/dotnet/aspnetcore/Runtime/10.0.16/aspnetcore-runtime-10.0.16-win-x64.exe). They fix security flaws in 10.0.14. With only the second one, CZone does not start.
 4. **Set up CZone** by following [START-HERE.md](../START-HERE.md), if you have not already.
 
 ## Every time

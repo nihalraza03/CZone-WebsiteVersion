@@ -12,7 +12,7 @@ All four P&DC requirement areas are implemented. The work left is final checks a
 | M2. Accounts and catalog | Complete | Separate databases, password hashing, JWT and roles, password reset, products, images, stock adjustments | `018911f` |
 | M3. Checkout | Complete | Atomic stock reservations, phone encryption, safe retries, recovery after restart, cancellation | `5d80e53` |
 | M4. Business workflows | Complete | Order history, receipts, cash payments, reports, CSV export, audit records | `476d721` |
-| M5. Tracing and monitoring | Complete | Traces across services, metrics, Grafana dashboard, email alerts, load benchmark, System health page in the website | `9d66f61` to `4b58314`; System health page on branch `system-health-and-cleanup` |
+| M5. Tracing and monitoring | Complete | Traces across services, metrics, Grafana dashboard, email alerts, load benchmark, System health page in the website | `9d66f61` to `4b58314`; System health page `f8aa3f1` |
 | M6. Usability and redesign | Complete | Safe catalog deletion, clearer workflows, redesigned interface | `9d66f61` to `a7601c0` |
 | M7. Handover | In progress | Visual Studio profile, source archives, backup/recovery, API reference, CI, OOAD package | `4b58314` to `d6eb0d7` |
 | M8. Public hosting | Optional, not started | None | None |
@@ -22,11 +22,9 @@ This numbering replaces the older one. In the history files, "V1.2-M1" and "M2" 
 ## Remaining work
 
 - [ ] Rehearse the full demo with Docker running, using the [demonstration guide](demo-operations.md).
-- [ ] Push the `system-health-and-cleanup` branch and merge it into `main`.
-- [ ] Install the [.NET 10.0.16 runtime](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) or later. The packages are updated, but the installed 10.0.14 runtime has the same security flaws.
+- [ ] Install the [.NET Runtime](https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.16/dotnet-runtime-10.0.16-win-x64.exe) 10.0.16. The matching ASP.NET Core Runtime is already installed, but CZone does not start until both are.
 - [ ] Rebuild the source archives with `scripts/New-SourceArchive.ps1` before sharing. The 6 November archives do not include the latest work.
 - [ ] Record a full Visual Studio run, with and without debugging, including stopping all four apps and the versions used (AT-27).
-- [ ] Confirm the GitHub Actions runs for `a7601c0` and `d6eb0d7`. The last recorded pass is for `c2dafee`.
 - [ ] Optional: recover existing encrypted data under another Windows user or PC (AT-26).
 - [ ] Optional: M8 public hosting.
 
@@ -39,6 +37,7 @@ This numbering replaces the older one. In the history files, "V1.2-M1" and "M2" 
 | 31 Dec 2026 | Interface checks (`Test-UiRedesign.ps1`) | Passed: 69 page and screen-size cases, with the monitoring tools on and off. Earlier runs failed because Edge pauses hidden pages when the screen is off; the test now handles this. |
 | 31 Dec 2026 | Live monitoring (`Test-LiveOperations.ps1`) | Passed: checkout trace, metrics, System health page, and API and database outages with alert and resolved emails |
 | 31 Dec 2026 | API reference, instrumentation and publish checks | Passed. |
+| 31 Dec 2026 | GitHub Actions on `main` (`5af8611`) | Passed, reported by the owner |
 | Oct–Nov 2026 | SQL, browser, monitoring, recovery and load suites | Passed within their recorded scope; see [rubric-evidence.md](rubric-evidence.md) |
 
 ## Facts worth knowing
